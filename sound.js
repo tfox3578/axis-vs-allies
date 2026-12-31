@@ -133,9 +133,9 @@ Object.assign(SND,{voice:true,
   say(cat,n=G.S.p.nat){if(!this.on||!this.voice||!this.ctx)return;const V=this.VX?.[n];if(!V){this.get(n);return;}const now=this.ctx.currentTime,o=this.vn,ord=cat!=="sel"&&cat!=="arm";if(o&&now<o.end&&!(ord&&!o.ord))return;if(!ord&&now<(this.vt||0))return;if(o&&now<o.end){o.g.gain.setTargetAtTime(0,now,.02);o.s.stop(now+.15);}
     const L=V.T[cat]||V.T.sel;let i;do i=Math.random()*L.length|0;while(L.length>2&&(i>>1)===this.vl);this.vl=i>>1;const[a,d]=L[i],s=this.ctx.createBufferSource(),g=this.ctx.createGain();s.buffer=V.B;g.gain.value=.85;s.connect(g);g.connect(this.g);s.start(now,Math.max(0,a-.03),d+.06);this.vn={s,g,end:now+d+.1,ord};this.vt=now+d+1.2;},
   // quiet score: one piece while the army gets ready, another while it fights. They cross over slowly
-  music(dt){if(!this.ctx)return;const live=this.on&&this.score!==false&&playing()&&G&&!G.over;if(live){this.get("prep");this.get("war");}const M=this.MU=this.MU||{};if(live){let hot=0;for(const R of G.regs)if(R.s==="p"&&!isT(R)&&G.t-(R.last??-99)<5)hot++;this.heat=clamp((this.heat||0)+(hot>1?dt/3:-dt/22),0,1);}
-    const w=(this.heat||0)>.45?(this.mw=1):(this.heat||0)<.08?(this.mw=0):this.mw||0,talk=this.vn&&this.ctx.currentTime<this.vn.end?.55:1;for(const[k,on]of[["prep",!w],["war",!!w]]){const t=this.TU?.[k];if(!t)continue;let m=M[k];const v=live&&on?(k==="war"?.3:.36)*talk*(G.paused?.5:1):0;
-      if(!m){if(!v)continue;const s=this.ctx.createBufferSource(),g=this.ctx.createGain();s.buffer=t.B;s.loop=true;s.loopStart=.12;s.loopEnd=.12+t.len;g.gain.value=0;s.connect(g);g.connect(this.g);s.start(0,.12);m=M[k]={s,g,q:0};}
+  music(dt){if(!this.ctx)return;const live=this.on&&this.score!==false&&playing()&&G&&!G.over;if(live){this.get("prep");}const M=this.MU=this.MU||{};if(live){let hot=0;for(const R of G.regs)if(R.s==="p"&&!isT(R)&&G.t-(R.last??-99)<5)hot++;this.heat=clamp((this.heat||0)+(hot>1?dt/3:-dt/22),0,1);}
+    const w=(this.heat||0)>.45?(this.mw=1):(this.heat||0)<.08?(this.mw=0):this.mw||0,talk=this.vn&&this.ctx.currentTime<this.vn.end?.55:1;for(const[k,on]of[["prep",!w],["war",!!w]]){const t=this.TU?.[k];if(!t)continue;let m=M[k];const v=live&&on?(k==="war"?.3:.34)*(G.paused?.5:1):0;
+      if(!m){if(!v)continue;const s=this.ctx.createBufferSource(),g=this.ctx.createGain();s.buffer=t.B;s.loop=true;s.loopStart=.12;s.loopEnd=.12+t.len;g.gain.value=0;s.connect(g);g.connect(this.bus());s.start(0,.12);m=M[k]={s,g,q:0};}
       if(v){m.q=0;m.g.gain.setTargetAtTime(v,this.ctx.currentTime,m.g.gain.value<.02?1.6:.5);}else{m.g.gain.setTargetAtTime(0,this.ctx.currentTime,live?1.4:.35);m.q+=dt;if(m.q>8){try{m.s.stop();}catch(e){}M[k]=null;}}}},
   // what the messages at the top left are about
   note(t,p){if(!this.on||!t)return;const at=(k,v,g)=>p&&p.x!=null?this.fx(k,p.x,p.y,v,g,3)||this.fx(k,null,null,v*.35,g):this.fx(k,null,null,v*.6,g);
@@ -247,3 +247,21 @@ const RECFX={bomb:["a_blast",1.25,5,.06],fall:["a_fall",1,3,.05],nv_main:["a_mai
  SND.hit=function(x,y,r,v){if(r>=2.2&&this.rec({x,y},"a_shell",Math.min(.95,.34+r*.09),6,.06,1.2,.08)){if(v)this.tone(x,y,R2(850,1250),310,.2,.13,"h3","triangle");return;}h0.call(this,x,y,r,v);};
  // kind: "veh" a vehicle or gun blowing up, "bld" a building coming down
  SND.boom=function(x,y,s,kind){if(kind&&this.rec({x,y},"a_"+kind,kind==="bld"?1.05:.9,kind==="bld"?3:4,.12,1.5,.06))return;if(!kind&&s>=.55&&this.rec({x,y},s>1.5?"a_main":"a_shell",Math.min(1.1,.35+s*.6),6,.06,s>1.5?4:1.3,.08))return;b0.call(this,x,y,s);};}
+
+// music has its own channel, so it can step back whenever anything else is heard: voices, guns, explosions, engines, clicks
+Object.assign(SND,{duck:1,bus(){const c=this.ctx;if(!this.mg){this.mg=c.createGain();this.mg.gain.value=.5;this.mg.connect(c.destination);const a=this.an=c.createAnalyser();a.fftSize=2048;this.g.connect(a);this.ab=new Uint8Array(2048);setInterval(()=>this.step(),60);}return this.mg;},
+  step(){const c=this.ctx;if(c.state!=="running")return;this.an.getByteTimeDomainData(this.ab);let s=0;for(const v of this.ab)s+=(v-128)*(v-128);const r=Math.sqrt(s/2048)/128,talk=this.vn&&c.currentTime<this.vn.end;
+    // quiet music for loud moments: full below 1% level, down to a quarter above 9%, and never over 35% under a voice
+    let d=1-.75*clamp((r-.01)/.08,0,1);if(talk)d=Math.min(d,.35);const down=d<this.duck;this.duck+=(d-this.duck)*(down?.5:.035);this.mg.gain.setTargetAtTime(.5*this.duck,c.currentTime,.04);}});
+// music outside battles, both from FreePD (public domain): "Rulers of Our Lands" by Rafael Krux on the menu, "Night Vigil" by Kevin MacLeod
+// on the world map. Browsers allow sound only after the first click or key. To go back to silence set MAP_MUSIC.off to true
+const MAP_MUSIC={off:false,vol:{menu:.5,wmap:.42},want:(()=>{try{return localStorage.getItem("avamenumusic")!=="0";}catch(e){return true;}})(),n:{},
+  here(){return this.off||!this.want||document.hidden||!$("load").hidden?"":!$("menu").hidden?"menu":WW.on&&!SV.on?"wmap":"";},
+  tick(dt){const c=SND.ctx,h=this.here(),w="Music: "+(this.want?"on":"off");for(const i of["bMus","wwmus"]){const b=$(i);if(b){if(b.textContent!==w)b.textContent=w;b.hidden=this.off;}}if(!c||!SND.on)return;if(h)SND.get(h);
+    for(const k of["menu","wmap"]){const t=SND.TU&&SND.TU[k];let m=this.n[k];if(!m){if(h!==k||!t)continue;const s=c.createBufferSource(),g=c.createGain();s.buffer=t.B;s.loop=true;s.loopStart=k==="wmap"?2:0;s.loopEnd=Math.min(t.len,t.B.duration);g.gain.value=0;s.connect(g);g.connect(SND.bus());s.start(0,s.loopStart);m=this.n[k]={s,g,q:0};}
+      if(h===k){m.q=0;m.g.gain.setTargetAtTime(this.vol[k],c.currentTime,.8);}else{m.g.gain.setTargetAtTime(0,c.currentTime,.35);m.q+=dt;if(m.q>3){try{m.s.stop();}catch(e){}this.n[k]=null;}}}},
+  set(v){this.want=v;if(v&&!SND.on)SND.on=SND.voice=SND.score=true;try{localStorage.setItem("avamenumusic",v?"1":"0");}catch(e){}this.tick(0);}};
+{const d0=SND.tune;SND.tune=function(n,len,b){if(n!=="menu"&&n!=="wmap")return d0.call(this,n,len,b);const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;let x=this.ctx;try{x=new O(2,1,32000);}catch(e){}const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);x.decodeAudioData(a.buffer,B=>{(this.TU=this.TU||{})[n]={len,B};},()=>{});};
+ // the two long pieces are decoded at 32 kHz to spare the memory of phones
+ const go=()=>{if(MAP_MUSIC.here()){const n=!SND.ctx;SND.init();if(n&&G)SND.warm?.();MAP_MUSIC.tick(0);}};for(const e of["pointerup","keydown"])addEventListener(e,go,true);
+ document.addEventListener("click",e=>{const b=e.target.closest?.("#bMus,#wwmus");if(!b)return;SND.init();MAP_MUSIC.set(!MAP_MUSIC.want);});setInterval(()=>MAP_MUSIC.tick(.25),250);}
