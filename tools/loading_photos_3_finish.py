@@ -30,12 +30,13 @@ def go(k):
     a*=1-hi*.75;b*=1-hi*.6
     if k in SOFT:a*=.6;b*=.7
     if k=='de1':                                              # the bare arm keeps its skin tone
-        x=(np.arange(W,dtype='f4')/W)[None,:]*np.ones((H,1),'f4');w=np.clip(1-np.hypot((x-.525)/.05,(y-.27)/.24)**4,0,1)*np.clip((L-40)/15,0,1)*np.clip((97-L)/4,0,1)*np.clip((x*W-np.interp(y*H,[0,.18*H,.45*H],[.47*W,.49*W,.52*W]))/12,0,1);a=a*(1-w)+8*w;b=b*(1-w)+13*w
+        x=(np.arange(W,dtype='f4')/W)[None,:]*np.ones((H,1),'f4');w=np.clip(1-np.hypot((x-.522)/.075,(y-.27)/.27)**4,0,1)*np.clip((L-40)/15,0,1)*np.clip((249-cv2.GaussianBlur(g,(0,0),2).astype("f4"))/8,0,1)*np.clip((x*W-np.interp(y*H,[0,.18*H,.45*H],[.455*W,.475*W,.505*W]))/12,0,1);a=a*(1-w)+7*w;b=b*(1-w)+13*w
+    if k not in SHIP|{'jp1','us6'}:w=np.clip((52-L)/14,0,1)*(b<1);a=a*(1-w)+.4*w;b=b*(1-w)+1.5*w      # no blue shadows on land
     if k=='it3':w=np.clip((L-20)/30,0,1);a=a*.3+1.2*w;b=b*.25+11*w
     if k=='it4':a*=.6;b=b*.6+4
     a=cv2.GaussianBlur(a,(0,0),3);b=cv2.GaussianBlur(b,(0,0),3)
     t=L/100;L=100*(t*.9+.02+.05*np.sin(t*np.pi));L=np.minimum(L,93)
-    if k=='su3':L=L[:,:int(W*.93)];a=a[:,:int(W*.93)];b=b[:,:int(W*.93)]
+    if k=='su3':c=slice(int(W*.035),int(W*.93));L=L[:,c];a=a[:,c];b=b[:,c]
     r=cv2.cvtColor(np.dstack([L,a*.95,b*.95+1.2]).astype('f4'),cv2.COLOR_LAB2RGB).clip(0,1)
     im=Image.fromarray((r*255).astype('uint8'));im.save(OUT+k+'.webp',quality=80,method=6);return im
 if __name__=='__main__':
