@@ -243,7 +243,7 @@ function slide(a,b){RN.cx=camX(RN.cx+(a+b)*.7071);RN.cy=camY(RN.cy+(b-a)*.7071);
 
 // ---------- main menu ----------
 const TBN={bank:"  +5 money",oil:"  +5 oil",ammo:"  +5 ammo"};const SET={n:"us",g:0,diff:"normal",size:1,slots:{},map:"random"};let started=false;const playing=()=>started&&!WW.on&&!SV.on&&$("menu").hidden;
-function film(){const f=$("film"),v=f.firstChild;if(MENU_FILM.off||!MENU_FILM.file||/claude|anthropic/.test(location.hostname)||!/^https?:$/.test(location.protocol)||matchMedia("(prefers-reduced-motion:reduce)").matches)return false;if(v){v.play().catch(()=>{});return true;}
+function film(){const f=$("film"),v=f.firstChild;if(MENU_FILM.off||!MENU_FILM.file||/claude|anthropic/.test(location.hostname)||!/^(https?|game):$/.test(location.protocol)||matchMedia("(prefers-reduced-motion:reduce)").matches)return false;if(v){v.play().catch(()=>{});return true;}
   const no=()=>{if(MENU_FILM.off)return;MENU_FILM.off=1;f.textContent="";if(!$("menu").hidden)MS.start();};f.innerHTML='<video autoplay muted loop playsinline preload="auto" src="'+MENU_FILM.file+'"></video>';const q=f.firstChild;q.muted=true;q.onerror=no;q.play().catch(e=>{if(e&&e.name==="NotSupportedError")no();});return true;}
 // a small drawn picture of a map at one size, for the setup screen. It lays the map out without touching the battle in progress
 function mapPreview(c,id,size){const w0=W,h0=H;[W,H]=mapSize(id,size);const q=id==="random"?mapRandom(size):mapMake(id,size),M=q.M,T=THEMES[M.th],x=c.getContext("2d"),k=Math.min(c.width/W,c.height/H),ox=(c.width-W*k)/2,oy=(c.height-H*k)/2,hq=hqSpots(M,size);

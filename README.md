@@ -11,6 +11,10 @@ The game is plain web files, so there is nothing to build. It has to be served b
 
 Chrome or Edge can then install it as an app from the address bar.
 
+## Windows program (plays offline)
+
+Download it from the [Releases page](https://github.com/tfox3578/axis-vs-allies/releases). It is this same folder wrapped with Electron, see `desktop/`. To build a new one, raise the version in `desktop/package.json` and push: GitHub builds it and puts it on the Releases page.
+
 ## Saved games
 
 The latest battle and war save themselves. Under **Saved Games** you can keep as many as you like by name, and download a save as a file to open it on another computer.

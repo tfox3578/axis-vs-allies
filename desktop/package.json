@@ -1,0 +1,76 @@
+{
+  "name": "axis-vs-allies",
+  "productName": "Axis vs Allies",
+  "version": "1.0.0",
+  "description": "A 3D World War II real-time strategy game",
+  "author": "Tyler Fox",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.tfox3578.axisvsallies",
+    "productName": "Axis vs Allies",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "..",
+        "to": "game",
+        "filter": [
+          "**/*",
+          "!desktop{,/**}",
+          "!tools{,/**}",
+          "!tests{,/**}",
+          "!.git{,/**}",
+          "!.github{,/**}",
+          "!README.md",
+          "!.gitignore",
+          "!.nojekyll"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "../icon-512.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Axis-vs-Allies-Portable.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Axis vs Allies",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Axis-vs-Allies-Setup.${ext}"
+    }
+  }
+}
