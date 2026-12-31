@@ -1,6 +1,6 @@
 # Menu film
 
-`menu-film.mp4` is a silent 78 second cut of films listed as public domain on the Internet Archive. Five shots for each of the six nations. Shown at its full 4:3 picture with blurred sides, cleaned and color corrected; the color is original wartime color film, not colorized.
+`menu-wide.mp4` is a silent 78 second cut of films listed as public domain on the Internet Archive. Five shots for each of the six nations. Trimmed to widescreen, cleaned and color corrected; the color is original wartime color film, not colorized.
 
 | Nation | Films |
 |---|---|
