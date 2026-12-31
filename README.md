@@ -7,7 +7,7 @@ A 3D World War II real-time strategy game that runs in the browser. Pick one of 
 The game is plain web files, so there is nothing to build. It has to be served by a web server; opening `index.html` by double click won't load the pictures.
 
 - On this computer: run `python -m http.server 8000` in this folder, then open http://localhost:8000
-- Online: turn on GitHub Pages for this repository (Settings, Pages, branch `main`).
+- Online: https://tfox3578.github.io/axis-vs-allies/
 
 Chrome or Edge can then install it as an app from the address bar.
 
