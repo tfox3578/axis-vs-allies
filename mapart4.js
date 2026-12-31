@@ -1,0 +1,39 @@
+"use strict";
+// ---------- the look of Hong Kong, Washington and Lakehurst (mapdata4.js): shores of any shape, the air base, the Pentagon ----------
+const m4_wp=()=>G&&G.M&&G.M.m2&&G.M.m2.wp,m4_D=(M,x,y)=>Math.max((M.sea||[]).length?jg_seaD({sea:[M.sea[0]]},x,y):-1e3,m4_sdf(M,x,y));
+// the sea bed, the sand and the wet edge along every shore, from the distance to it
+{const p0=m2_paint;m2_paint=function(o){const M=o.M,m=M&&M.m2,T=o.T;if(m&&m.wp&&T.sea){const{g,k,cg,kc}=o,st=3,bw=Math.ceil(W/st)+2,bh=Math.ceil(H/st)+2,cv=sc_cv(bw,bh),x2=cv.getContext("2d"),im=x2.createImageData(bw,bh),d=im.data,c2=sc_cv(bw,bh),y2=c2.getContext("2d"),i2=y2.createImageData(bw,bh),e2=i2.data,[cD,cS,cR,cP,cW]=T.sea.map(h=>new THREE.Color(h)),gr=new THREE.Color(T.bl[2]),c=new THREE.Color(),sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);},B=(G.ld&&G.ld.beaches)||[];
+   for(let j=0;j<bh;j++)for(let i=0;i<bw;i++){const x=i*st,y=j*st,D=m4_D(M,Math.min(W-1,x),Math.min(H-1,y)),n=vnoise(x*.045,y*.045),n2=vnoise(x*.2,y*.2),q=(j*bw+i)*4;let a=1;if(D<-60)continue;
+     if(D>0){c.copy(cW).lerp(cP,.25).lerp(cS,sm(0,11,D));c.lerp(cR,sm(.56,.7,vnoise(x*.03+9,y*.03))*sm(9,20,D)*(1-sm(46,72,D))*(.45+.4*n2));c.lerp(cD,sm(18,86,D+(n-.5)*16));}
+     else{const e=-D,bb=B.length?B.reduce((t,b)=>Math.max(t,Math.abs(x-b.x)<b.w/2+4&&Math.abs(y-b.y)<70?1:0),0):0,edge=(bb?0:3+13*sm(.42,.75,vnoise(x*.012+3,y*.012)))*(.82+.4*n);if(bb)continue;a=1-sm(edge-4,edge+3,e);c.copy(cW).lerp(cP,sm(1.5,9,e+(n2-.5)*3)).multiplyScalar(.95+.1*n2).lerp(gr,sm(edge-9,edge+2,e)*.35);}
+     d[q]=c.r*255;d[q+1]=c.g*255;d[q+2]=c.b*255;d[q+3]=a*255;e2[q]=255;e2[q+3]=a*255;}
+   x2.putImageData(im,0,0);y2.putImageData(i2,0,0);g.imageSmoothingEnabled=true;g.globalAlpha=1;g.drawImage(cv,-st/2*k,-st/2*k,bw*st*k,bh*st*k);cg.drawImage(c2,-st/2*kc,-st/2*kc,bw*st*kc,bh*st*kc);}
+  p0(o);if(!m)return;const{g,k,ctl}=o,r=rng(17);
+  for(const p of m.pt){
+   // the ground of the base: worn grass, a paved way from the runway to the headquarters, roads along the barracks
+   if(p.k==="yard4"){const x0=p.x-p.w/2,y0=p.y-p.h/2,rd=(x,y,w,h)=>{g.globalAlpha=.75;g.fillStyle="#8f897b";g.fillRect((x-1.5)*k,(y-1.5)*k,(w+3)*k,(h+3)*k);g.globalAlpha=.95;g.fillStyle="#69665f";g.fillRect(x*k,y*k,w*k,h*k);for(let u=0;u<w;u+=5)for(let v=0;v<h;v+=5)ctl(0,x+u,y+v,5,1);};for(let i=0;i<46;i++)o.blob(x0+r()*p.w,y0+r()*p.h,16+r()*30,["#7c7a4c","#86805a","#6f7044"][i%3],.22);
+    const F=m.flip,bx=F?-1:1,X=q=>F?W-q:q,R=(x,y,w,h)=>rd(F?W-x-w:x,y,w,h);R(1684,572,376,8);R(1684,960,376,8);R(1682,572,8,396);R(2026,572,8,396);}
+   if(p.k==="apron"){const w=p.w-40;g.globalAlpha=.9;g.fillStyle="#7d796e";g.fillRect((p.x-p.w/2)*k,(p.y-p.h/2)*k,w*k,p.h*k);g.globalAlpha=.5;g.strokeStyle="#d8cf9a";g.lineWidth=.6*k;g.setLineDash([3*k,3*k]);g.beginPath();g.moveTo((p.x-p.w/2)*k,p.y*k);g.lineTo((p.x-p.w/2+w)*k,p.y*k);g.stroke();g.setLineDash([]);g.globalAlpha=1;for(let u=0;u<w;u+=5)for(let v=0;v<p.h;v+=5)ctl(0,p.x-p.w/2+u,p.y-p.h/2+v,5,1);}
+  }g.globalAlpha=1;};}
+M2_PT.yard4=M2_PT.apron=()=>{};
+// the water of a land battle: the same sheet as in the landings, laid by the distance to the traced shore
+function m4_sea(T,M){if(!T.sea||typeof lw_mat!=="function")return;const q=8,XS=[-1700,-900,-450,-220,-90,-40],YS=XS.slice(),P=[],A=[],I=[];for(let x=0;x<W-.1;x+=q)XS.push(x);for(const v of[0,40,90,220,450,900,1700])XS.push(W+v);for(let y=0;y<H-.1;y+=q)YS.push(y);for(const v of[0,40,90,220,450,900,1700])YS.push(H+v);
+ const nx=XS.length,ny=YS.length;for(const y of YS)for(const x of XS){P.push(x,0,y);A.push(m4_sdf(M,x,y));}for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,e=c+1;if(Math.max(A[a],A[b],A[c],A[e])<-10)continue;I.push(a,c,b,b,c,e);}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(new Float32Array(P.length).map((v,i)=>i%3===1?1:0),3));g.setAttribute("aD",new THREE.Float32BufferAttribute(A,1));g.setIndex(I);
+ LW.top=true;LW.e0=-80;LW.far=H;const cv=sc_cv(4,4),x=cv.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,4,4);LW.mk={cv,g:x,tex:new THREE.CanvasTexture(cv)};const mt=lw_mat(T,"uk"),bc=mt.onBeforeCompile;/* flat and low, so that it stays under the decks of the bridges */mt.polygonOffset=false;mt.onBeforeCompile=q=>{bc(q);q.vertexShader=q.vertexShader.replace(/transformed\.y=[^;]*;/,"transformed.y=.04;");};mt.customProgramCacheKey=()=>"m4sea";const me=new THREE.Mesh(g,mt);me.frustumCulled=false;me.renderOrder=-1;me.receiveShadow=true;SCN.add(me);}
+
+// ---------- models ----------
+Object.assign(M2_LM,{
+ // a wooden army barrack: long, low, rows of windows, stove pipes
+ m4_barrack(k,L){const C=["board|#c9c3ae","board|#b9b79c","board|#a7a88c"][(L.v||0)%3],l=38,w=13;k.at([0,0,0],()=>{k.box("brick|#7a5a4a",l+.3,.8,w+.3,0,.4,0);lm_box(k,C,-l/2,l/2,.8,5.4,-w/2,w/2,.02);lm_win(k,-l/2,l/2,1.6,5,-w/2,w/2,11,1,3,"#2a3034",.5);k.at([0,0,0],()=>lm_gable(k,"slate|#4e5450",0,0,w+1.4,l+1.2,5.4,3.4),Math.PI/2);for(const x of[-11,0,11])k.bar("#3a3a38",[x,7,1.6],[x,9.8,1.6],.28,.28,7);for(const s of[-1,1]){k.box("#4a3a2c",.16,2.3,1.6,s*(l/2+.05),2,0);k.box("board|#8a7a62",1.6,.3,2.6,s*(l/2+.8),.7,0);}},L.w>=L.h?0:Math.PI/2);if(L.w<L.h&&L.a){}},
+ // a store house with loading doors
+ m4_store(k){const C="iron|#8a8f7c",l=39,w=14;lm_box(k,C,-l/2,l/2,0,6.2,-w/2,w/2,.02);k.box("iron|#6d7264",l+.8,.4,w+.8,0,6.4,0);k.turn("iron|#747a6c",[-l/2,6.2,0],"x",[[0,0],[.01,w*.5],[l,w*.5],[l+.01,0]],20);for(let i=0;i<4;i++)for(const s of[-1,1])k.box("#4e5a4a",6,4.4,.2,-l/2+l*(i+.5)/4,2.2,s*(w/2+.05));k.box("plaster|#8f8c82",l,.9,2.2,0,.45,w/2+1.1);},
+ // the control tower of the airfield
+ m4_tower(k){const C="plaster|#d2cbb4",D="#26323a";lm_box(k,C,-4.4,4.4,0,6.4,-4.4,4.4,.02);lm_win(k,-4.4,4.4,1,5.8,-4.4,4.4,3,2,3,D,.45);lm_box(k,C,-3,3,6.4,13,-3,3,.02);lm_win(k,-3,3,7,12.6,-3,3,2,2,2,D,.4);k.box("#8a4638",8.4,.5,8.4,0,13.2,0);lm_box(k,D,-3,3,13.4,16.2,-3,3,.02);for(const a of[-1,1])for(const b of[-1,1])k.box(C,.35,2.8,.35,a*3,14.8,b*3);k.box(C,7.2,.5,7.2,0,16.4,0);for(const a of[-1,1]){k.box("#c9c4b4",8.4,.12,.12,0,14.5,a*4.1);k.box("#c9c4b4",.12,.12,8.4,a*4.1,14.5,0);}k.bar("#3a3a38",[1.6,16.6,1.6],[1.6,22,1.6],.1,.05,4);k.box("#c8402e",.6,.6,.6,1.6,22,1.6);},
+ m4_tank(k){const I="iron|#a3a79c";k.bar("plaster|#8f8c82",[0,0,0],[0,.4,0],7,7,26);k.bar(I,[0,.4,0],[0,8.4,0],6,6,28);k.turn("iron|#8d9186",[0,8.4,0],"y",[[0,6.1],[1.1,3.4],[1.5,.05]],28);for(let i=0;i<12;i++){const a=i*.42;k.box("#5a5e56",1.1,.14,.5,Math.cos(a)*6.4,.8+i*.65,Math.sin(a)*6.4,0,-a);}},
+ // five sides, five rings round a court
+ m4_pentagon(k){const C="stone|#c4bca8",D="#2a2e30",P=(r,i)=>{const a=i/5*TAU-Math.PI/2;return[Math.cos(a)*r,Math.sin(a)*r];},side=(r,w,h,win)=>{for(let i=0;i<5;i++){const a=P(r,i),b=P(r,i+1),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),an=Math.atan2(dz,dx);k.at([(a[0]+b[0])/2,0,(a[1]+b[1])/2],()=>{k.box(C,l+w*.35,h,w,0,h/2,0);k.box("slate|#7b776c",l+w*.35-.6,.5,w*.62,0,h+.2,0);if(win){const n=Math.round(l/2.5);for(let q=0;q<n;q++)for(let j=0;j<3;j++)for(const s of[-1,1])k.box(D,1,1.3,.1,-l/2+l*(q+.5)/n,1.8+j*2.5,s*(w/2+.04));}},-an);}};
+  side(32,4.6,8.6,1);side(25.4,3.6,8.2,0);side(20,3.6,8.2,0);side(14.8,3.4,8.2,1);for(let i=0;i<5;i++)for(const u of[.25,.75]){const a=P(31,i),b=P(31,i+1),c=P(15,i),d=P(15,i+1),p=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],q=[c[0]+(d[0]-c[0])*u,c[1]+(d[1]-c[1])*u];k.at([(p[0]+q[0])/2,0,(p[1]+q[1])/2],()=>k.box(C,Math.hypot(p[0]-q[0],p[1]-q[1]),8,2.4,0,4,0),-Math.atan2(q[1]-p[1],q[0]-p[0]));}
+  for(let i=0;i<5;i++){const a=(i+.5)/5*TAU-Math.PI/2;k.ball("#5d7a3a",1,Math.cos(a)*6,0,Math.sin(a)*6,1.6,2.6,1.6,true,7);}k.bar("#8a857a",[0,0,0],[0,1.6,0],1.8,1.5,10);}});
+Object.assign(TW_TH,{m3_dc:"dc"});
+if(typeof WMAP==="object")WMAP["Hong Kong"]="hongkong";

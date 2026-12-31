@@ -1,0 +1,56 @@
+// Playing by finger: a strip of buttons for what Shift, dragging and the keyboard do on a computer, plus saving and drawing speed.
+// ---------- the thumb stick: a pad at the bottom left, above the toolbar. The further the thumb is from the middle, the faster the camera goes that way ----------
+const JOY={R:52,on:0,id:null,vx:0,vy:0,tx:0,ty:0,w:0,
+ make(){const d=this.el=document.createElement("div");d.id="joy";d.hidden=true;d.innerHTML="<i></i><b></b>";document.body.appendChild(d);this.k=d.lastChild;
+  d.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(this.on)return;this.on=1;this.id=e.pointerId;try{d.setPointerCapture(e.pointerId);}catch(_){}const r=d.getBoundingClientRect();this.cx=r.left+r.width/2;this.cy=r.top+r.height/2;d.classList.add("on");this.move(e.clientX,e.clientY);});
+  d.addEventListener("pointermove",e=>{if(this.on&&e.pointerId===this.id)this.move(e.clientX,e.clientY);});for(const t of["pointerup","pointercancel","lostpointercapture"])d.addEventListener(t,e=>{if(e.pointerId===this.id)this.end();});d.addEventListener("contextmenu",e=>e.preventDefault());},
+ move(x,y){let a=x-this.cx,b=y-this.cy;const d=Math.hypot(a,b),z=this.el.offsetWidth?this.el.getBoundingClientRect().width/this.el.offsetWidth:1,R=this.R*z,c=Math.min(1,R/(d||1))/z;this.k.style.transform="translate("+a*c+"px,"+b*c+"px)";const u=Math.min(1,Math.max(0,(d-6)/(R-6))),v=u*(.24+.31*u);this.tx=d?a/d*v:0;this.ty=d?b/d*v:0;},
+ end(){if(!this.on)return;this.on=0;this.id=null;this.tx=this.ty=this.vx=this.vy=0;this.k.style.transform="";this.el.classList.remove("on");},
+ // the speed this frame, -1 to 1 each way, eased so that it starts softly
+ v(dt){const k=Math.min(1,dt*14);this.vx+=(this.tx-this.vx)*k;this.vy+=(this.ty-this.vy)*k;return[this.vx,this.vy];},
+ // where it sits: above whichever toolbar is showing, clear of the ability buttons and the row of touch buttons
+ place(){const sv=typeof SV!=="undefined"&&SV.on,ww=WW.on||sv,sh=UI.tch&&(sv?$("sead").hidden:ww?$("wwd").hidden:playing()&&!G.over);if(!this.el){if(!sh)return;this.make();}if(this.el.hidden===!!sh){this.el.hidden=!sh;if(!sh)this.end();}if(!sh||this.on)return;const b=$(sv?"seab":ww?"wwb":"bar").getBoundingClientRect(),sc=b.top<250&&!ww?.78:1,S=132*sc;let x=-3,y=b.top-S-10;
+  if(!ww){const t=$("tbar")?.getBoundingClientRect(),o=$("ops").getBoundingClientRect();if(t&&t.width&&t.left<x+S+6)y=t.top-S-6;if(o.bottom>y+8&&o.left<S&&o.width)x=o.right+4;}let q="translate("+Math.round(x)+"px,"+Math.round(Math.max(4,y))+"px)";if(sc<1)q+=" scale(.78)";if(q!==this.w){this.w=q;this.el.style.transform=q;}}};
+setInterval(()=>{try{JOY.place();}catch(e){}},200);
+const buzz=()=>{try{navigator.vibrate?.(15);}catch(e){}};
+function touchOn(){if(UI.tch)return;UI.tch=1;document.body.classList.add("tch");CSg="";size();}
+// the computer wording, turned round for a phone
+const say_=s=>s.replace(/ ?You can also right click the map\./g,"").replace(/ ?Right click does the same\./g,"").replace(/ Keys?: [^<]*?(?=<|$)/g,"").replace("Right click the map to set where new","Press Rally, then tap where new").replace("Right click to move it","Press Rally to move it").replace("Right click to drive","Tap the map to drive").replace(/Right click or Esc to stop\./g,"Press Cancel to stop.").replace("or drag a box around regiments and right click to move","or tap regiments and then tap where to go. Box picks many at once").replace(/\bClick\b/g,"Tap").replace(/\bclick\b/g,"tap");
+const PHONE="<h3>On a phone or tablet</h3><ul><li><b>Move the map:</b> use the round pad at the bottom left. Push up to go up, left to go left, and further out to go faster. Dragging the map with one finger works too. Pinch with two fingers to zoom, or slide the small map.</li><li><b>Select:</b> tap a regiment or a building. Tap a regiment twice for all of that kind nearby.</li><li><b>Order:</b> with regiments selected, tap the ground to move or an enemy to attack.</li><li><b>Select many:</b> hold a finger on open ground until the ring shows, then drag a box over your regiments. The Box button does the same.</li><li><b>Hold the ground</b> to advance and fight whatever is met on the way.</li><li><b>Hold a regiment</b> to pick every regiment of that kind on the screen.</li><li><b>Placing and aiming:</b> tap the spot, or drag to see it first and lift your finger to confirm. The aim sits just above your finger.</li><li><b>Hold a button</b> at the bottom to read what it does without pressing it.</li><li><b>Box</b> picks everything you drag across. <b>Army</b> picks every fighting regiment on the screen, twice picks all of them. <b>Add</b> keeps what you have and adds the next ones.</li><li><b>Queue:</b> while it is lit, orders line up one after another, and purchases go on the waiting list.</li><li><b>Next</b> steps through your regiments, <b>HQ</b> jumps home.</li><li><b>Groups:</b> hold a number at the top to save what is selected, tap it to pick it, twice to jump there.</li></ul>";
+let TBH="";function touchBar(){const b=$("tbar");if(!UI.tch||!playing()){if(b)b.hidden=true;return;}let d=b;if(!d){d=document.createElement("div");d.id="tbar";$("game").appendChild(d);d.addEventListener("click",e=>{const q=e.target.closest("button");if(q){touchDo(q.dataset.k);hud();}});}d.hidden=false;
+  const any=UI.sel.size||UI.bld,m=UI.mode,L=[];if(m)L.push(["x","back","Cancel","warn"]);else if(any)L.push(["x","back","Clear",""]);
+  L.push(["box","bx","Box",UI.tbox?"on":""],["add","plus","Add",UI.tadd?"on":""],["q","que","Queue",UI.tq?"on":""],["all","reg","Army",""],["next","nxt","Next",""],["hq","bld","HQ",""]);if(allies().length)L.push(["team","flag","Allies",UI.team?"on":""]);
+  const h=L.map(([k,i,t,c])=>'<button data-k="'+k+'" class="'+c+'">'+svg(i)+"<span>"+t+"</span></button>").join("");if(h!==TBH){TBH=h;d.innerHTML=h;}
+  const t=m?(HINT[m.t]||"Tap the map, or drag to aim and lift to confirm"):UI.tbox?"Drag across your regiments":"";let p=$("thint");if(!p){p=document.createElement("div");p.id="thint";$("game").appendChild(p);}p.hidden=!t;if(t&&p.textContent!==t)p.textContent=t;}
+const HINT={move:"Tap where to go",amove:"Tap an enemy or a spot to fight toward",run:"Tap where to run",guard:"Tap a spot or a regiment to guard",rally:"Tap where new units should gather",flare:"Tap the spot for your allies"};
+Object.assign(IC,{ship:"M2 14h20l-3 6H5zM6 13v-3h4V6h2V2h1v4h2v4h3v3zM18 11l5-3 .6 1-4.600 3.500zM6 11L1 8.500l-.6 1L5 12.500z",bx:"M3 3h6v2H5v4H3zM15 3h6v6h-2V5h-4zM3 15h2v4h4v2H3zM19 15h2v6h-6v-2h4zM8 8h8v8H8z",plus:"M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z",que:"M4 5h10v3H4zM4 11h10v3H4zM4 17h7v3H4zM17 8l5 4-5 4z",nxt:"M4 5l8 7-8 7zM12 5l8 7-8 7z"});
+const onScreen=R=>{const[a,b]=toScreen(R.x,R.y,1);return a>0&&a<RN.w&&b>0&&b<RN.h-($("bar").offsetHeight||0);};
+function touchDo(k){if(k==="x"){if(UI.mode)UI.mode=null;else{UI.sel.clear();UI.bld=0;UI.team=null;}UI.tbox=0;}
+  else if(k==="box"){UI.tbox=UI.tbox?0:1;UI.mode=null;}else if(k==="add")UI.tadd=UI.tadd?0:1;else if(k==="q"){UI.tq=UI.tq?0:1;if(UI.tq)msg("Queue is on: orders and purchases line up one after another");}
+  else if(k==="all"){const n=performance.now(),A=G.regs.filter(R=>R.s==="p"&&!isT(R)&&R.k!=="eng"),V=A.filter(onScreen),Q=n-(UI.at||-9e3)<600||!V.length?A:V;UI.at=n;if(Q.length){UI.sel=new Set(Q.map(R=>R.id));UI.bld=0;msg(Q.length+(Q.length>1?" regiments selected":" regiment selected"));}else msg("No fighting regiments yet");}
+  else if(k==="next"){const L=G.regs.filter(R=>R.s==="p"&&!isT(R));if(!L.length){msg("No regiments yet");return;}const i=L.findIndex(R=>UI.sel.has(R.id)),R=L[(i+1)%L.length];UI.sel=new Set([R.id]);UI.bld=0;look(R.x,R.y);}
+  else if(k==="hq"){const b=G.blds.find(b=>b.s==="p"&&b.k==="corps");if(b){look(b.x,b.y);UI.sel.clear();UI.bld=b.id;UI.tab=0;}else msg("Your Corps HQ isn't set up");}else if(k==="team")openTeam();}
+// a tap: pick your own, order what is picked
+function fatten(x,y){const a=toMap(x,y),b=toMap(x+15,y);UI.fat=Math.min(9,Math.hypot(a.x-b.x,a.y-b.y));}
+function tap(x,y){for(const d of $('msgs').children){const r=d.getBoundingClientRect();if(d.style.opacity!=="0"&&x>r.left&&x<r.right&&y>r.top&&y<r.bottom){d.click();return;}}fatten(x,y);const p=toMap(x,y),L=mine().filter(R=>R.s==="p");if(UI.tadd){const R=pickBadge(x,y,"p")||pickR(p,"p");if(R){select(x,y,true);return;}}
+  if(L.length){const E=pickBadge(x,y,"e")||pickR(p,"e"),own=!E&&(pickBadge(x,y,"p")||pickR(p,"p")),B=!E&&!own&&pickB(p);if(E||(B&&(en(B.s,"p")||(L.some(R=>R.k==="eng")&&canFix(B))))){command(x,y,0,UI.tq);return;}}
+  if(!select(x,y,false)){if(L.length)command(x,y,0,UI.tq);else UI.bld=0;}}
+// confirm whatever is being placed or aimed
+function aimAt(x,y){fatten(x,y);const m=UI.mode;if(!m)return;if(m.t==="rally"&&UI.tq){command(x,y,0,1);return;}apply(x,y,UI.tq);}
+function longPress(x,y){fatten(x,y);const p=toMap(x,y),R=pickBadge(x,y,"p")||pickR(p,"p");if(R){UI.bld=0;UI.sel=new Set(G.regs.filter(q=>q.s==="p"&&q.k===R.k&&onScreen(q)).map(q=>q.id));UI.sel.add(R.id);buzz();hud();return 1;}buzz();return 0;}
+// finger held on open ground: drag to draw a box round regiments, or just lift to advance there
+function holdGo(x,y){fatten(x,y);if(mine().some(R=>R.s==="p"&&!isT(R))){UI.mode={t:"amove"};apply(x,y,UI.tq);UI.mode=null;buzz();msg("Advancing to fight");hud();}}
+function info(q){buzz();tipH(q.n,q.d,q.s,q.no);clearTimeout(UI.tt);UI.tt=setTimeout(()=>$("tip").hidden=true,4500);}
+document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){touchOn();if(!e.target.closest?.("#grid")&&$("tip"))$("tip").hidden=true;}},true);
+if(matchMedia("(pointer:coarse)").matches){UI.tch=1;document.body.classList.add("tch");}
+// ---------- the battle is kept on this device, so closing the page or locking the phone loses nothing ----------
+const SK="corps-command-battle",hasSave=()=>{try{return!!localStorage.getItem(SK);}catch(e){return false;}},
+ keep=()=>{if(!started||!G)return;try{if(G.over)localStorage.removeItem(SK);else if(!G.test){const s=save();if(s.g)localStorage.setItem(SK,s.g);}}catch(e){}},
+ loadSave=()=>{let t=null;try{t=localStorage.getItem(SK);}catch(e){}if(!t||!takeSave(t)){try{localStorage.removeItem(SK);}catch(e){}$("bResume").hidden=true;}};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing()&&!G.over){if(UI.tch)G.paused=true;keep();}});addEventListener("pagehide",keep);setInterval(()=>{if(playing()&&!G.paused)keep();},20000);
+// ---------- drawing speed: if frames come slowly for a few seconds, sharpness steps down, then shadows refresh less often ----------
+const QL={t:0,n:0,lv:0,skip:0};function quality(ms){if(!RND||!playing())return;if(QL.lv>3){RND.shadowMap.autoUpdate=false;if(++QL.skip%3===0)RND.shadowMap.needsUpdate=true;}if(!(ms>0&&ms<400)||document.hidden)return;QL.t+=ms;QL.n++;if(QL.t<3000)return;const a=QL.t/QL.n;QL.t=QL.n=0;
+  // full sharpness first; only a device that can't keep up steps down
+  if(a>38&&QL.lv<5){do QL.lv++;while(QL.lv<4&&[9,2,1.5,1.2,1,.8][QL.lv]>=RN.pr);RN.low=QL.lv>3;RND.setPixelRatio(Math.min(RN.pr,[9,2,1.5,1.2,1,.8][QL.lv]));size();}}
+// everything is loaded: open the menu
+window.claude?.hot?.snapshot?.(save);window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);

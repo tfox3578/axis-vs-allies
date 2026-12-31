@@ -1,0 +1,41 @@
+"use strict";
+// ---------- Finer vehicles, guns, aircraft and men ----------
+// The models stay; Blender adds what their paint could not work out for itself: soft shade between the parts, worn bright edges, grime in the corners.
+// veh/<nation>.js holds where each face lies on its picture, veh/<nation>_h.js (or _m) the pictures: three grey columns, shade, edges, corners.
+// On Low nothing of this is loaded and the old paint is used. To drop it: take this file and planes.js out of index.html.
+const VLK={get on(){return GFX.lv!=="low";},cur:"",lv:"",d:{},u:{},
+  key:(n,m)=>n+"_"+m,
+  img(k){return new Promise(ok=>{const im=new Image();im.onload=()=>{const S=im.height,c=document.createElement("canvas");c.width=S*3;c.height=S;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,S*3,S).data,D=new Uint8Array(S*S*4);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const q=(y*S+x)*4,a=(S-1-y)*S*3+x;D[q]=d[a*4];D[q+1]=d[(a+S)*4];D[q+2]=d[(a+2*S)*4];D[q+3]=255;}
+      const t=new THREE.DataTexture(D,S,S,THREE.RGBAFormat);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=GFX.lv==="high"?8:4;t.needsUpdate=true;ok(t);};im.onerror=()=>ok(null);const px=(window.VEHPX||{})[k];if(px)im.src="data:image/webp;base64,"+px;else ok(null);});},
+  js(f){return new Promise(ok=>{const s=document.createElement("script");s.src=f;s.onload=()=>Promise.resolve(window.WPKP).then(ok,ok);s.onerror=ok;document.head.appendChild(s);});},
+  flush(){const F=k=>{const m=k.split("|")[1];return HD[m]||PQ.C[m]||k.includes("|")&&MD[m];};for(const k of[...GEO.keys()])if(F(k))GEO.delete(k);},
+  models(n){const s=new Set(Object.values(UN[n]).map(d=>d.mdl).filter(m=>HD[m]));if(typeof KIT==="object"&&KIT[n])for(const t of["f","b","t"])s.add(KIT[n][t][1]);return[...s];},
+  async load(N){const on=GFX.lv!=="low";if((on?GFX.lv:"low")!==this.lv){this.flush();for(const k in this.d)this.d[k].t.dispose();this.d={};this.lv=on?GFX.lv:"low";}this.cur=GFX.lv;if(!on)return;
+    try{await Promise.all(N.map(async n=>{if(!this.u[n]){await this.js("veh/"+n+".js");this.u[n]=(window.VEHUV||{})[n]||{};}if(!this.models(n).some(m=>this.u[n][m]&&!this.d[this.key(n,m)]))return;await this.js("veh/"+n+"_"+(GFX.lv==="high"?"h":"m")+".js");await Promise.all(this.models(n).map(async m=>{const k=this.key(n,m),u=this.u[n][m];if(!u||this.d[k])return;const t=await this.img(k);if(t){this.d[k]={t,u};for(const g of[...GEO.keys()])if(g===n+"|"+m||g===n+"|"+m+"|np"||g===n+"|"+m+"|w")GEO.delete(g);}}));}));}catch(e){console.warn("vehicle look",e);}window.VEHPX={};},
+  // give every corner of a model its place on the picture; a model that no longer matches keeps the plain paint
+  uv(g,q){if(!g)return true;const n=g.attributes.position.count,U=new Float32Array(n*2);if(q){if(q.n!==n/3)return false;const B=s=>{const a=atob(s),r=new Uint8Array(a.length);for(let i=0;i<a.length;i++)r[i]=a.charCodeAt(i);return r;},b=B(q.b),u=new Uint16Array(B(q.u).buffer);let j=0;for(let i=0;i<q.n;i++)if(b[i>>3]>>(i&7)&1){for(let k=0;k<6;k++)U[i*6+k]=u[j++]/65535;}}g.setAttribute("aB",new THREE.BufferAttribute(U,2));return true;}};
+{const L0=SNW.load;SNW.load=async function(){await L0.call(SNW);await VLK.load([...new Set(SS().map(nat))]);};
+ // brighter, truer paint for the three darkest nations
+ const T0=vehMat.T,T1=Object.assign({},T0,{us:["#494b29",null,null,[0,0,0,0]],uk:["#3f4a2a",null,null,[0,0,0,0]],su:["#3f502a",null,null,[0,0,0,0]]});
+ const v2=vehMat.v2;vehMat.v2=function(st,o){if(!VLK.on||o.bld||o.wreck)return v2(st,o);const n=Object.keys(STYLE).find(k=>STYLE[k]===st),A=o.air&&PQ.C[o.air];let m;const keep=vehMat.T;vehMat.T=A?Object.assign({},T1,{[n]:[A[0],A[1]||null,A[2]||A[1]||null,A[3]||[1,9,.1,9]]}):T1;let f;try{m=v2(st,o);f=m.onBeforeCompile;}finally{vehMat.T=keep;}
+   const cu=A?[A[0],A[1]||"#000",A[2]||A[1]||"#000"]:null,R=(s,a,b)=>{if(!s.includes(a)){console.warn("vehlook: missing "+a.slice(0,40));return s;}return s.replace(a,b);};
+   m.onBeforeCompile=s=>{f(s);s.uniforms.bkT={value:o.bk||VLK.none||(VLK.none=(()=>{const t=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,THREE.RGBAFormat);t.needsUpdate=true;return t;})())};if(A)s.uniforms.uUn={value:lin(A[4])};
+     s.vertexShader="attribute vec2 aB;varying vec2 vBk;\n"+R(s.vertexShader,"vP=position;","vBk=aB;vP=position;");
+     let F="uniform sampler2D bkT;varying vec2 vBk;"+(A?"uniform vec3 uUn;":"")+"float hl=0.,cv=0.,bo=1.;\n"+s.fragmentShader;
+     F=R(F,"float low=1.-smoothstep(",(A?"vEdge=0.;vDirt*=.35;":"")+"bool bk=vBk.x>.0005||vBk.y>.0005;if(bk){"+(GFX.lv==="high"?"vec3 b=texture2D(bkT,vBk).rgb,b2=texture2D(bkT,vBk,1.5).rgb;float bw=texture2D(bkT,vBk,4.4).g;":"vec3 b=texture2D(bkT,vBk,-.9).rgb,b2=texture2D(bkT,vBk,.4).rgb;float bw=texture2D(bkT,vBk,3.4).g;")+"hl=max(1.-smoothstep(.05,.95,b.g),.75*(1.-smoothstep(.45,.95,b2.g)))*(.35+.65*smoothstep(.25,.8,b2.b))*(.45+.55*smoothstep(.45,.8,bw));cv=max(1.-smoothstep(.35,.95,b.b),.8*(1.-smoothstep(.45,.97,b2.b)));bo=mix(.52,1.06,smoothstep(.05,.95,b.r));}\nfloat low=1.-smoothstep(");
+     if(A)F=R(F,"col*=.91+.16*g1+.06*(g2-.5);","col=mix(col,uUn,smoothstep(-.02,-.34,oN.y+(g2-.5)*.10));col*=.91+.16*g1+.06*(g2-.5);");
+     // edges catch the light, corners hold the dirt
+     F=R(F,"diffuseColor.rgb=col*1.3;","if(vC>.4){col*=.90+.16*smoothstep(-.2,.95,oN.y);col=mix(col,col*1.62+vec3(.014,.014,.010),hl*(.55+.35*g1));float ch=hl*smoothstep(.58,.80,g4*.62+g2*.45);"+(A?"":"col=mix(col,vec3(.17,.155,.135),ch*.5);vMet=max(vMet,ch*.5);")+"col=mix(col,col*.42+vec3(.006,.005,.003),cv*.80);}else{col*=1.+.35*hl;col*=1.-.5*cv;}\n"+(A&&A[5]?"if(vC>.9&&oN.y>-.9){vMet=max(vMet,"+A[5].toFixed(2)+");vRo=.34+.14*g2;}":A?"if(vC>.9)vRo=min(vRo,.62);":"")+(A?"if(mi==4.){col=mix(vec3(.05,.075,.09),vec3(.20,.27,.32),smoothstep(-.2,.9,oN.y+(g1-.5)*.5));vRo=.10;}":"")+"\ndiffuseColor.rgb=col*"+(A?"1.14":"1.36")+";");
+     F=F.replace(/(float oa=clamp\([^;]*;)/,"$1if(bk)oa=mix(oa,1.,.45)*bo;").replace(/float oa=1\.;/,"float oa=bo;");
+     // a little sky on the paint
+     F=R(F,"reflectedLight.indirectDiffuse*=oa*oa;","{vec3 V=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,V),0.,1.),4.),gl=1.-clamp(roughnessFactor,0.,1.);vec3 rn=(vec4(reflect(-V,normal),0.)*viewMatrix).xyz;vec3 sk=mix(vec3(.10,.09,.06),vec3(.50,.58,.70),smoothstep(-.15,.55,rn.y));reflectedLight.indirectSpecular+=sk*(fr*.30*(.35+gl)+gl*.10+vMet*.45*mix(vec3(1.),diffuseColor.rgb*2.2,.6))*oa;}\nreflectedLight.indirectDiffuse*=oa*oa;");
+     s.fragmentShader=F;};
+   const k0=m.customProgramCacheKey;m.customProgramCacheKey=()=>"vl"+GFX.lv[0]+(A?"A"+(A[5]?1:0):"")+k0();return m;};
+ // every model as it is first built
+ const m0=model;model=function(n,name,np){if(VLK.cur!==GFX.lv){VLK.flush();VLK.cur=GFX.lv;}const k=n+"|"+name+(np?"|np":""),had=GEO.has(k),o=m0(n,name,np);if(had||!VLK.on)return o;const q=VLK.d[VLK.key(n,name)],A=PQ.C[name];if(!o.h.attributes.aB){let ok=true;if(q&&!np){ok=VLK.uv(o.h,q.u.h)&&VLK.uv(o.t,q.u.t);}if(!q||np||!ok){VLK.uv(o.h);VLK.uv(o.t);}
+     const ao=g=>{const P=g.attributes.position,X=g.attributes.color,a=[];for(let i=0;i<P.count;i++)a.push(P.getX(i),P.getY(i),P.getZ(i),0,0,0,0,0);return shadeMap(a,45000);};
+     if(A){const w=m0===model?null:ao(o.h);o.mh=vehMat(STYLE[n],{ao:w,lift:5,air:name,bk:q&&ok&&!np?q.t:null});}
+     else if(HD[name]&&q&&ok){o.mh=vehMat(STYLE[n],{ao:ao(o.h),bk:q.t});if(o.t)o.mt=vehMat(STYLE[n],{ao:ao(o.t),lift:o.at[1],bk:q.t});}}return o;};
+ // men: livelier cloth, folds that read from above
+ const s0=solMat;solMat=function(){const m=s0(),f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);if(!VLK.on)return;s.fragmentShader=s.fragmentShader.replace("(.74+.3*fold)*(.86+.24*a1)*(.93+.14*a3)","(.66+.62*fold)*(.92+.26*a1)*(.93+.14*a3)").replace("#include <aomap_fragment>","{vec3 V=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,V),0.,1.),3.);reflectedLight.indirectDiffuse*=mix(.62,1.12,smoothstep(.05,1.5,vP.y));reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.34,.38,.44)*fr*.55;}\n#include <aomap_fragment>");};m.customProgramCacheKey=()=>"sol3"+(VLK.on?"v":"");return m;};
+ const f0=freshScene;freshScene=function(){f0();if(SMAT)SMAT.needsUpdate=true;};}

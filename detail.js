@@ -1,0 +1,30 @@
+// Finishing pass for vehicles: hull numbers, tow cables, spare track links and tools, laid on whatever surface the model has there.
+// cast(kit,axis,u,v): outermost surface along y (u=x,v=z), z (u=x,v=y, side s) or x (u=z,v=y)
+function cast(k,ax,u,v,s=1){const o=k.o,I=ax==="y"?[0,2,1]:ax==="z"?[0,1,2]:[2,1,0];let b=-1e9,pf=0;for(let i=0;i<o.length;i+=24){const ax_=o[i+I[0]],ay=o[i+I[1]],bx=o[i+8+I[0]],by=o[i+8+I[1]],cx=o[i+16+I[0]],cy=o[i+16+I[1]];if(u<Math.min(ax_,bx,cx)||u>Math.max(ax_,bx,cx)||v<Math.min(ay,by,cy)||v>Math.max(ay,by,cy))continue;const d=(by-cy)*(ax_-cx)+(cx-bx)*(ay-cy);if(Math.abs(d)<1e-9)continue;const p=((by-cy)*(u-cx)+(cx-bx)*(v-cy))/d,q=((cy-ay)*(u-cx)+(ax_-cx)*(v-cy))/d,r=1-p-q;if(p<0||q<0||r<0)continue;const w=s*(p*o[i+I[2]]+q*o[i+8+I[2]]+r*o[i+16+I[2]]);if(w>b){b=w;pf=o[i+6];}}cast.pf=pf;return b<-1e8?null:s*b;}
+const DIGITS={0:"111101101101111",1:"010110010010111",2:"111001111100111",3:"111001111001111",4:"101101111001001",5:"111100111001111",6:"111100111101111",7:"111001010010010",8:"111101111101111",9:"111101111001111"};
+// numbers wrapped onto the side of a hull or turret
+function number(K0,txt,cx0,cy0,h0,col,edge){both(s=>{const nr=[],O=K0.o;for(let i=0;i<O.length;i+=24){const x0=Math.min(O[i],O[i+8],O[i+16]),x1=Math.max(O[i],O[i+8],O[i+16]),y0=Math.min(O[i+1],O[i+9],O[i+17]),y1=Math.max(O[i+1],O[i+9],O[i+17]);if(x1>cx0-2&&x0<cx0+2&&y1>cy0-.6&&y0<cy0+.6&&(O[i+2]*s>0||O[i+10]*s>0))for(let j=0;j<24;j++)nr.push(O[i+j]);}const k={o:nr};for(const f of[1,.8,.62])for(const dy of[0,-.1,.1,-.22,.22])for(const dx of[0,-.2,.2,-.45,.45,-.75,.75,1.1,-1.1]){const h=h0*f,c=h/5,w=c*4*txt.length-c,cx=cx0+dx,cy=cy0+dy,Q=[];let ok=true;
+    // only bare painted plate will do: no stars, crosses, tools or edges in the way
+    const cell=(x,y,g,e,key)=>{const P=[[x-g,y-g],[x+c+g,y-g],[x+c+g,y+c+g],[x-g,y+c+g]].map(([X,Y])=>{const z=cast(k,"z",cx+X*s,Y,s);if(z==null||cast.pf<.75)ok=false;return z==null?null:V3(cx+X*s,Y,z+e*s);});if(ok&&Math.max(...P.map(p=>p.z))-Math.min(...P.map(p=>p.z))>c*1.6)ok=false;Q.push([key,P]);};
+    [...txt].forEach((ch,i)=>[...DIGITS[ch]].forEach((b,j)=>{if(b!=="1"||!ok)return;const x=-w/2+i*c*4+(j%3)*c,y=cy+h/2-(Math.floor(j/3)+1)*c;if(edge)cell(x,y,c*.34,.006,edge);if(ok)cell(x,y,.001,.013,col);}));
+    if(!ok)continue;for(const[key,P]of Q){K0.c=V3(P[0].x,P[0].y,0);K0.quad(key,...P);}K0.c=null;return;}});}
+const TK={m4a2:1,m4a1:1,firefly:1,croc:1,achilles:1,priest:1,stuart:1,grant:1,pershing:1,hellcat:1,longtom:1,churchill:1,kv1:1,t70:1,t34:1,is2:1,su85:1,isu152:1,pz2:1,pz3:1,pz4:1,tiger:1,kingtiger:1,jagdpanther:1,hummel:1,chiha:1,kyugo:1,keto:1,teke:1,honi:1,horo:1,l6:1,m14:1,m15:1,p40:1,sem75:1,sem90:1,sem105:1};
+const NUM={us:["26","white"],uk:["17","white"],su:["314","white"],de:["332","#8f2a20","white"],jp:["5","white"],it:["42","white"]};
+function detail(n,name,d){const k=d.k,t=d.t;let L=0,W=0,F=-9,B=9;for(let i=0;i<k.o.length;i+=8){F=Math.max(F,k.o[i]);B=Math.min(B,k.o[i]);W=Math.max(W,Math.abs(k.o[i+2]));}const tank=TK[name];
+  if(tank){const top=(x,z)=>cast(k,"y",x,z),z=-W*.8,P=[];let y0=null;for(let i=0;i<=16;i++){const x=Math.min(F,2.3)*.62-(Math.min(F,2.3)*.62-B*.78)*i/16,y=top(x,z+Math.sin(i*1.3)*.035);if(y==null)continue;if(y0!=null&&Math.abs(y-y0)>.3)continue;y0=y;P.push(V3(x,y+.028,z+Math.sin(i*1.3)*.035));}
+    for(let i=0;i<P.length-1;i++)k.limb("steel",P[i],P[i+1],.024,.024,4);if(P.length>3)for(const p of[P[0],P[P.length-1]])k.box("metal",.16,.05,.09,p.x,p.y,p.z);
+    const tl=(x,l,col,r)=>{const a=top(x,W*.8),b=top(x-l,W*.8);if(a==null||b==null||Math.abs(a-b)>.2)return;k.limb(col,V3(x,a+.03,W*.8),V3(x-l,b+.03,W*.8),r,r,5);k.box("metal",.2,.03,.16,x,a+.03,W*.8);};tl(.9,.95,"wood",.022);tl(-.35,.7,"metal",.018);const by=top(-1.35,W*.8);if(by!=null)k.box("paint",.55,.16,.2,-1.35,by+.08,W*.8);
+    if(name!=="churchill"&&name!=="goliath")for(let i=-1;i<2;i++){const zz=i*.33,y=.88,a=cast(k,"x",zz,y),b=cast(k,"x",zz,y+.09);if(a==null||b==null||a<F*.35)continue;const an=Math.atan2(.09,b-a)-Math.PI/2;k.box("track",.06,.22,.29,a+.03,y,zz,an);k.box("metal",.05,.05,.31,a+.05,y,zz,an);}}
+  const[nm,c1,c2]=NUM[n];if(name==="goliath"||name==="pgun")return;
+  if(t&&tank){const X=[];for(let i=0;i<t.o.length;i+=8)if(Math.abs(t.o[i+2])>.3)X.push(t.o[i]);const y=.36;number(t,nm,n==="de"?-.3:n==="su"?-.62:.42,y,n==="de"?.27:n==="su"?.24:.17,c1,c2);}
+  else if(tank)number(k,nm,n==="it"?-.95:n==="de"?.55:-.75,n==="de"?1.5:1.55,.22,c1,c2);
+  else number(k,nm,name==="truck"||name==="katyusha"?-1.7:n==="de"?-1.35:-.72,name==="truck"||name==="katyusha"?1.05:1.42,.19,c1,c2);
+  if((name==="m3"||name==="m16"||name==="m3how")&&n!=="us"){if(n==="uk"){both(s=>{k.limb("canvas",V3(-2.9,1.86,.98*s),V3(-1.5,1.86,.98*s),.11,.11,9);[-.05,.2].forEach(x=>k.box("green",.2,.42,.14,x-.9+.0,1.0,1.12*s));});k.box("web",.5,.35,.8,-3.2,1.5,0);}
+    else{both(s=>k.limb("wood",V3(-2.8,.86,1.16*s),V3(-.6,.86,1.16*s),.1,.09,9));k.limb("tent",V3(-3.12,1.6,-.8),V3(-3.12,1.6,.8),.14,.14,10);k.limb("metal",V3(1.4,1.52,-.3),V3(1.4,1.52,.3),.05,.05,6);}}}
+// detailed models already carry their own stowage; they only need numbers
+const BARE={goliath:1,pgun:1,katyusha:1};
+function detailHD(n,name,d){if(BARE[name])return;const[nm,c1,c2]=NUM[n],t=d.t;let W=0,F=-9,B=9;const k=d.k;for(let i=0;i<k.o.length;i+=8){F=Math.max(F,k.o[i]);B=Math.min(B,k.o[i]);}
+  if(t&&TK[name])number(t,nm,n==="de"?-.3:n==="su"?-.62:.42,.36,n==="de"?.27:n==="su"?.24:.17,c1,c2);else number(k,nm,(F+B)/2-.4,name==="truck"||name==="lorry"?1.15:1.5,.2,c1,c2);}
+// every vehicle in the game goes through here
+function vehicle(n,name){let d;if(typeof HD!=="undefined"&&HD[name]){Kit.q=1;VKit.live=1;try{d=HD[name](STYLE[n]);VKit.live=0;d.hd=1;try{detailHD(n,name,d);}catch(e){console.error("detailHD",name,e);}return d;}catch(e){VKit.live=0;console.error("hd",name,e);}}
+  Kit.q=1.6;try{d=(MD[name]||MD.truck)(STYLE[n]);try{detail(n,name,d);}catch(e){console.error("detail",name,e);}}catch(e){console.error("model",name,e);d=MD.truck(STYLE[n]);}Kit.q=1;return d;}
