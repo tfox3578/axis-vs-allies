@@ -17,7 +17,7 @@ const adMan=s=>{const q=typeof SB!=="undefined"&&SB&&SB.adm&&SB.adm[s];return q?
 const adOf=s=>{const q=typeof SB!=="undefined"&&SB&&SB.adm&&SB.adm[s];return q&&!q.lost?(ADM[q.n]||[])[q.i]||null:null;};
 const adAir=A=>!!(A.fx.rearm||A.fx.air||A.fx.far||A.fx.launch);
 // the best ship for him: airmen in a carrier, gunners in a battleship; special ships before others, sound ones before damaged ones
-function adBest(side,A){let b=null,bs=-1;for(const s of SB.nv.ships){if(s.s!==side||!nv_live(s))continue;const v=NV.ships[s.k].cost*(s.sp?1.5:1)*(.4+.6*s.hp/s.mx)*(A&&adAir(A)===!!s.air?1.6:1)*(A&&A.fx.casp&&s.k==="cruiser"?1.3:1);if(v>bs){bs=v;b=s;}}return b?b.id:0;}
+function adBest(side,A){let b=null,bs=-1;for(const s of SB.nv.ships){if(s.s!==side||!nv_live(s)||NV.ships[s.k].arm==="mv"&&b)continue;const v=(NV.ships[s.k].arm==="mv"?.1:1)*NV.ships[s.k].cost*(s.sp?1.5:1)*(.4+.6*s.hp/s.mx)*(A&&adAir(A)===!!s.air?1.6:1)*(A&&A.fx.casp&&s.k==="cruiser"?1.3:1);if(v>bs){bs=v;b=s;}}return b?b.id:0;}
 const adShip=s=>{const q=SB.adm&&SB.adm[s];return q?sShip(q.f):null;};
 // called by the fight: has a flagship gone down (or fled)?
 function adCheck(){if(!SB.adm)return;for(const s in SB.adm){const q=SB.adm[s];if(q.lost||!q.f)continue;const f=sShip(q.f);if(!f||!nv_live(f)){q.lost=1;if(f&&f.gone&&!(f.hp<=0)&&SB.esc.length)q.fled=1;nv_ev("flaglost",{side:s,id:q.f});}}}

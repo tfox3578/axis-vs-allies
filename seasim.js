@@ -53,11 +53,13 @@ function sPath(x0,y0,x1,y1,pad=112){if(sLine(x0,y0,x1,y1,pad))return[[x1,y1]];co
 // ---------- formations ----------
 // "battle" is the line for an attack: the big ships lead and take the fire, the small ones follow
 const SFORM={screen:["Screen","Destroyers all round, cruisers beside the big ships. The ring stays together, also in an attack: with four escorts, 60% better anti-aircraft fire, dive bombers hit a third less, and torpedo planes must drop from farther away"],line:["Line","One behind the other in the leader's wake. In an attack the whole line turns its side to the enemy"],wide:["Spread","Side by side: covers the most sea. In an attack every type goes to the range of its own guns"]};
-function sSlots(L,form){const by=k=>L.filter(s=>sType(s).s===k),bb=by("bb"),cv=by("cv"),ca=by("ca"),dd=by("dd"),P=new Map(),mid=(i,n,d)=>(i-(n-1)/2)*d;
- if(form==="line"||form==="battle")[...bb,...ca,...dd,...cv].forEach((s,i,A)=>{const x=A.slice(0,i).reduce((q,b)=>q+sType(b).len+36,0);P.set(s.id,[-x-sType(s).len/2,0]);});
- else if(form==="wide"){const A=[],F=[...bb,...ca,...dd];F.forEach((s,i)=>i%2?A.push(s):A.unshift(s));A.forEach((s,i)=>P.set(s.id,[0,mid(i,A.length,175)]));cv.forEach((s,i)=>P.set(s.id,[A.length?-320:0,mid(i,cv.length,190)]));}
+function sSlots(L,form){const by=k=>L.filter(s=>sType(s).s===k),bb=by("bb"),cv=by("cv"),ca=by("ca"),dd=by("dd"),mv=L.filter(s=>["fr","tk","tp"].includes(sType(s).s))/* merchant ships, cargoships.js */,P=new Map(),mid=(i,n,d)=>(i-(n-1)/2)*d;
+ if(form==="line"||form==="battle")[...bb,...ca,...dd,...mv,...cv].forEach((s,i,A)=>{const x=A.slice(0,i).reduce((q,b)=>q+sType(b).len+36,0);P.set(s.id,[-x-sType(s).len/2,0]);});
+ else if(form==="wide"){const A=[],F=[...bb,...ca,...dd,...mv];F.forEach((s,i)=>i%2?A.push(s):A.unshift(s));A.forEach((s,i)=>P.set(s.id,[0,mid(i,A.length,175)]));cv.forEach((s,i)=>P.set(s.id,[A.length?-320:0,mid(i,cv.length,190)]));}
  else{const two=(A,x,d)=>A.forEach((s,i)=>P.set(s.id,[x-(i>>1)*150,A.length%2&&i===A.length-1?0:(i%2?1:-1)*d/2]));two(bb,40,150);const back=bb.length?-150-((bb.length-1)>>1)*150:0;two(cv,back,190);
-  const sd=bb.length||cv.length;ca.forEach((s,i)=>P.set(s.id,sd?[60-(i>>1)*170,(i%2?1:-1)*(bb.length>1||cv.length>1?205:125)]:[0,mid(i,ca.length,150)]));
+  // a convoy sails in columns three abreast, behind the big ships
+  if(mv.length){const x0=bb.length||cv.length?Math.min(...[...P.values()].map(v=>v[0]))-140:0,nc=mv.length<3?mv.length:mv.length===4?2:3;mv.forEach((s,i)=>P.set(s.id,[x0-Math.floor(i/nc)*125,mid(i%nc,Math.min(nc,mv.length-Math.floor(i/nc)*nc),105)]));const m=[...P.values()].reduce((q,v)=>[Math.min(q[0],v[0]),Math.max(q[1],v[0])],[1e9,-1e9]),c=(m[0]+m[1])/2;for(const v of P.values())v[0]-=c;}
+  const sd=bb.length||cv.length||mv.length;ca.forEach((s,i)=>P.set(s.id,sd?[60-(i>>1)*170,(i%2?1:-1)*(bb.length>1||cv.length>1?205:125)]:[0,mid(i,ca.length,150)]));
   // destroyers all round, evenly, the first ones ahead: whichever way the fleet turns, somebody is there
   const far=Math.max(0,...[...P.values()].map(v=>Math.hypot(v[0],v[1]))),r=sd||ca.length?Math.max(155,far+62):0;dd.forEach((s,i)=>{const n=dd.length,a=n<3?mid(i,n,1.3):(i+.5)*2*Math.PI/n;P.set(s.id,r?[Math.cos(a)*r,Math.sin(a)*r]:[0,mid(i,n,110)]);});}
  if(form==="line"||form==="battle"||form==="screen")return P;// a line is led by its first ship, a screen has the big ships in the middle

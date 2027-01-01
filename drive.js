@@ -38,12 +38,12 @@ function drive(R,m,gx,gy,dir,vm,dt,face,via){const tk=TRACKED(m),dx=gx-m.x,dy=gy
   else if(m.ba>G.t){want=4.5;rev=1;aim=m.a+(m.bs||1)*(tk?1.2:.9)+Math.PI;}
   else if(dir){m.hd=0;const al=dx*dir.x+dy*dir.y,lt=Math.abs(-dx*dir.y+dy*dir.x);
     if(q<26&&!dir.leg){const L=Math.max(7,m.vv*.7,lt*1.3)+Math.max(0,al);aim=Math.atan2(gy+dir.y*L-dir.y*al-m.y,gx+dir.x*L-dir.x*al-m.x);want=al<-1?vm*Math.max(0,1+al*.14):vm*Math.min(1.45,1+al*.06);if(al<-6&&Math.abs(angd(aim,m.a))<.5)want=0;}
-    else{aim=Math.atan2(dy,dx);want=Math.max(vm,ud(R.s,m.u).sp);}
-    want=Math.min(want,Math.max(vm,ud(R.s,m.u).sp)*1.08);}
+    else{aim=Math.atan2(dy,dx);want=Math.max(vm,UN[nOf(R)][m.u].sp);}
+    want=Math.min(want,Math.max(vm,UN[nOf(R)][m.u].sp)*1.08);}
   else if(via){m.hd=0;aim=Math.atan2(dy,dx);want=Math.min(vm,5+q);if(!tk&&Math.abs(angd(aim,m.a))>(m.rv?1.2:2)&&q<14)rev=1;}
   else{if(m.hd&&(q>6||q>2.8&&R.m.some(o=>o!==m&&o.c!=="inf"&&Math.abs(o.x-m.x)<4.6&&Math.abs(o.y-m.y)<4.6)))m.hd=0;if(!m.hd&&q<2.4)m.hd=1;if(!m.hd){aim=Math.atan2(dy,dx);want=Math.min(vm,Math.sqrt(12*Math.max(0,q-1.5))+1.5);const e=Math.abs(angd(aim,m.a));if(m.rv?e>1.2&&q<20:e>2&&q<12)rev=1;if(q<5&&e>.9&&e<2.2){m.hd=1;want=0;}}}
   m.rv=rev;
-  if(m.hd&&!want&&face!=null&&!(m.ba>G.t)){const e=angd(face,m.a);if(Math.abs(e)>(tk?.05:.3)){if(tk)m.a+=clamp(e,-1.15*dt,1.15*dt);else if(FIXG.test(ud(R.s,m.u).mdl)){const f=Math.floor(G.t/1.1+(m.fs0||(m.fs0=Math.random()*2)))%2;aim=face;want=3.4;rev=f;}}}
+  if(m.hd&&!want&&face!=null&&!(m.ba>G.t)){const e=angd(face,m.a);if(Math.abs(e)>(tk?.05:.3)){if(tk)m.a+=clamp(e,-1.15*dt,1.15*dt);else if(FIXG.test(UN[nOf(R)][m.u].mdl)){const f=Math.floor(G.t/1.1+(m.fs0||(m.fs0=Math.random()*2)))%2;aim=face;want=3.4;rev=f;}}}
   let da=angd(aim+(rev&&aim!==face?Math.PI:0),m.a);const e=Math.abs(da);
   // slow into a turn: tracks may stop and pivot, wheels keep rolling
   if(want>0){if(tk){if(e>1.1&&!dir)want=Math.min(want,.6);else want*=Math.max(.12,1-e*.62);}else want=Math.min(want,Math.max(4.6,want*(1-e*.5)));}
