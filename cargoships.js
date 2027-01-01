@@ -5,7 +5,9 @@
 // The frame is the one of ships.js: x forward, y up, z to starboard, real metres, waterline y=0.
 const CSH={names:["freighter","tanker","transport","hood"],got:{},
  js(f){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=f;s.onload=()=>Promise.resolve(window.WPKP).then(ok,ok);s.onerror=()=>no(new Error(f));document.head.appendChild(s);});},
- load(L=this.names){return Promise.all(L.map(n=>this.got[n]||(this.got[n]=this.js("ships3d/"+n+".js").then(()=>{const d=window.SHPD&&window.SHPD[n];if(!d)throw new Error("no ship "+n);this.reg(n,d);delete window.SHPD[n];}).catch(e=>{delete this.got[n];console.warn("ship",n,e);}))));},
+ load(L=this.names){return Promise.all(L.map(n=>this.got[n]||(this.got[n]=this.js("ships3d/"+n+".js").then(()=>{const d=window.SHPD&&window.SHPD[n];if(!d)throw new Error("no ship "+n);this.reg(n,d);delete window.SHPD[n];this.wload(n);}).catch(e=>{delete this.got[n];console.warn("ship",n,e);}))));},
+ // the battered and the wrecked state of a ship (blender/wreck.py): her own parts broken, fallen and burnt. They take the place of the hull from half and from a quarter of her strength down
+ wr:{},wload(n){if(this.wr[n])return;this.js("ships3d/"+n+"_w.js").then(()=>{const d=window.SHPD&&window.SHPD[n+"_w"];if(!d)return;const o=sp_P;if(this.paint[n])sp_P={id:n,map:this.paint[n],at:null,paint:{}};try{this.wr[n]={d:this.kit(new sh_Kit(),d.d),x:this.kit(new sh_Kit(),d.x)};}finally{sp_P=o;}delete window.SHPD[n+"_w"];}).catch(e=>console.warn("wreck",n,e));},
  kit(k,d){const raw=(s,A)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer);},P=raw(d.p,Int16Array),I=raw(d.i,d.w?Uint32Array:Uint16Array),M=raw(d.m,Uint8Array),q=d.s/32767,C=d.k.map(c=>k.color(c)),o=k.o;
   for(let t=0;t<M.length;t++){const c=C[M[t]];for(let j=0;j<3;j++){const v=I[t*3+j]*3;o.push(P[v]*q,P[v+1]*q,P[v+2]*q,c[0],c[1],c[2],c[3],k.L);}}return k;},
  paint:{hood:{hullA:"xHdA",hullB:"xHdA",hullC:"xHdA",sup:"xHdA",gun:"xHdA",ttop:"xHdA",deckW:"xHdW",deckP:"xHdP"}},

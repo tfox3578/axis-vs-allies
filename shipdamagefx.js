@@ -14,13 +14,16 @@ function sdfx_cls(k){let C=SDFX.cls[k];if(C)return C;const d=sh_def(k,0),o=d.hul
   for(let i=0;i+23<o.length;i+=24){const ax=o[i],ay=o[i+1],az=o[i+2],bx=o[i+8],by=o[i+9],bz=o[i+10],ex=o[i+16],ey=o[i+17],ez=o[i+18];
     for(let j=0;j<3;j++){const x=o[i+j*8],y=o[i+j*8+1],z=o[i+j*8+2],a=xi(x)*nz+zi(z);if(y>tall[a])tall[a]=y;if(y>-1&&y<ny*1.5-1){const b=xi(x)*ny+Math.floor((y+1)/1.5);if(Math.abs(z)>hb[b])hb[b]=Math.abs(z);}}
     const ux=bx-ax,uy=by-ay,uz=bz-az,vx=ex-ax,vy=ey-ay,vz=ez-az,n1=uy*vz-uz*vy,n2=uz*vx-ux*vz,n3=ux*vy-uy*vx,ar=Math.hypot(n1,n2,n3);
-    if(ar>(/landing$/.test(k)/* landing: nation craft */?.3:3)&&Math.abs(n2)>ar*.7){const y=Math.max(ay,by,ey);for(let p=xi(Math.min(ax,bx,ex)+cx*.45);p<=xi(Math.max(ax,bx,ex)-cx*.45);p++)for(let q=zi(Math.min(az,bz,ez)+cz*.45);q<=zi(Math.max(az,bz,ez)-cz*.45);q++)if(y>top[p*nz+q])top[p*nz+q]=y;}}
+    const lg=Math.max(Math.hypot(ux,uy,uz),Math.hypot(vx,vy,vz),Math.hypot(ex-bx,ey-by,ez-bz));if(ar>(/landing$/.test(k)/* landing: nation craft */?.3:3)&&ar/lg>(/landing$/.test(k)?.1:.5)/* wires and rails are no deck */&&Math.abs(n2)>ar*.7){const y=Math.max(ay,by,ey);for(let p=xi(Math.min(ax,bx,ex)+cx*.45);p<=xi(Math.max(ax,bx,ex)-cx*.45);p++)for(let q=zi(Math.min(az,bz,ez)+cz*.45);q<=zi(Math.max(az,bz,ez)-cz*.45);q++)if(y>top[p*nz+q])top[p*nz+q]=y;}}
   for(let p=0;p<nx;p++){let last=0;for(let j=0;j<ny;j++){if(hb[p*ny+j]>0)last=hb[p*ny+j];else hb[p*ny+j]=last;}for(let j=ny-2;j>=0;j--)if(!hb[p*ny+j])hb[p*ny+j]=hb[p*ny+j+1];
     let lo=1e9;for(let q=0;q<nz;q++){const v=top[p*nz+q];if(v>.3&&v<lo)lo=v;}dk[p]=lo<1e9?lo:0;}
   for(let p=1;p<nx;p++)if(!dk[p])dk[p]=dk[p-1];for(let p=nx-2;p>=0;p--)if(!dk[p])dk[p]=dk[p+1];
   const T=[];for(let p=0;p<nx;p++)for(let q=0;q<nz;q++){const y=tall[p*nz+q];if(y-dk[p]>7)T.push({x:x0+(p+.5)*cx,z:z0+(q+.5)*cz,y,b:dk[p]});}T.sort((a,b)=>b.y-a.y);const tl=[];for(const t of T){if(tl.length>=7)break;if(!tl.some(q=>Math.hypot(q.x-t.x,q.z-t.z)<11))tl.push(t);}
   return SDFX.cls[k]=C={k,L,B:Bm,H:d.height,dr:d.draught||3,nx,nz,ny,x0,z0,cx,cz,top,hb,dk,tall:tl,xi,zi,deck:(NV.mounts[k]||NV.mounts[d.cls]/* nation look */).deck||null};}
 const sdfx_top=(C,x,z)=>{const p=C.xi(x);return C.top[p*C.nz+C.zi(z)]||C.dk[p];},sdfx_hb=(C,x,y)=>C.hb[C.xi(x)*C.ny+Math.max(0,Math.min(C.ny-1,Math.floor((y+1)/1.5)))]||C.B*.4;
+// a dark body a little smaller than the hull, its top some metres under the deck
+function sdfx_inner(C){const id="in"+C.k;if(SDFX.geo[id])return SDFX.geo[id];const P=[],I=[],n=12;for(let i=0;i<=n;i++){const x=(-.44+.88*i/n)*C.L,dk=C.dk[C.xi(x)],y=Math.max(.6,Math.min(dk-2.6,dk*.5)),w=Math.max(.2,sdfx_hb(C,x,y)*.9-.5),w0=Math.max(.2,sdfx_hb(C,x,0)*.86-.5),b=-C.dr*.5;P.push(x,y,-w, x,y,w, x,b,w0, x,b,-w0);if(i<n){const a=i*4;for(const[p,q]of[[0,1],[1,2],[2,3],[3,0]])I.push(a+p,a+q,a+q+4,a+p,a+q+4,a+p+4,a+q,a+p,a+q+4,a+q+4,a+p,a+p+4);}}
+  I.push(0,2,1,0,3,2,0,1,2,0,2,3);const e=n*4;I.push(e,e+1,e+2,e,e+2,e+3,e,e+2,e+1,e,e+3,e+2);const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setIndex(I);return SDFX.geo[id]=g;}
 // where a recorded hit [lx,lz,weapon,..] shows on the model: [x,y,z,radius, outward direction]
 function sdfx_place(C,h,i){const wk=h[2],a=sdfx_h(h[0]*.37+i,h[1]*.61),b=sdfx_h(h[1]*.29+i*3,h[0]*.53),r=(SD.hole[wk]||1.5)*(1.15+.4*a)*(C.B<14?.75:1),x=sdfx_cl(h[0],-C.L*.47,C.L*.47),sg=h[1]>=0?1:-1,p=C.xi(x),dk=C.dk[p];
   if(wk==="torp"){return[x,-.9,sg*sdfx_hb(C,x,0)*.97,r,0,0,sg];}
@@ -106,13 +109,16 @@ function sdfx_sync(v,s,C){const d=s.dm,X=v.sd||(v.sd={U:sdfx_uni(),Glod:{value:n
   H.forEach((h,i)=>P.push(sdfx_place(C,h,i)));while(P.length>12){let b=P.length-1;for(let i=P.length-1;i>=0;i--)if(P[i][3]<P[b][3])b=i;P.splice(b,1);}
   const U=X.U;for(let i=0;i<12;i++){const p=P[i];if(p)U.sdH.value[i].set(p[0],p[1],p[2],p[3]);else U.sdH.value[i].set(0,0,0,0);}X.P=P;
   // upperworks that lean: the tall things nearest to the hits
-  const nz=s.sink>0?4:[0,0,2,4][d.st],T=C.tall.map(t=>{let b=1e9;for(const p of P)b=Math.min(b,Math.hypot(p[0]-t.x,p[2]-t.z));return[b,t];}).sort((a,b)=>a[0]-b[0]);
+  const wr=typeof CSH!=="undefined"&&CSH.wr[C.k]&&(d.st>=2||s.sink>0),nz=wr?0/* her wreck is a model of its own */:s.sink>0?4:[0,0,2,4][d.st],T=C.tall.map(t=>{let b=1e9;for(const p of P)b=Math.min(b,Math.hypot(p[0]-t.x,p[2]-t.z));return[b,t];}).sort((a,b)=>a[0]-b[0]);
   for(let i=0;i<4;i++){const q=i<nz&&T[i]?T[i][1]:null;if(!q){U.sdZ.value[i].set(0,0,0,0);continue;}const a=sdfx_h(s.id,i*7)*6.28,h=sdfx_h(s.id*3,i),ln=.18+.4*h;U.sdZ.value[i].set(q.x,q.y-(q.y-q.b)*(.45+.25*h),q.z,5+3*h);U.sdD.value[i].set(Math.cos(a)*ln*.5,Math.sin(a)*ln,.12+.3*sdfx_h(i,s.id),0);}
   const so=s.sink>0?(s.crit?.95:.7):[0,.24,.46,.7][d.st];U.sdG.value.set(so,0,0,0);X.Glod.value.set(so,0,1,0);X.any=P.length>0||d.st>0||s.sink>0||s.g.some(m=>m.off===2)||s.aa.some(m=>m.off===2)||d.deck.length>0;return X;}
 // put it on one model (the near one or the far one)
 function sdfx_fit(v,s,G,C){const U=G.userData,B=U.body,X=v.sd,d=s.dm;U.sdRev=d.rev;U.sdFor=X;
   if(!U.sdM){U.sdM=1;const UU={...X.U,sdG:U.lod?X.Glod:X.U.sdG};for(const c of B.children)if(c.isMesh&&!c.isInstancedMesh&&(c.name==="hull"||c.name==="marks")){c.userData.m0=c.material;c.material=sdfx_mat(c.material,UU);}}
   if(U.lod)return;
+  {const w=typeof CSH!=="undefined"&&CSH.wr[C.k],st=!w?0:s.sink>0||d.st>=3?2:d.st>=2?1:0;if(w&&!U.sdSplit&&(U.sdWr||0)!==st){const h=B.children.find(c=>c.name==="hull"&&c.isMesh);if(h){U.sdG0=U.sdG0||h.geometry;U.sdWr=st;h.geometry=st?sh_geo(s.n,C.k+"|0|hull_"+(st>1?"x":"d"),st>1?w.x:w.d,0):U.sdG0;if(st>1)for(const c of B.children)if(/^crew/.test(c.name))c.visible=false;}}}
+  // the inside of the hull is dark: no water to be seen through a hole
+  if(X.P.length&&!U.sdIn&&!/landing$/.test(C.k)){U.sdIn=1;const o=new THREE.Mesh(sdfx_inner(C),SDFX.mat.inner||(SDFX.mat.inner=new THREE.MeshBasicMaterial({color:0x050505})));o.name="sdIn";if(!U.sdSplit)B.add(o);}
   // holes: the dark compartment and the torn plates
   if(X.P.length){let im=U.sdDress;if(!im){im=U.sdDress=[0,1,2].map(i=>{const o=new THREE.InstancedMesh(sdfx_dressGeo(i),sdfx_lam(),12);o.frustumCulled=false;o.name="sdDress";(U.sdSplit?null:B).add(o);return o;});}
     const n=[0,0,0],up=new THREE.Vector3(0,1,0);X.P.forEach((p,i)=>{const k=p[7]||(p[5]>.5?(sdfx_h(i,p[0])<.6?0:1):1),o=im[k];nvfx_Q.setFromUnitVectors(up,nvfx_V.set(p[4],p[5],p[6]));nvfx_M2.makeRotationY(sdfx_h(p[0],p[2])*6.28);nvfx_SC.set(p[3],p[3]*(p[8]||1),p[3]);nvfx_V.set(p[0],p[1],p[2]);nvfx_M.compose(nvfx_V,nvfx_Q,nvfx_SC).multiply(nvfx_M2);o.setMatrixAt(n[k]++,nvfx_M);});
@@ -142,7 +148,7 @@ function sdfx_deck(v,s,G,C){const U=G.userData,B=U.body,d=s.dm,Dk=C.deck;let K=U
 function sdfx_pose(B,px,roll,pitch,drop,dx=0,dz=0){B.rotation.set(roll,0,pitch);const c=Math.cos(pitch),n=Math.sin(pitch);B.position.set(px-px*c+dx,-px*n*Math.cos(roll)-drop,-px*n*Math.sin(roll)+dz);}
 // break the model in two at x = cut: the after part goes into a second body
 function sdfx_split(v,G,cut,C){const U=G.userData,B=U.body,X=v.sd,B2=new THREE.Group();B2.name="body2";G.add(B2);const mk=sg=>({...X.U,sdG:U.lod?X.Glod:X.U.sdG,sdC:{value:new THREE.Vector4(cut,sg,7,0)}}),UF=mk(1),UA=mk(-1),Z=new THREE.Matrix4().makeScale(0,0,0),M=new THREE.Matrix4();
-  for(const c of B.children.slice()){
+  for(const c of B.children.slice()){if(c.name==="sdIn"){B.remove(c);continue;}
     if(c.isInstancedMesh){if(/^crew|^sdDeck/.test(c.name)){c.visible=false;continue;}const a=new THREE.InstancedMesh(c.geometry,c.material,c.count);a.frustumCulled=false;a.name=c.name;a.castShadow=c.castShadow;for(let j=0;j<c.count;j++){c.getMatrixAt(j,M);if(M.elements[12]<cut){a.setMatrixAt(j,M);c.setMatrixAt(j,Z);}else a.setMatrixAt(j,Z);}a.instanceMatrix.needsUpdate=c.instanceMatrix.needsUpdate=true;B2.add(a);}
     else if(c.isMesh&&(c.name==="hull"||c.name==="marks")){const b0=c.userData.m0||c.material,a=new THREE.Mesh(c.geometry,sdfx_mat(b0,UA,1));a.name=c.name;a.castShadow=c.castShadow;a.receiveShadow=c.receiveShadow;B2.add(a);c.material=sdfx_mat(b0,UF,1);}
     else if(c.position.x<cut&&c.name!=="flag")B2.add(c);else if(c.name==="flag")c.visible=false;}
