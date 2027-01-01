@@ -27,7 +27,7 @@
    put(b,"a_hangar",372,545,-2.1);put(b,"a_hangar3",432,508,-2.0);put(b,"a_ctower",366,436,.4,[9,9]);put(b,"a_revetd",560,420,1.5);put(b,"a_revetd",610,412,1.5);put(b,"a_revetd",236,588,-.4);put(b,"a_bombs",470,420,.2);put(b,"a_fuel",250,392,0);put(b,"a_sock",300,470,0);
    put(b,"a_quarters",196,650,1.0);put(b,"a_mess",238,636,.3,[13,11]);put(b,"a_ready",428,462,2.5,[9,6]);put(b,"a_nissen",492,478,-.5,[14,6]);put(b,"a_nissen",520,464,-.5,[14,6]);put(b,"m4_tank",560,452,0,[10,10]);
    // Sand Island: the seaplane base by the lagoon, housing, the cable station, the radio masts, fuel
-   put(b,"a_hangar2",1342,548,2.4,[28,26]);put(b,"a_hangar",1310,592,2.4,[22,20]);strip(b,1384,566,1342,620,44);put(b,"a_jetty",1262,566,2.4);put(b,"a_jetty",1180,655,1.1);
+   put(b,"a_hangar2",1342,548,2.4,[28,26]);put(b,"a_hangar",1310,592,2.4,[22,20]);put(b,"a_jetty",1262,566,2.4);put(b,"a_jetty",1180,655,1.1);
    for(const[x,y,a]of[[1470,604,.5],[1492,576,.5],[1448,640,.5]])put(b,"a_barrack",x,y,a,[19,9]);for(const[x,y]of[[1505,660],[1535,644]])put(b,"a_nissen",x,y,.5,[14,6]);put(b,"a_mess",1420,664,.5,[13,11]);put(b,"a_quarters",1560,720,.2);put(b,"a_quarters",1640,720,.1);
    put(b,"a_chrecv",1752,500,0,[9,9]);for(const[x,y]of[[1290,668],[1312,684],[1268,690],[1478,452],[1500,464]])put(b,"m4_tank",x,y,0,[10,10]);put(b,"a_fuel",1340,700,.4);put(b,"a_ammo",1690,520,.5);
    put(b,"a_chl",1560,640,0,[6,5]);put(b,"a_balsite",1400,520,0);put(b,"a_balsite",1345,640,0);put(b,"a_balsite",1700,690,0);put(b,"a_balsite",300,420,0);put(b,"a_balsite",610,360,0);
@@ -37,7 +37,7 @@
    for(const[x,y]of[[1620,420],[1500,510],[1760,400],[420,330],[640,420],[1010,500],[330,500],[1350,660]])work(b,"inl",x/b.W,y/b.H,O);for(const[x,y]of[[1560,500],[420,400],[1780,440]])work(b,"mor",x/b.W,y/b.H,O);for(const[x,y]of[[1660,480],[560,370]])work(b,"atg",x/b.W,y/b.H,O);
    trench(b,[[1470,430],[1530,415],[1600,398],[1660,380]].map(p=>[p[0]/b.W,p[1]/b.H]),{one:1});trench(b,[[380,318],[450,332],[540,345],[600,345]].map(p=>[p[0]/b.W,p[1]/b.H]),{one:1});
    for(const[t,x,y,k]of[["Pacific Ocean",1030,150,"r"],["Lagoon",900,800,"r"],["Brooks Channel",1060,330,"r"],["Eastern Island",330,700,"p"],["Sand Island",1830,620,"p"],["Spit Island",985,490,"p"],["Seaplane base",1300,530,"p"],["Welles Harbor",1960,760,"r"]])b.label(t,x/b.W,y/b.H,k);},
-  free:()=>({towns:[["Henderson Field",238,330],["Seaplane Base",1405,604],["Cable Station",1432,736],["Radio Station",1822,420]],
+  free:()=>({towns:[["Henderson Field",238,330,"camp"],["Seaplane Base",1405,604,"camp"],["Cable Station",1432,736,"camp"],["Radio Station",1822,420,"camp"]],
    woods:[[1560,586,24,"bush"],[1545,560,20,"bush"],[1470,752,22,"bush"],[1500,742,18,"bush"],[420,290,16,"bush"],[330,300,18,"bush"],[120,420,16,"bush"],[1900,330,20,"bush"],[1880,300,18,"bush"],[1940,360,16,"bush"],[985,486,10,"bush"]].concat(sow(150,7,13,41,["bush"]))})});}
 
  // ---------- Darwin ----------
@@ -66,4 +66,5 @@
   free:()=>({towns:[["Darwin",300,690],["Parap",850,800],["Casuarina",1420,620],["Winnellie",1390,830],["Berrimah",1250,1120],["Knuckeys Lagoon",1660,880],["Fannie Bay",610,540]],
    hills:[[26,.7,[1700,1260],[1740,1310]],[24,.6,[1010,1230],[1040,1270]],[22,.6,[1690,520]]],
    woods:sow(190,9,20,57,["oak"],(x,y)=>y>430)})});}
- Object.assign(LD_OWN,{"Northern Australia":"ld_darwin"});if(typeof WD==="undefined"||!WD)0;}
+ // the world war fights for Midway and for northern Australia on these maps
+ Object.assign(LD_OWN,{"Northern Australia":"ld_darwin",Midway:"ld_midway"});}
