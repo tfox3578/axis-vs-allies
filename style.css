@@ -259,3 +259,4 @@ html #bar:has(.grid[data-n="7"]){grid-template-columns:256px 30px minmax(0,1fr) 
 #mfilm{background:#23251d;border:1px solid #7d6230;color:#e9dfc4;padding:5px 12px;font-size:15px}#mfilm[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){#cineb *{animation:none!important}}
 @media(max-width:720px){#cineb>i:nth-child(2),#ciS{height:21%}#ciS{left:4%;right:4%}#ciG{bottom:24%;left:0}#ciT{top:15%}}
+#mcard img.fl{object-fit:contain;object-position:50% 50%;background:#0d0f0b;padding:5px}

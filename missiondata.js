@@ -77,4 +77,54 @@ MISSIONS.push(
  act(h,t){const S=MI.cine;if(!S.g){S.g=1;G.ld.cur=1;for(let i=0;i<3;i++)ld_send("p","inf",1);}S.b=(S.b||7)-.05;if(S.b<=0){S.b=R2(.7,1.8);h.shell("p",1014+R2(-120,120),300+R2(-20,60),15,8);}},
  setup(h){G.S.e.gen=3;G.ld.cur=1;},
  ev:[  [240,h=>{G.S.p.money+=150;h.say("e1");}],
-  [330,h=>h.say("e2")]]});
+  [330,h=>h.say("e2")]]},
+// ================= Guadalcanal =================
+{id:"guadal",n:"Guadalcanal",d:"7 August 1942",s:"A few Marines and no base. Take the airfield, then hold it for 10 minutes.",ar:.682,hold:1,nohq:1,hqv:{p:[1500,235]},
+ b:["The Japanese are building an airfield on Guadalcanal. From it they could cut the road to Australia. The Marines have come ashore at Red Beach to take it first.","You begin with what came off the boats, and no headquarters. Take the camp beside the runway. Once the field is yours the Seabees dig in around it and your Corps HQ comes up from the beach.","Then the counterattacks begin: over the Tenaru in the east, over the ridge in the south and along the coast from the west."],
+ o:{n:"us",g:2,map:"c_guadalcanal",slots:{e:"jp"},cash:450},
+ win:"Henderson Field is open. The first fighters have landed.",loss:"The Marines on Guadalcanal have been wiped out.",
+ place:"Solomon Islands, 7 August 1942",sky:["#c3d3d2","#5f93b0",.5],
+ intro:[["i1",-1,[1500,250,62,8,40],[1470,262,70,11,100]],["i2",0,[1100,540,120,15,330],[1030,505,95,11,20]],["i3",1,[905,412,80,12,210],[920,420,66,10,275]],["i4",-1,[170,400,62,9,300],[135,420,76,13,345]],["i5",2,[330,300,120,15,20],[200,400,120,17,330]],["i6",-1,[1490,255,50,8,210],[1480,245,180,38,44]]],
+ act(h,t){const S=MI.cine;if(!S.g){S.g=1;for(const R of G.regs)if(R.s==="p")order(R,R.x-130,R.y+40,"mv");h.reg("e","inf",200,430);for(const R of G.regs)if(R.s==="e"&&R.x<400)order(R,R.x+120,R.y-20,"mv");}},
+ goals:[
+  {n:"Take Henderson Field",main:1,pv:[905,410],at:h=>h.city("Henderson Field"),f:h=>h.city("Henderson Field").o==="p"?1:0},
+  {n:"Hold the field for 10 minutes",main:1,pv:[1040,525],at:h=>G.mis.g[0]>0&&h.city("Henderson Field").o!=="p"?h.city("Henderson Field"):null,f:h=>(G.mis.d.h||0)>=600?1:0,tx:h=>!G.mis.g[0]?"Starts when you take it":h.city("Henderson Field").o!=="p"?"Lost! The clock has stopped at "+h.clock(600-(G.mis.d.h||0)):h.clock(600-(G.mis.d.h||0))+" left"},
+  {n:"Destroy the Japanese Corps HQ",main:0,pv:[130,420],up:50,at:h=>h.corps("e"),f:h=>h.hq("e")?0:1}],
+ setup(h){G.S.e.gen=0;G.S.p.winc=0;const ring=(b)=>Math.hypot(b.x-1040,b.y-500)<290;
+  G.mis.d.r=G.blds.filter(b=>b.s==="e"&&ring(b)).map(b=>[b.k,b.x,b.y]);
+  G.blds=G.blds.filter(b=>b.s!=="p"&&(!ring(b)||b.k==="bunker"&&b.x>1180&&b.y>300));G.regs=G.regs.filter(R=>R.s!=="p");
+  h.put("p","supply",1535,225);for(const[q,x,y]of[["mar",1480,225],["mar",1475,265],["mar",1500,300],["mar",1455,300],["at",1440,250],["eng",1515,255],["mort",1525,285]])h.reg("p",q,x,y);
+  for(const c of G.cities)c.o=c.n==="Matanikau"||c.n==="Henderson Field"?"e":null;
+  G.S.e.winc=-70;G.S.e.money=200;h.reg("e","inf",930,440,{hold:1});h.reg("e","inf",1120,470,{hold:1});h.reg("e","cmdo",240,400);
+  for(const q of["inf","supply","ammo","oil"])h.put("e",q,130+({inf:20,supply:-50,ammo:-50,oil:-60})[q],420+({inf:-110,mech:110,supply:60,ammo:-60,oil:0})[q]);},
+ ev:[],
+ tick(h,dt){const S=G.mis.d,c=h.city("Henderson Field"),own=c.o==="p";
+  if(G.mis.nohq&&!G.regs.some(R=>R.s==="p"&&R.m.length)){G.over="loss";ev("over",{});return;}
+  if(own&&!S.on){S.on=G.t;G.mis.nohq=0;G.S.p.out=0;G.S.p.money+=350;G.S.e.winc=-35;addR("p","#corps",1480,300,0);addR("p","#inf",1500,325,0);h.wave("p",["inf","at"],1540,330,null);h.say("e1",{at:{x:1480,y:300}});}
+  if(!S.on){if(G.auto&&!((S.au=(S.au||0)-dt)>0)){S.au=10;for(const R of G.regs)if(R.s==="p"&&!isT(R)&&G.t-R.last>5)order(R,c.x+R2(-15,15),c.y+R2(-15,15));}return;}if(own)S.h=(S.h||0)+dt;else if(!(G.t-(S.w||-99)<60)&&S.h>1){S.w=G.t;h.say("e7",{at:c});}
+  const t=G.t-S.on,at=(k,s,f)=>{if(t>=s&&!S[k]){S[k]=1;f();}};
+  // the Seabees put guns and bunkers round the runway, one after another
+  S.q=(S.q||0)-dt;if(t>25&&S.q<=0&&S.r&&S.r.length&&own){S.q=9;const[k,x,y]=S.r.shift();if(!canPut("p",k,x,y)||/supply/i.test(canPut("p",k,x,y)))addB("p",k,x,y,1).nu=1;}
+  at("a",100,()=>{h.wave("e",["inf","cmdo","inf"],1690,560,c);h.say("e2",{at:{x:1420,y:520}});});
+  at("b",240,()=>{h.wave("e",["cmdo","inf","inf","mort"],1000,1150,c);h.wave("e",["inf","inf"],900,1150,c);h.say("e4",{at:{x:985,y:790}});});
+  at("b2",252,()=>h.say("e3",{at:{x:985,y:790}}));
+  at("s",360,()=>h.say("e5",{at:{x:1000,y:120}}));if(t>366&&t<392){S.sh=(S.sh||0)-dt;if(S.sh<=0){S.sh=R2(.5,1.1);h.shell("e",1040+R2(-170,170),500+R2(-110,110),70,13);}}
+  at("d",450,()=>{h.wave("e",["inf","inf","lt","mt"],20,300,c);h.wave("e",["inf","ath"],20,520,c);h.say("e6",{at:{x:440,y:330}});});
+  at("f",540,()=>{h.wave("e",["cmdo","inf"],1000,1150,c);h.wave("e",["inf","inf"],1690,620,c);});}},
+// ================= Iwo Jima =================
+{id:"iwo",n:"Iwo Jima",d:"19 February 1945",s:"Land on the black sand and take three airfields that the enemy wants back.",ar:.727,
+ b:["Three airfields on eight square miles of sulphur and black sand. From here crippled bombers could land on their way home from Japan, and fighters could go with them.","The Japanese have dug in under the whole island and will let you come. Get off the beach, take the camp beside each runway and keep it, because they will try to take it back.","The guns on Mount Suribachi fire on everything they can see until you silence them."],
+ o:{n:"us",g:2,map:"c_iwojima",slots:{e:"jp"},ld:true},
+ win:"All three airfields are ours. The first damaged bomber is already coming in.",loss:"The landing on Iwo Jima has failed.",
+ place:"Volcano Islands, 19 February 1945",sky:["#c5c9c8","#7c8c96",.8],
+ intro:[["i1",-1,[1086,150,120,8,290],[1086,160,86,6,240]],["i2",0,[985,545,130,15,320],[930,590,110,12,20]],["i3",1,[1230,660,130,13,200],[1210,665,90,9,160]],["i4",-1,[1150,500,62,8,250],[1120,420,70,10,290]],["i5",-1,[1086,290,55,7,300],[1086,330,70,9,265]],["i6",-1,[1086,190,70,9,60],[1086,215,190,38,44]]],
+ act(h,t){const S=MI.cine;if(!S.g){S.g=1;G.ld.cur=2;for(let i=0;i<3;i++)ld_send("p","inf",2);}S.b=(S.b||4)-.05;if(S.b<=0){S.b=R2(.5,1.4);h.shell("p",1086+R2(-150,150),420+R2(-60,120),15,9);}},
+ goals:[
+  {n:"Hold all three airfields for one minute",main:1,pv:[600,840],at:h=>[1,2,3].map(i=>h.city("Airfield No. "+i)).find(c=>c.o!=="p")||null,f:h=>(G.mis.d.h||0)>=60?1:0,tx:h=>{const n=[1,2,3].filter(i=>h.city("Airfield No. "+i).o==="p").length;return n<3?n+" of 3 taken":h.clock(60-(G.mis.d.h||0))+" left";}},
+  {n:"Silence the guns on Mount Suribachi",main:0,pv:[1198,604],at:h=>G.blds.find(b=>b.m2t==="big"&&b.hp>0)||null,f:h=>G.blds.some(b=>b.m2t==="big"&&b.hp>0)?0:1,tx:h=>G.blds.filter(b=>b.m2t==="big"&&b.hp>0).length+" guns left"}],
+ setup(h){G.S.e.gen=0;G.ld.cur=2;for(const c of G.cities)c.o="e";},
+ ev:[],
+ tick(h,dt){const S=G.mis.d,o=i=>h.city("Airfield No. "+i).o==="p",all=o(1)&&o(2)&&o(3);S.h=all?(S.h||0)+dt:0;
+  const n=[1,2,3].filter(o).length,at=(k,c,f)=>{if(c&&!S[k]){S[k]=1;f();}};
+  at("a",n>0,()=>h.say("e1"));at("b",n>1,()=>{const c=h.city("Airfield No. 2");h.say("e2",{at:c});h.wave("e",["inf","cmdo","lt"],20,900,c);});at("c",all,()=>h.say("e3"));
+  at("d",!G.blds.some(b=>b.m2t==="big"&&b.hp>0),()=>h.say("e4",{at:{x:1366,y:600}}));}});

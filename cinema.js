@@ -15,7 +15,7 @@ const CINE={on:0,v:null,
  // ---- the briefing ----
  intro(){const m=MI.m;if(!m||!m.intro)return;MI.hush();UI.sel.clear();UI.bld=0;UI.mode=null;
   this.lt=0;this.snap=save().g;MI.cine={};this.on=1;this.L=m.intro.map(q=>({k:q[0],g:q[1],a:q[2],b:q[3],t:(MLEN[m.id]&&MLEN[m.id][q[0]]||5)+.55}));this.i=-1;this.t=0;this.T=0;this.acc=0;this.home=[RN.cx,RN.cy];
-  this.bars(1);const T=$("ciT");T.hidden=false;T.querySelector("h2").textContent=m.n;T.querySelector("p").textContent=m.place||m.d;this.wait=1.1;this.v=this.L[0].a;G.paused=true;},
+  this.bars(1);const T=$("ciT");T.hidden=false;T.querySelector("h2").textContent=m.n;T.querySelector("p").textContent=m.place||m.d;this.wait=2.7;MI.talk("t0");this.v=this.L[0].a;G.paused=true;},
  next(){const m=MI.m,i=++this.i,q=this.L[i];if(!q){this.stop();return;}this.t=0;const l=MLINES[m.id][q.k],S=$("ciS"),g=$("ciG");MI.talk(q.k);S.hidden=false;S.querySelector("b").textContent=MSPK[l[0]].from;S.querySelector("p").textContent=l[1];S.className=NAT[MSPK[l[0]].nat].s!==NAT[nat("p")].s?"foe":"";
   if(i>0)$("ciT").hidden=true;g.hidden=q.g<0;if(q.g>=0){const w=m.goals[q.g];g.innerHTML="<i>"+(q.g+1)+"</i><span>"+(w.main?"Goal":"Bonus goal")+"</span><b></b>";g.querySelector("b").textContent=w.n;g.className=w.main?"":"bo";}},
  // once per drawn frame, before the camera is set
