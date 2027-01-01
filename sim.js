@@ -357,6 +357,7 @@ function stepR(R,dt){if(R.life!=null&&(R.life-=dt)<=0){for(const m of R.m){m.dea
   const AV=R.m[0].c!=="inf",now=TICK5(R);if(now||R.tn==null)R.tn=near62(R.x,R.y,R.m.length>1?96:72)?1:0;
   // round the houses, not through them
   const fx=mx,fy=my,wp=mx!=null&&!(R.fly>0)?nav(R,mx,my):null;if(wp){mx=wp.x;my=wp.y;}
+  if(mx!=null&&!(R.fly>0)&&R.k!=="alp")sp*=RISE.sl(R.x,R.y,mx,my,R.m[0].c!=="inf"); // up a slope of loose sand (rise.js)
   const rough=inFor(R.x,R.y)&&!(R.k==="alp");if(rough)sp=Math.min(sp,AV&&!R.m.some(m=>m.c==="inf")?SP.S*1.1:SP.S*.8);else if(AV&&inCity(R.x,R.y))sp=Math.min(sp,VSP.M);if(AV){R.v=mx==null?0:Math.min(sp,(R.v||0)+6*dt);if(mx!=null)sp=Math.max(1.5,R.v);}
   if(mx!=null){const dx=mx-R.x,dy=my-R.y,q=Math.hypot(dx,dy);if(q<2&&!wp){if(R.mode==="deploy"){const k=R.k.slice(1),e=canPut(s,k,R.tx,R.ty);if(e){const p=nearSpot(s,k,R.tx,R.ty);if(p){R.tx=p.x;R.ty=p.y;}else{if(s==="p")msg(e);stop(R);}}else{const b=addB(s,k,R.tx,R.ty,0);for(const o of G.regs)if(o.wait===R.id){o.hq=b.id;o.wait=0;}R.done=1;R.m.length=0;R.dead=[];return;}}
       else if(!R.rout){const b=R.bu;stop(R);if(b){const e=canPut(s,b.k,b.x,b.y);if(e||G.S[s].money<BL[b.k].p){if(s==="p")msg(e||"Not enough money");}else{G.S[s].money-=BL[b.k].p;R.fix=addB(s,b.k,b.x,b.y,0).id;}}}}

@@ -67,9 +67,9 @@ function ground(){const M=G.M||{th:"temperate",rv:[],sea:[],cx:[],mt:[],hg:[]},t
     for(let i=0;i<900;i++){const X=c.x-50+r()*100,Y=c.y-50+r()*100,t=r();g.fillStyle=t<.5?"#000000":"#ffffff";g.globalAlpha=.05+r()*.06;g.beginPath();g.arc(X*k,Y*k,(1+r()*4)*k,0,6.3);g.fill();}g.globalAlpha=1;g.restore();ctl(cob?1:0,c.x,c.y,50,1);if(!cob)ctl(1,c.x,c.y,44,.2);}
   // nothing grows on a bridge deck
   for(const c of M.cx||[])if(c.k!=="ford")for(let q=-c.l/2-3;q<=c.l/2+3;q+=5)ctl(0,c.x+Math.cos(c.a)*q,c.y+Math.sin(c.a)*q,c.w*.62+2,1);
-  for(const b of G.blds){blob(b.x,b.y,BL[b.k].r+7,T.snow?"#8f8676":T.dry?"#a88a58":"#7c6340",.9);ctl(0,b.x,b.y,BL[b.k].r+6,1);if(m2_nmMap(M.id)&&BL[b.k].ld&&typeof M2_DUG!=="undefined")for(const q of M2_DUG[m2_nmPick(b)]||[])for(let i=0;i<q.length;i++)for(const f of[0,.5]){const p=q[(i+1)%q.length],[x,y]=m2_dugAt(b,q[i][0]+(p[0]-q[i][0])*f,q[i][1]+(p[1]-q[i][1])*f);ctl(0,x,y,4.5,1);}}
+  for(const b of G.blds){blob(b.x,b.y,BL[b.k].r+7,T.snow?"#8f8676":T.pad||(T.dry?"#a88a58":"#7c6340"),.9);ctl(0,b.x,b.y,BL[b.k].r+6,1);if(m2_nmMap(M.id)&&BL[b.k].ld&&typeof M2_DUG!=="undefined")for(const q of M2_DUG[m2_nmPick(b)]||[])for(let i=0;i<q.length;i++)for(const f of[0,.5]){const p=q[(i+1)%q.length],[x,y]=m2_dugAt(b,q[i][0]+(p[0]-q[i][0])*f,q[i][1]+(p[1]-q[i][1])*f);ctl(0,x,y,4.5,1);}}
   const ldT=G.ld&&G.ld.tr||[]; /* landing: trodden earth along the trenches, and no grass in them */
-  for(const q of ldT){g.lineCap="round";for(const[w,al]of[[8,.16],[6,.3],[4,.6]]){g.globalAlpha=al;g.strokeStyle=T.snow?"#8f8676":"#75613f";g.lineWidth=w*k;g.beginPath();g.moveTo(q[0]*k,q[1]*k);g.lineTo(q[2]*k,q[3]*k);g.stroke();}g.globalAlpha=1;}
+  for(const q of ldT){g.lineCap="round";for(const[w,al]of[[8,.16],[6,.3],[4,.6]]){g.globalAlpha=al;g.strokeStyle=T.snow?"#8f8676":T.pad||"#75613f";g.lineWidth=w*k;g.beginPath();g.moveTo(q[0]*k,q[1]*k);g.lineTo(q[2]*k,q[3]*k);g.stroke();}g.globalAlpha=1;}
   // every tree, hedge and reed is placed now, so that each can lay a soft shadow on the ground picture
   if(typeof jg_ground==="function")jg_ground({g,k,cg,kc,T,M,th,r,fl,blob,ctl,cline});
   const F=sc_forest(T,M,r,fl);
@@ -80,7 +80,7 @@ function ground(){const M=G.M||{th:"temperate",rv:[],sea:[],cx:[],mt:[],hg:[]},t
   {const dot=sc_cv(32),dg=dot.getContext("2d"),q=dg.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,"rgba(0,0,0,.6)");q.addColorStop(.5,"rgba(0,0,0,.34)");q.addColorStop(1,"rgba(0,0,0,0)");dg.fillStyle=q;dg.fillRect(0,0,32,32);g.globalAlpha=T.snow?.5:.75;
     for(const key in F.TR){const kd2=key.split("#")[0],R=/^(fern|tuss|reeds|log|stump|rock|stook)/.test(kd2)?1.1:/^(bush|thorn|hedge)/.test(kd2)?2.2:kd2==="palm"||kd2==="poplar"||kd2==="cypress"?2.4:4;for(const e of F.TR[key]){const s=R*e[3];g.drawImage(dot,(e[0]-s)*k,(e[1]-s)*k,2*s*k,2*s*k);}}g.globalAlpha=1;}
   SC.fld=FLD;RN.mapImg=c;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;const ct=new THREE.CanvasTexture(cc);ct.anisotropy=2;ct.generateMipmaps=false;ct.minFilter=THREE.LinearFilter;
-  const p=new THREE.Mesh(new THREE.PlaneGeometry(W,H),sc_groundMat(t,ct,th));p.rotation.x=-Math.PI/2;p.position.set(W/2,0,H/2);p.receiveShadow=true;SCN.add(p);
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(W,H),sc_groundMat(t,ct,th));p.rotation.x=-Math.PI/2;p.position.set(W/2,0,H/2);p.receiveShadow=true;SCN.add(p);RISE.ground(t,ct,th);
   const o=new THREE.Mesh(new THREE.PlaneGeometry(W+1600,H+1600),new THREE.MeshStandardMaterial({color:lin(T.out),roughness:1}));o.rotation.x=-Math.PI/2;o.position.set(W/2,-.3,H/2);SCN.add(o);
   // the sea carries on past the edge of the map
   if(!(G&&G.ld&&T.sea&&typeof lw_sea==="function"))/* landing water: no flat plane, landingwater.js carries the sea on */for(const S2 of M.sea||[]){const ay=S2.p.reduce((t,p)=>t+p[1],0)/S2.p.length,sm=new THREE.Mesh(new THREE.PlaneGeometry(W+1600,800),new THREE.MeshBasicMaterial({color:lin(T.wt[0]).multiplyScalar(.8).lerp(lin(T.sky),.2)}));sm.rotation.x=-Math.PI/2;sm.position.set(W/2,-.2,ay<H/2?-400+.5:H+400-.5);SCN.add(sm);}

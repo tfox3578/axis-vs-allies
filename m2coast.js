@@ -8,7 +8,7 @@ function m2_along(p,l,off,sy=1,sz=1,seed=1){const L=[];let tot=0;const S=[0];for
  for(let j=0;j<n;j++){const d=(j+.5)*st,a=at(d-st*.5),b=at(d+st*.5),c=[(a[0]+b[0])/2,(a[1]+b[1])/2],q=Math.hypot(b[0]-a[0],b[1]-a[1])||1,t=Math.atan2(b[1]-a[1],b[0]-a[0]),nx=-(b[1]-a[1])/q,ny=(b[0]-a[0])/q,f=hsh(j,seed)<.5,e=(j===0||j===n-1)&&n>1?.72:1;L.push([c[0]+nx*off,c[1]+ny*off,t+(f&&!off?Math.PI:0),st*1.17/l,sy*e*(.9+hsh(j,seed+3)*.22),sz*(.94+hsh(j,seed+5)*.14)]);}return L;}
 // the banks beside the ditches; dikes along rivers and canals (Suez: sand)
 {const d0=m2_ditchMesh;m2_ditchMesh=function(L,snow,sc=1,dike){
-  if(dike&&m2b(dike===2?"sandb":"dike")){const A=[];L.forEach((D,i)=>A.push(...m2_along(D.p,17,0,G.M.id==="iwojima"?.6:sc<1?Math.max(.62,sc*1.25):1,sc<1?Math.max(.6,sc*1.2):1,i+2)));const rl=G.M.rl||[],open=(x,y)=>onLane(x,y)||rl.some(L=>L.some(p=>Math.hypot(p[0]-x,p[1]-y)<9));/* the way through for roads and rails */M2B.tiled(dike===2?"sandb":"dike",A.filter(q=>{for(const d of[-6,0,6])if(open(q[0]+Math.cos(q[2])*d,q[1]+Math.sin(q[2])*d))return false;return true;}),{snow,tint:G.M.id==="iwojima"?"#334066":""});return;}
+  if(dike&&m2b(dike===2?"sandb":"dike")){const A=[];L.forEach((D,i)=>A.push(...m2_along(D.p,17,0,/iwojima$/.test(G.M.id)?.6:sc<1?Math.max(.62,sc*1.25):1,sc<1?Math.max(.6,sc*1.2):1,i+2)));const rl=G.M.rl||[],open=(x,y)=>onLane(x,y)||rl.some(L=>L.some(p=>Math.hypot(p[0]-x,p[1]-y)<9));/* the way through for roads and rails */M2B.tiled(dike===2?"sandb":"dike",A.filter(q=>{for(const d of[-6,0,6])if(open(q[0]+Math.cos(q[2])*d,q[1]+Math.sin(q[2])*d))return false;return true;}),{snow,tint:/iwojima$/.test(G.M.id)?"#334066":""});return;}
   // fighting trenches: the same sandbag walls and boards as on the beaches, laid round corners; they stop at roads and rails
   if(sc<1&&!dike&&typeof ldfx_trench==="function"&&GFX.lv!=="low"){const S=[],rl=G.M.rl||[],bad=(x,y)=>onLane(x,y)||blk(x,y)||(tflag(x,y)&8)||rl.some(P=>P.some(p=>Math.hypot(p[0]-x,p[1]-y)<7))||G.cities.some(c=>Math.hypot(c.x-x,c.y-y)<58);
    for(const D of L){const F=[];for(let i=1;i<D.p.length;i++){const a=D.p[i-1],b=D.p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(l/3));for(let q=i>1?1:0;q<=n;q++)F.push([a[0]+(b[0]-a[0])*q/n,a[1]+(b[1]-a[1])*q/n]);}
@@ -66,7 +66,7 @@ M2_PT.ncoast=(p,M,T,lite)=>{const m=M.m2,L=G.ld,sg=L?L.sg:1,sh=x=>ld_sh(M,clamp(
     for(let x=10;x<W;x+=13+r()*16){const y0=ld_sh(M,clamp(x,0,W))[1]+sg*(4+r()*10);let X=x,Y=y0;const P=[[X,Y]];for(let j=0;j<11;j++){X+=(r()-.5)*7;Y-=sg*(3+r()*2);P.push([X,Y]);}for(const[w,c,a]of[[3.4,"#4a4436",.35],[1.5,"#5f6a66",.6]]){g.globalAlpha=a;g.strokeStyle=c;g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0]*k,q[1]*k):g.moveTo(q[0]*k,q[1]*k));g.lineWidth=w*k*(.7+r()*.6);g.stroke();}}g.globalAlpha=1;}
    if(p.s==="dk")for(let i=0;i<90;i++){const x=r()*W,s=ld_sh(M,clamp(x,0,W))[1]+sg*(20+r()*r()*130);if(!onLane(x,s))blob(x,s,8+r()*20,["#d8c99e","#cdbb8c"][i%2],.4);}}}};}
 // parked aircraft on the airfields: the game's own fighters and bombers, standing on their wheels beside the strip
-{const s0=M2_PT.strip;M2_PT.strip=function(p,M,T,lite){const n=M.id==="iwojima"?"jp":M.id==="crete"?"uk":0;if(!n||p.raw)return s0(p,M,T,lite);const pl=m2_plane;let q=[];m2_plane=(k,c)=>{};
+{const s0=M2_PT.strip;M2_PT.strip=function(p,M,T,lite){const n=/iwojima$/.test(M.id)?"jp":M.id==="crete"?"uk":0;if(!n||p.raw)return s0(p,M,T,lite);const pl=m2_plane;let q=[];m2_plane=(k,c)=>{};
  try{s0(p,M,T,lite);}finally{m2_plane=pl;}
  const r=rng((p.x|0)+5),ca=Math.cos(p.a||0),sa=Math.sin(p.a||0),N=lite?3:6;for(let i=0;i<N;i++){const t=i%4===3?"b":"f";let pm;try{pm=nvfx_planeModel(n,t);}catch(e){return;}const u=-p.l*.4+p.l*.8*i/(N-1),v=(i%2?-1:1)*(p.w*.5+10),x=p.x+u*ca-v*sa,y=p.y+u*sa+v*ca;if(blk(x,y)||onLane(x,y)||G.blds.some(b=>Math.hypot(b.x-x,b.y-y)<16))continue;
   const S=(t==="b"?19:11.5)/pm.span,m=new THREE.Mesh(pm.h,pm.mh);m.scale.set(S,S,S);m.rotation.y=-(p.a||0)+(i%2?-1:1)*(Math.PI/2)+(r()-.5)*.35;m.rotation.order="YXZ";m.rotation.z=.09;m.position.set(x,.55-pm.lo*S,y);m.castShadow=m.receiveShadow=true;SCN.add(m);}};}
@@ -94,10 +94,10 @@ function m2_moor(n,x,y,a,sc,o={}){if(m2_SH.sc!==SCN){m2_SH.sc=SCN;m2_SH.L=[];}co
 const m2_NM={at:{},
  // which model stands for which defence. The two casemates of the cliff battery are the naval ones of Longues, their fire control post the command bunker
  pick:b=>m2_nmPick(b),flip:b=>m2_nmFlip(b),
- tex:k=>/^nc/.test(k)?"n_big":/^n(ma|mp|mc|mg)/.test(k)?"n_mid":/^n(88|fv)/.test(k)?"n_aa":"n_small",
- geo(k,fl){const id="nm|"+k+fl;if(BG.has(id))return BG.get(id);const q=M2B.G[k];if(!q)return null;let g=q.g;if(fl){g=new THREE.BufferGeometry();const p=q.g.attributes.position.array.slice(),n=q.g.attributes.normal.array.slice(),ix=q.g.index.array.slice();for(let i=2;i<p.length;i+=3){p[i]=-p[i];n[i]=-n[i];}for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t;}g.setAttribute("position",new THREE.BufferAttribute(p,3));g.setAttribute("normal",new THREE.BufferAttribute(n,3,true));g.setAttribute("uv",q.g.attributes.uv);g.setIndex(new THREE.BufferAttribute(ix,1));g.computeBoundingSphere();}const o={g,mat:M2B.mat(this.tex(k)),tr:null};BG.set(id,o);return o;}};
+ tex:k=>/^n[a-d]?c[abc]_t/.test(k)?"n_gun":/^ncc/.test(k)?"n_cas":/^nc/.test(k)?"n_big":/^n(ma|mp|mc|mg)/.test(k)?"n_mid":/^n(88|fv)/.test(k)?"n_aa":"n_small",
+ geo(k,fl){const id="nm|"+k+fl;if(BG.has(id))return BG.get(id);const q=M2B.G[k];if(!q)return null;let g=q.g;if(fl){g=new THREE.BufferGeometry();const p=q.g.attributes.position.array.slice(),n=q.g.attributes.normal.array.slice(),ix=q.g.index.array.slice();for(let i=2;i<p.length;i+=3){p[i]=-p[i];n[i]=-n[i];}for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t;}g.setAttribute("position",new THREE.BufferAttribute(p,3));g.setAttribute("normal",new THREE.BufferAttribute(n,3,true));g.setAttribute("uv",q.g.attributes.uv);if(q.g.attributes.aK)g.setAttribute("aK",q.g.attributes.aK);g.setIndex(new THREE.BufferAttribute(ix,1));g.computeBoundingSphere();}const o={g,mat:M2B.mat(this.tex(k)),tr:null};BG.set(id,o);return o;}};
 const m2_nm=b=>G&&G.M&&m2_nmMap(G.M.id)&&m2b("nca")&&b.k[0]==="l"?m2_NM.pick(b):"";
-{const l0=M2B.load;M2B.load=async function(){await l0.call(M2B);m2_NM.at={};if(G&&G.M&&m2_nmMap(G.M.id))for(const n of["n_big","n_mid","n_small","n_aa","n_wall"])await M2B.set(n);};
+{const l0=M2B.load;M2B.load=async function(){await l0.call(M2B);m2_NM.at={};if(G&&G.M&&m2_nmMap(G.M.id))for(const n of["n_big","n_cas","n_gun","n_mid","n_small","n_aa","n_wall"])await M2B.set(n);};
  const b0=m2_bk;m2_bk=function(b){const k=m2_nm(b);if(!k)return b0(b);const f=m2_NM.flip(b);m2_NM.at[Math.round(b.x)+"_"+Math.round(b.y)]=[k,f,G.ld&&G.ld.ry[b.id]||0];return"nm|"+k+f;};
  const g0=baseGeo;baseGeo=function(n,k){return k.startsWith("nm|")?m2_NM.geo(k.slice(3,-1),+k.slice(-1))||g0(n,"lmg_at"):g0(n,k);};
  // what shows of the damage: the battered model from half strength down, smoke and flame as at any other building
@@ -106,9 +106,9 @@ const m2_nm=b=>G&&G.M&&m2_nmMap(G.M.id)&&m2b("nca")&&b.k[0]==="l"?m2_NM.pick(b):
  const r0=dm_ruin;dm_ruin=function(q,sink,dt){const a=G&&G.M&&m2_nmMap(G.M.id)&&q.b[0]==="l"&&m2_NM.at[Math.round(q.x)+"_"+Math.round(q.z)];if(!a||!M2B.has(a[0]+"_x"))return r0(q,sink,dt);return true; /* the wreck itself is drawn by m2_wrecks and stays */};}
 let tmpP2=null;
 // beaches with names of their own read as names: "Omaha Beach", not "the Omaha beach"
-const m2_bn2=t=>typeof t==="string"&&G&&G.M&&MAPS[G.M.id]&&MAPS[G.M.id].bn?t.replace(new RegExp("\\b(?:the )?("+(G.ld?G.ld.beaches.map(b=>b.n):MAPS[G.M.id].bn).join("|")+") beach\\b","gi"),"$1 Beach"):t;
+const m2_bn2=t=>typeof t==="string"&&ld_named()?t.replace(new RegExp("\\b(?:the )?("+(G.ld?G.ld.beaches.map(b=>b.n):MAPS[G.M.id].bn).join("|")+") beach\\b","gi"),"$1 Beach"):t;
 {const m0=msg;msg=function(t,...a){return m0(m2_bn2(t),...a);};
- const c0=ldfx_cmds;ldfx_cmds=function(){const r=c0();if(G.M&&MAPS[G.M.id].bn)for(const c of r[0])for(const k of["n","d","s"])c[k]=m2_bn2(c[k]);return r;};
+ const c0=ldfx_cmds;ldfx_cmds=function(){const r=c0();if(ld_named())for(const c of r[0])for(const k of["n","d","s"])c[k]=m2_bn2(c[k]);return r;};
  const l0=ldfx_label;ldfx_label=function(B){const o=l0(B);o.t=m2_bn2(o.t);return o;};}
 
 // ---------- Normandy: bluff, sea wall, bank of stones and the fortified houses of Gold ----------

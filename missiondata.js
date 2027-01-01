@@ -113,7 +113,7 @@ MISSIONS.push(
   at("f",540,()=>{h.wave("e",["cmdo","inf"],1000,1150,c);h.wave("e",["inf","inf"],1690,620,c);});}},
 // ================= Iwo Jima =================
 {id:"iwo",n:"Iwo Jima",d:"19 February 1945",s:"Land on the black sand and take three airfields that the enemy wants back.",ar:.727,
- b:["Three airfields on eight square miles of sulphur and black sand. From here crippled bombers could land on their way home from Japan, and fighters could go with them.","The Japanese have dug in under the whole island and will let you come. Get off the beach, take the camp beside each runway and keep it, because they will try to take it back.","The guns on Mount Suribachi fire on everything they can see until you silence them."],
+ b:["Three airfields on eight square miles of sulphur and black sand. From here crippled bombers could land on their way home from Japan, and fighters could go with them.","The Japanese have dug in under the whole island and will let you come. The sand rises in steep, loose terraces right behind the water, and everything slows down on them. Get up and off the beach, take the camp beside each runway and keep it, because they will try to take it back.","The guns on Mount Suribachi fire on everything they can see until you silence them."],
  o:{n:"us",g:2,map:"c_iwojima",slots:{e:"jp"},ld:true},
  win:"All three airfields are ours. The first damaged bomber is already coming in.",loss:"The landing on Iwo Jima has failed.",
  place:"Volcano Islands, 19 February 1945",sky:["#c5c9c8","#7c8c96",.8],
@@ -122,7 +122,7 @@ MISSIONS.push(
  goals:[
   {n:"Hold all three airfields for one minute",main:1,pv:[600,840],at:h=>[1,2,3].map(i=>h.city("Airfield No. "+i)).find(c=>c.o!=="p")||null,f:h=>(G.mis.d.h||0)>=60?1:0,tx:h=>{const n=[1,2,3].filter(i=>h.city("Airfield No. "+i).o==="p").length;return n<3?n+" of 3 taken":h.clock(60-(G.mis.d.h||0))+" left";}},
   {n:"Silence the guns on Mount Suribachi",main:0,pv:[1198,604],at:h=>G.blds.find(b=>b.m2t==="big"&&b.hp>0)||null,f:h=>G.blds.some(b=>b.m2t==="big"&&b.hp>0)?0:1,tx:h=>G.blds.filter(b=>b.m2t==="big"&&b.hp>0).length+" guns left"}],
- setup(h){G.S.e.gen=0;G.ld.cur=2;for(const c of G.cities)c.o="e";},
+ setup(h){G.S.e.gen=0;G.S.p.money+=300;/* for the climb up the sand */G.ld.cur=2;for(const c of G.cities)c.o="e";},
  ev:[],
  tick(h,dt){const S=G.mis.d,o=i=>h.city("Airfield No. "+i).o==="p",all=o(1)&&o(2)&&o(3);S.h=all?(S.h||0)+dt:0;
   const n=[1,2,3].filter(o).length,at=(k,c,f)=>{if(c&&!S[k]){S[k]=1;f();}};

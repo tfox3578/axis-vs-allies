@@ -280,5 +280,5 @@ function m2_barr(L){const Z=[["b_tram",10.4],["b_truck",7],["b_stone",5.9],["b_h
     for(let s=0;s<C[C.length-1]-2;){let q;do q=r()*Z.length|0;while(q===last||q===0&&ln<4);const l=Z[q][1],m=at(s+l/2),e0=at(s+1),e1=at(Math.min(C[C.length-1],s+l-1));if([m,e0,e1].some(p=>!(tflag(p[0],p[1])&1)||onLane(p[0],p[1]))){s+=2;continue;}(O[Z[q][0]]=O[Z[q][0]]||[]).push([m[0],m[1],m[2]+(r()<.5?Math.PI:0)+(r()-.5)*.12,.97+r()*.1]);s+=l*.96;last=q;ln=q?ln+1:0;}}
   for(const k in O)M2B.many(k,O[k]);}
 // every work of a fortress in its own earth and sandbags
-function m2_posts(snow){const T=m2_TINT[G.M.th]||"",A=[],R=[];for(const b of G.blds)if(b.m2&&!m2_HV[b.m2]){const r=BL[b.k].r,s=Math.max(.82,(r+(r<3.6?1.3:1.7))/5.9),face=b.s[0]==="p"?0:Math.PI,y=G.ld?-(G.ld.ry[b.id]||0):face;(b.m2==="fox"?A:R).push([b.x,b.y,y+(b.m2==="tank"?Math.PI:0),s]);}
+function m2_posts(snow){const T=m2_TINT[G.M.th]||"",A=[],R=[];for(const b of G.blds)if(b.m2&&!m2_HV[b.m2]&&!(typeof m2_nm==="function"&&m2_nm(b))/* the bunkers of Normandy have earthworks of their own */){const r=BL[b.k].r,s=Math.max(.82,(r+(r<3.6?1.3:1.7))/5.9),face=b.s[0]==="p"?0:Math.PI,y=G.ld?-(G.ld.ry[b.id]||0):face;(b.m2==="fox"?A:R).push([b.x,b.y,y+(b.m2==="tank"?Math.PI:0),s]);}
   M2B.many("ring",R,{tint:T,snow});M2B.many("arc",A,{tint:T,snow});}

@@ -216,7 +216,7 @@ function jg_ground(o){const{g,k,cg,kc,T,M,th,r,fl,blob,ctl}=o;const ldo=!jg_is(t
       d[q]=c.r*255;d[q+1]=c.g*255;d[q+2]=c.b*255;d[q+3]=a*255;}
     x2.putImageData(im,0,0);g.imageSmoothingEnabled=true;if(top)g.drawImage(cv,-st/2*k,-st/2*k,bw*st*k,bh*st*k);else{g.save();g.translate(0,H*k);g.scale(1,-1);g.drawImage(cv,-st/2*k,-st/2*k,bw*st*k,bh*st*k);g.restore();}
     // shells, pebbles and weed on the sand, and no grass on it
-    const sg=top?1:-1;for(let x=2;x<W-2;x+=.8){const s=jg_shore(M,x);for(let q=0;q<2;q++){const e=r()*s[1]*.85,y=s[0]+sg*e;if(fl(x,clamp(y,1,H-1))&1)continue;const u=r();g.globalAlpha=.3+r()*.4;g.fillStyle=u<.45?"#f4eedc":u<.7?"#8a7a5c":u<.85?"#5c5040":"#c9b48a";const z=(.25+r()*.5)*k;g.beginPath();g.ellipse(x*k,y*k,z,z*.7,r()*3,0,6.3);g.fill();}
+    const sg=top?1:-1;for(let x=2;x<W-2;x+=.8){const s=jg_shore(M,x);for(let q=0;q<2;q++){const e=r()*s[1]*.85,y=s[0]+sg*e;if(fl(x,clamp(y,1,H-1))&1)continue;const u=r();const ash=T.ash;/* black sand: hardly any shells, cinders instead */if(ash&&u<.9&&u>.25)continue;g.globalAlpha=ash?.2+r()*.25:.3+r()*.4;g.fillStyle=ash?(u<.25?"#8b8578":"#1c1a18"):u<.45?"#f4eedc":u<.7?"#8a7a5c":u<.85?"#5c5040":"#c9b48a";const z=(.25+r()*.5)*k;g.beginPath();g.ellipse(x*k,y*k,z,z*.7,r()*3,0,6.3);g.fill();}
       if(r()<.5){const y=s[0]+sg*(4.5+vnoise(x*.2,1)*3.5);g.globalAlpha=.22+r()*.2;g.fillStyle="#4a4030";g.fillRect(x*k,y*k,(.6+r()*1.6)*k,.4*k);}}
     g.globalAlpha=1;cg.fillStyle="rgb(255,0,0)";cg.beginPath();cg.moveTo(-4*kc,(top?-4:H+4)*kc);for(const b of M.beach)cg.lineTo(b[0]*kc,(b[1]+sg*2)*kc);cg.lineTo((W+4)*kc,(top?-4:H+4)*kc);cg.closePath();cg.fill();for(const b of M.beach)for(let e=4;e<b[2];e+=9)ctl(0,b[0],b[1]+sg*e,13,.95);}}
 
