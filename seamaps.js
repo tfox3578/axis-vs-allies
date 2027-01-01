@@ -83,7 +83,7 @@ const SLD={MG:900,C:10,M:{},
   for(const p of this.map(I.g).P){if(p[0]==="l")continue;const r=p[0]==="s"?62:40,q=Math.hypot(x-p[2],y-p[3]);const r2=r*(L.H>60?4:2);if(q<r2)h+=(Math.min(h,L.H<9?2.6:5.9)-h)*(1-sh_smooth(r,r2,q));}return h;},
  mat(){const t=this.t,U=SV.U,L=SV.L,V=c=>{const k=lin(c);return new THREE.Vector3(k.r,k.g,k.b);},m=new THREE.MeshStandardMaterial({roughness:.96,metalness:0,vertexColors:true}),u={gc:{value:t.gc},gn:{value:t.gn},kc:{value:t.kc},kn:{value:t.kn},sc:{value:t.sc},cB:{value:V(L.beach)},cL:{value:V(L.low)},cH:{value:V(L.high)},cR:{value:V(L.rock)},uH:{value:L.H}};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,u);s.vertexShader="varying vec3 vW,vNw;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;vNw=normal;");
-   s.fragmentShader=`varying vec3 vW,vNw;uniform vec2 uW;uniform sampler2D tF,gc,gn,kc,kn,sc;uniform vec3 cB,cL,cH,cR;uniform float uH;vec3 gW=vec3(0.);
+   s.fragmentShader=`varying vec3 vW,vNw;uniform vec2 uW;uniform float uAl;uniform sampler2D tF,gc,gn,kc,kn,sc;uniform vec3 cB,cL,cH,cR;uniform float uH;vec3 gW=vec3(0.);
 float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float sn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 `+s.fragmentShader.replace("#include <color_fragment>",`{float ic=vColor.r,rf=vColor.g;float n1=sn(vW.xz*.05),n2=sn(vW.xz*.012+4.),n3=sn(vW.xz*.31);vec3 N=normalize(vNw),w=pow(abs(N),vec3(4.));w/=w.x+w.y+w.z;

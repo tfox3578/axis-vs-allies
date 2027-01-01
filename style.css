@@ -260,3 +260,14 @@ html #bar:has(.grid[data-n="7"]){grid-template-columns:256px 30px minmax(0,1fr) 
 @media(prefers-reduced-motion:reduce){#cineb *{animation:none!important}}
 @media(max-width:720px){#cineb>i:nth-child(2),#ciS{height:21%}#ciS{left:4%;right:4%}#ciG{bottom:24%;left:0}#ciT{top:15%}}
 #mcard img.fl{object-fit:contain;object-position:50% 50%;background:#0d0f0b;padding:5px}
+
+#sgoal{position:absolute;right:10px;top:130px;z-index:2}#scard{position:absolute;left:50%;top:112px;transform:translateX(-50%);z-index:3}#sgoal[hidden],#scard[hidden]{display:none}.mend{text-align:left;margin:10px 0}#sead .mend div{display:flex;gap:8px;padding:3px 0}#sead .mend i{font-style:normal;color:#ff8a72;font-weight:700}#sead .mend .ok i{color:#8fe07a}
+
+
+/* campaign missions */
+#sgoal{background:#141614e6;border:1px solid #6d5a2c;padding:5px 9px 6px;width:248px;max-width:46vw;font-size:15px;line-height:1.2;cursor:pointer;pointer-events:auto}#sgoal h4{margin:0 0 3px;font:700 16px var(--ui);color:#ecd08a;display:flex;justify-content:space-between;gap:8px}#sgoal h4 span{font-variant-numeric:tabular-nums;color:#fff3cf}
+#sgoal div{display:flex;gap:7px;padding:3px 0;align-items:flex-start}#sgoal p{margin:0}#sgoal i{flex:0 0 19px;height:19px;border-radius:50%;background:#e9c04c;color:#1b1406;font:700 14px/19px var(--ui);text-align:center}#sgoal .bo i{background:#c9d2d8}#sgoal small{display:block;color:#d8cfae;font-size:14px;font-variant-numeric:tabular-nums}#sgoal em{font-style:normal;color:#c9d2d8;font-weight:600}#sgoal .ok{opacity:.72}#sgoal .ok i{background:#6fbf4e}#sgoal .no{opacity:.6}#sgoal .no i{background:#c2452f;color:#fff}
+#scard{display:flex;gap:11px;align-items:center;width:min(470px,max(280px,calc(100vw - 560px)));background:#171916f2;border:2px solid #6d5a2c;box-shadow:0 0 0 1px #000,0 6px 22px #000a;padding:8px 12px 8px 8px;cursor:pointer}#scard.foe{border-color:#8a3a28}#scard img{width:58px;height:58px;object-fit:cover;object-position:50% 15%;border:1px solid #000;flex:0 0 58px}#scard b{color:#ecd08a;font-size:16px}#scard p{margin:1px 0 0;font-size:16px;line-height:1.25}
+#scard img.fl{object-fit:contain;object-position:50% 50%;background:#0d0f0b;padding:5px}
+@media(max-width:820px){#sgoal{width:200px;font-size:14px}#scard{top:150px}}
+.cine #seaad,.cine #seam,.cine #sgoal,.cine #scard,.cine #seab,.cine #seat{visibility:hidden!important}

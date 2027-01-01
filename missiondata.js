@@ -36,7 +36,7 @@ MISSIONS.push(
 // ================= Bastogne =================
 {id:"bulge",n:"Battle of the Bulge",d:"20 December 1944",s:"You are surrounded at Bastogne. Hold the town for 20 minutes.",time:1200,hold:1,hqv:{p:[635,470]},
  b:["The German army has broken through the Ardennes, and every road it needs runs through Bastogne. The 101st Airborne reached the town first. Now it is surrounded.","The Germans will attack from every side, each time harder than the last. Fog keeps our aircraft on the ground, so supplies and money are short until the sky clears.","Dig in, keep your regiments close enough to help each other, and hold. Patton is turning his army north to reach you."],
- o:{n:"us",g:1,map:"bastogne",slots:{e:"de"},cash:450},
+ o:{n:"us",g:1,map:"bastogne",slots:{e:"de"},cash:600},
  win:"The 4th Armored has broken through from the south. Bastogne held.",loss:"Bastogne has fallen, and the road to the Meuse is open.",
  goals:[
   {n:"Hold Bastogne for 20 minutes",main:1,pv:[720,480],at:h=>h.city("Bastogne"),f:h=>G.mis.d.lost>=60?-1:G.t>=1200?1:0,tx:h=>G.mis.d.lost>0?"The Germans are in the town! Retake it within "+Math.ceil(60-G.mis.d.lost)+" s":h.clock(1200-G.t)+" left"},

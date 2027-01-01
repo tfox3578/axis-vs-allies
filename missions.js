@@ -15,8 +15,10 @@ const MI={cur:null,diff:"normal",
   corps:s=>G.blds.find(b=>b.s===s&&b.k==="corps")||null,
   // a building, finished, on the nearest spot with room. Works cost no upkeep
   put(s,k,x,y){const bad=(X,Y)=>{const e=canPut(s,k,X,Y);return e&&!/supply/i.test(e);};for(let r=0;r<140;r+=4){const n=r?Math.ceil(r*.9):1;for(let i=0;i<n;i++){const a=i/n*6.2832,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(!bad(X,Y)&&!nearLane(X,Y,BL[k].r+2)){const b=addB(s,k,X,Y,1);b.nu=1;return b;}}}return null;},
-  // regiments that a mission gives: no upkeep. hold: they keep their post until they are let go
-  reg(s,k,x,y,o={}){const{hold,...q}=o;if(!RG[q.natv||nat(s)][k])return null;const R=addR(s,k,x,y,0,q);R.mif=1;if(hold)R.mih=1;return R;},
+   // not inside a house: there nobody could see or shoot. The nearest spot with a free view to most sides
+  clear(x,y){const ok=(X,Y)=>{let n=0;for(let i=0;i<8;i++)if(!crosses(X,Y,X+Math.cos(i*.785)*15,Y+Math.sin(i*.785)*15,-.4))n++;return n>4&&!blk(X,Y);};for(let r=0;r<46;r+=3)for(let i=0;i<(r?12:1);i++){const X=x+Math.cos(i*.524)*r,Y=y+Math.sin(i*.524)*r;if(ok(X,Y))return[X,Y];}return[x,y];},
+ // regiments that a mission gives: no upkeep. hold: they keep their post until they are let go
+  reg(s,k,x,y,o={}){const{hold,...q}=o;if(!RG[q.natv||nat(s)][k])return null;[x,y]=MI.h.clear(x,y);const R=addR(s,k,x,y,0,q);R.mif=1;if(hold)R.mih=1;return R;},
   // a column comes in over the edge of the map and attacks a place
   wave(s,L,x,y,t,o={}){const q=[];L.forEach((k,i)=>{const R=MI.h.reg(s,k,clamp(x+(i%2?-1:1)*(i+1>>1)*(x<40||x>W-40?0:26),10,W-10),clamp(y+(i%2?-1:1)*(i+1>>1)*(y<40||y>H-40?0:26),10,H-10),o);if(!R)return;if(t){R.mih=1;R.mit=[t.x,t.y];order(R,t.x+R2(-22,22),t.y+R2(-22,22));}q.push(R);});return q;},
   free(f){for(const R of G.regs)if(R.mih&&(!f||f(R))){R.mih=0;R.mit=null;}},

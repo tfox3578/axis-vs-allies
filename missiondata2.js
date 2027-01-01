@@ -4,7 +4,7 @@ MISSIONS.push(
 // ================= Stalingrad =================
 {id:"stal",n:"Stalingrad",d:"October 1942",s:"Hold the Red October works for 12 minutes, then strike back.",watch:["Red October"],hold:1,ar:.667,
  b:["The German Sixth Army has reached the Volga. What is left of the city is a strip of ruins between Mamayev Kurgan and the river, and behind you there is only water.","Hold the Red October steel works until the tank armies are ready. Ruins are good cover, so keep your infantry in them and let the enemy come to you. Katyushas fire from behind.","When the tanks arrive, the trap closes. Take the north and the south of the city back."],
- o:{n:"su",g:0,map:"stalingrad",slots:{e:"de"},cash:550},hqv:{p:[720,826],e:[720,92]},
+ o:{n:"su",g:0,map:"stalingrad",slots:{e:"de"},cash:700},hqv:{p:[720,826],e:[720,92]},
  win:"The ring is closed. The Sixth Army is trapped in the city it came to take.",loss:"The Red October works have fallen, and the Germans hold the river bank.",
  goals:[
   MG.keep("Red October",720,"Hold Red October for 12 minutes",{pv:[850,719]}),
@@ -86,7 +86,7 @@ MISSIONS.push(
 // ================= Breakout =================
 {id:"breakout",n:"Normandy Breakout",d:"July 1944",s:"Take Saint-Lô through the hedgerows, then open the road south.",ar:.765,
  b:["Seven weeks after D-Day the front is stuck in the hedgerows. Every field is a little fortress. The town of Saint-Lô is the knot where all the roads meet.","Two hills look down on it, Hill 122 and Hill 192, and the Germans have bunkers on both. Cross the Elle, take the hills or go round them, and take the town.","Then comes Operation Cobra: the bombers open a hole, and the tanks go through it."],
- o:{n:"us",g:1,map:"c_breakout",slots:{e:"de"},cash:1000},
+ o:{n:"us",g:1,map:"c_breakout",slots:{e:"de"},cash:1200},
  win:"The front is broken. Patton's tanks are rolling into Brittany.",loss:"The attack has died in the hedgerows.",
  goals:[
   MG.take(["Saint-Lô"],"Take Saint-Lô",{pv:[815,690]}),
@@ -105,7 +105,7 @@ MISSIONS.push(
 // ================= Market Garden =================
 {id:"market",n:"Market Garden",d:"September 1944",s:"Reach the paratroopers at the bridge of Arnhem within 20 minutes, and hold it.",ar:.593,
  b:["Montgomery's boldest plan: three airborne divisions seize the bridges over the Maas, the Waal and the Rhine, and you drive one tank corps over them all the way into Germany.","The last bridge is at Arnhem. The 1st Airborne has landed there with light guns and two days of food. They didn't expect to find two SS panzer divisions.","One road, three rivers, twenty minutes. Don't stop for anything you can go around."],
- o:{n:"uk",g:0,map:"arnhem",slots:{e:"de"},cash:700},watch:["Arnhem"],hq:{p:[120,480],e:[1510,800]},
+ o:{n:"uk",g:0,map:"arnhem",slots:{e:"de"},cash:950},watch:["Arnhem"],hq:{p:[120,480],e:[1510,800]},
  win:"The bridge is held and the tanks are over the Rhine. The war may be over by Christmas after all.",loss:"The bridge at Arnhem has been lost. It was a bridge too far.",
  goals:[
   {n:"Reach the paratroopers at Arnhem within 20 minutes",main:1,pv:[1250,288],at:h=>h.city("Arnhem"),f:h=>{const c=h.city("Arnhem");if(G.t>20&&h.mine("Arnhem")&&h.near("p",c.x,c.y,150).some(R=>!(G.mis.d.ab||[]).includes(R.id)&&R.k!=="abn"&&R.k!=="habn"&&!R.pz))return 1;return G.t>=1200?-1:0;},tx:h=>h.clock(1200-G.t)+" left"+(h.mine("Arnhem")?"":". Arnhem is in German hands")},
