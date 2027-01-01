@@ -66,10 +66,14 @@
    hills:[[24,.45,[895,520],[930,505]],[26,.5,[1215,535],[1260,520]]],woods:sow(40,16,28,57,["orch","oak","orch"],(x,y)=>y>150&&y<1180).concat([[1560,1020,50],[1600,1060,46],[180,1010,44],[230,1050,46],[1540,420,34]])})});
 
  // ---------- Iwo Jima: the same island, its three airfields worth holding ----------
- {const I0=MAPS.iwojima,A=[["Airfield No. 1",800,640,[668,523,932,567]],["Airfield No. 2",480,598,[346,535,594,505]],["Airfield No. 3",205,545,[164,434,296,506]]];
+ // [name, camp x, y, runway from x, y to x, y, width]. They lie down the spine of the island as they did: No. 1 under the mountain, No. 2 in the middle, No. 3 in the north
+ {const I0=MAPS.iwojima,A=[["Airfield No. 1",955,632,[852,499,1118,541],28],["Airfield No. 2",600,840,[520,752,766,722],26],["Airfield No. 3",212,655,[160,522,310,598],22]];
   ldef("c_iwojima",{...I0,d:"Campaign, February 1945",h:"The black sand under Mount Suribachi, and behind it the three airfields the island was taken for. Each has a camp beside its runway: whoever holds the camp holds the field, and both sides can take it back. The guns on the mountain fire on the beaches until they are silenced. South east is at the top.",
-   mk(b){const t0=b.town;b.town=()=>{};try{I0.mk.call(I0,b);}finally{b.town=t0;}const m=b.M.m2;for(const p of m.pt)if(p.k==="strip"){p.clr=42;if(p.raw)p.raw=0;}put(b,"a_revetd",640,500,1.5);put(b,"a_bombs",935,600,.2);put(b,"a_fuel",610,560,.2);put(b,"a_sock",820,505,0);put(b,"a_sock",500,485,0);flak(b,[[700,600],[560,565]]);
-    const far=(x,y,d)=>A.every(q=>Math.hypot(q[1]-x,q[2]-y)>d);b.M.mt=b.M.mt.filter(p=>p[0]>900||far(p[0],p[1],p[2]*1.2+62));m.wk=m.wk.filter(w=>far(w.x,w.y,66));},
+   mk(b){const t0=b.town;b.town=()=>{};try{I0.mk.call(I0,b);}finally{b.town=t0;}const m=b.M.m2;m.pt=m.pt.filter(p=>p.k!=="strip");b.M.lb=b.M.lb.filter(l=>!/^Airfield/.test(l.t||""));for(const[n,,,f,w]of A)strip(b,...f,w,n);
+    put(b,"a_revetd",825,560,2.9);put(b,"a_bombs",1085,600,.2);put(b,"a_sock",985,490,0);put(b,"a_revetd",735,680,-1.6);put(b,"a_fuel",480,800,.2);put(b,"a_sock",640,700,0);put(b,"a_sock",250,530,0);put(b,"a_ammo",120,590,.4);flak(b,[[790,600],[640,640],[380,520]]);
+    for(const[x,y]of[[1060,615],[870,690],[470,690],[690,850],[480,890],[300,710],[130,720]])work(b,"inl",x/b.W,y/b.H,{one:1,free:1});for(const[x,y]of[[745,610],[400,800]])work(b,"mor",x/b.W,y/b.H,{one:1,free:1});
+    // the camps and the runways stay clear
+    const far=(x,y,d)=>A.every(q=>{const[a,c,e,g]=q[3],l=Math.hypot(e-a,g-c),t=((x-a)*(e-a)+(y-c)*(g-c))/l,o=Math.abs((y-c)*(e-a)-(x-a)*(g-c))/l;return Math.hypot(q[1]-x,q[2]-y)>d&&!(t>-20&&t<l+20&&o<d-34);});b.M.mt=b.M.mt.filter(p=>p[0]>1100||far(p[0],p[1],p[2]*1.2+62));m.wk=m.wk.filter(w=>far(w.x,w.y,66));},
    post(q){q.cities=A.map(([n,x,y,af])=>({x,y,n,camp:1,af}));return q;}});}
 
  // ---------- The Suez Canal: the convoy road ----------
