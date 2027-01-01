@@ -45,7 +45,7 @@ document.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){touchOn(
 if(matchMedia("(pointer:coarse)").matches){UI.tch=1;document.body.classList.add("tch");}
 // ---------- the battle is kept on this device, so closing the page or locking the phone loses nothing ----------
 const SK="corps-command-battle",hasSave=()=>{try{return!!localStorage.getItem(SK);}catch(e){return false;}},
- keep=()=>{if(!started||!G)return;try{if(G.over)localStorage.removeItem(SK);else if(!G.test){const s=save();if(s.g)localStorage.setItem(SK,s.g);}}catch(e){}},
+ keep=()=>{if(!started||!G||typeof CINE!=="undefined"&&CINE.on===1/* the show before a mission */)return;try{if(G.over)localStorage.removeItem(SK);else if(!G.test){const s=save();if(s.g)localStorage.setItem(SK,s.g);}}catch(e){}},
  loadSave=()=>{let t=null;try{t=localStorage.getItem(SK);}catch(e){}if(!t||!takeSave(t)){try{localStorage.removeItem(SK);}catch(e){}$("bResume").hidden=true;}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing()&&!G.over){if(UI.tch)G.paused=true;keep();}});addEventListener("pagehide",keep);setInterval(()=>{if(playing()&&!G.paused)keep();},20000);
 // ---------- drawing speed: if frames come slowly for a few seconds, sharpness steps down, then shadows refresh less often ----------
