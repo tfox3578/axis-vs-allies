@@ -118,3 +118,6 @@
  if(typeof LDN==="object")Object.assign(LDN,{c_iwojima:["us","jp"],c_oahu:["jp","us"]});}
 // the last touch of a map that says so
 {const mm=mapMake;mapMake=function(id,size){const q=mm(id,size),D=MAPS[id];return D&&D.post?D.post(q,size)||q:q;};}
+// The world war breaks out of Normandy into central France on the ground of Saint-Lo, under the names of the country round Chateaudun: there too the brooks run from the east into the river
+{const T={"Saint-Lô":"Châteaudun","Pont-Hébert":"Brou","Couvains":"Patay","Saint-Clair-sur-l'Elle":"Chartres","Canisy":"Vendôme","Torigni":"Orléans","Sainte-Suzanne":"Cloyes","Airel":"Bonneval","Bérigny":"Janville"},R={Vire:"Loir",Elle:"Conie",Dollee:"Aigre"},ng=newGame;
+ newGame=function(o){const g=ng(o);if(g&&o.map==="c_breakout"&&o.rg&&o.rg!=="Normandy"){for(const c of g.cities)c.n=T[c.n]||c.n;for(const r of g.M.rv)r.n=R[r.n]||r.n;for(const c of g.M.cx)if(c.n)c.n="";g.M.lb=g.M.lb.filter(l=>!/^Hill 1/.test(l.t||""));for(const l of g.M.lb)l.t=T[l.t]||R[l.t]||l.t;}return g;};}
