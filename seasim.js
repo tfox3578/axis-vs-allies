@@ -13,7 +13,7 @@ const SEA={k:.36,cell:40,
  pl:{sp:62,see:360,see2:300,loiter:40,rest:35},ghost:75};
 // maps: count and size of islands (one half; the other half is mirrored so that neither side is favoured), look
 // which waters a sea zone of the world map is fought in
-const seaMapOf=n=>/North Sea|Baltic|Norwegian|Barents|Kara|Denmark Strait|Labrador|Hudson|Channel|Approaches|Okhotsk|Bering|Alaska|Beaufort|Baffin|Arctic|Laptev|Siberian|Chilean|Kuril/.test(n)?"fjord":/Mediterranean|Adriatic|Black Sea|Caspian|Red Sea|Persian|Portugal|Canary|Aegean/.test(n)?"med":/Caribbean|Java|South China|Siam|East China|Philippine|Celebes|Banda|Arafura|Coral|Andaman|Bismarck|Line Islands|South Pacific|Central Pacific|Sea of Japan|Yellow|Mozambique|Mascarene|Coast of Japan/.test(n)?"coral":"ocean";
+const seaMapOf=n=>SLD.WS[n]||(/North Sea|Baltic|Norwegian|Barents|Kara|Denmark Strait|Labrador|Hudson|Channel|Approaches|Okhotsk|Bering|Alaska|Beaufort|Baffin|Arctic|Laptev|Siberian|Chilean|Kuril/.test(n)?"fjord":/Mediterranean|Adriatic|Black Sea|Caspian|Red Sea|Persian|Portugal|Canary|Aegean/.test(n)?"med":/Caribbean|Java|South China|Siam|East China|Philippine|Celebes|Banda|Arafura|Coral|Andaman|Bismarck|Line Islands|South Pacific|Central Pacific|Sea of Japan|Yellow|Mozambique|Mascarene|Coast of Japan/.test(n)?"coral":"ocean");
 const SMAPS={
  ocean:{n:"Open Ocean",d:"Nothing but water. Whoever scouts best strikes first.",isl:[],look:"deep"},
  coral:{n:"Coral Islands",d:"Pacific islands with beaches and reefs. Plenty of places to hide a carrier.",isl:[[230,150],[150,90],[190,120],[110,70]],mid:170,look:"coral"},
@@ -27,18 +27,18 @@ const sName=s=>s.sp&&NV.sp&&NV.sp[s.sp]?NV.sp[s.sp].name:SEA.T[s.k].n,sNm=s=>s.s
 const sType=s=>SEA.T[s.k],sShip=id=>SB.nv.ships.find(s=>s.id===id),sMine=()=>SB.nv.ships.filter(s=>s.s==="p"&&nv_live(s));
 // ---------- islands ----------
 // how far the shore is from the middle of island I in the direction of the point; islands are rough ovals
-const sRim=(I,x,y)=>{const dx=x-I.x,dy=y-I.y,c=Math.cos(I.a),n=Math.sin(I.a),u=(dx*c+dy*n)/I.r,v=(-dx*n+dy*c)/I.q,a=Math.atan2(v,u);let w=1;for(let i=0;i<5;i++)w+=I.w[i]*Math.sin((i+2)*a+I.p[i]);return Math.hypot(u,v)/w;};// 1 = on the shoreline, less = inland
+const sRim=(I,x,y)=>{if(I.g)return 1+SLD.off(I,x,y)/120;/* real coast, seamaps.js */const dx=x-I.x,dy=y-I.y,c=Math.cos(I.a),n=Math.sin(I.a),u=(dx*c+dy*n)/I.r,v=(-dx*n+dy*c)/I.q,a=Math.atan2(v,u);let w=1;for(let i=0;i<5;i++)w+=I.w[i]*Math.sin((i+2)*a+I.p[i]);return Math.hypot(u,v)/w;};// 1 = on the shoreline, less = inland
 const sOff=(I,x,y)=>(sRim(I,x,y)-1)*Math.min(I.r,I.q);// about how many metres of water there are to the shore (negative on land)
 function sBlock(x,y,pad=0){for(const I of SB.isl)if(Math.abs(x-I.x)<I.R+pad&&Math.abs(y-I.y)<I.R+pad&&sOff(I,x,y)<pad)return I;return null;}
 function sLine(x0,y0,x1,y1,pad){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/22);for(let i=0;i<=n;i++)if(sBlock(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,pad))return false;return true;}
 function sIsle(x,y,r,q){const w=[],p=[];for(let i=0;i<5;i++){w.push((.13/(i*.55+1))*(.4+sR()*.8));p.push(sR()*6.283);}return{x,y,r,q,a:sR()*6.283,w,p,s:1+Math.floor(sR()*1e6),R:Math.max(r,q)*1.35};}
 // o: {map, seed, p:{n,ships:[["battleship",hp]..]}, e:{...}}
-function sNew(o){const cnt=Math.max(o.p.ships.length,o.e.ships.length),big=cnt>8,w=big?4400:cnt>4?3700:3200,h=Math.round(w*.75),M=SMAPS[o.map]||SMAPS.ocean;
+function sNew(o){const cnt=Math.max(o.p.ships.length,o.e.ships.length),M=SMAPS[o.map]||SMAPS.ocean,big=cnt>8||M.real,w=big?4400:cnt>4?3700:3200,h=Math.round(w*.75);
  SB={v:1,t:0,id:1,sd:(o.seed||Math.floor(Math.random()*1e6))+17,map:SMAPS[o.map]?o.map:"ocean",w,h,isl:[],nv:nv_new(),fleets:[],planes:[],con:{p:{},e:{}},lost:[],esc:[],war:o.war||null,tgt:o.target||0,n:{p:o.p.n,e:o.e.n},over:null,ai:{t:0},test:o.test?1:0};SB.nv.seed=(SB.sd*104729+12345)%2147483646+1;SB.nv.dseed=(SB.sd*7919+90210)%2147483646+1;for(let i=0;i<9;i++)sR();
  // islands: a random spot in the left half, its mirror image in the right half; room is kept for the fleets to start and to pass
  const ok=(x,y,r)=>SB.isl.every(I=>Math.hypot(I.x-x,I.y-y)>I.R+r+230);if(M.mid){const r=M.mid;SB.isl.push(sIsle(w/2,h/2,r,r*(.6+sR()*.3)));}
- for(const[r,q]of M.isl)for(let t=0;t<90;t++){const R=Math.max(r,q)*1.35,x=w*.25+sR()*w*.23,y=R+90+sR()*(h-2*R-180);if(!ok(x,y,R)||w/2-x<R+90&&Math.abs(y-h/2)<R+90)continue;const I=sIsle(x,y,r,q);SB.isl.push(I,{...I,x:w-x,y:h-y,a:I.a+Math.PI,w:I.w.slice(),p:I.p.slice()});break;}
- for(const s of["p","e"]){const L=o[s].ships,x=s==="p"?w*.1:w*.9,a=s==="p"?0:Math.PI,S=L.map(q=>{const[k,hp,w]=Array.isArray(q)?q:[q,1],T=SEA.T[k];const h=nv_ship(s,w&&w.n||o[s].n,k,0,0,a,{ext:1,ai:s==="e"?1:0,skill:o.diff==="easy"||o.diff==="recruit"?"easy":o.diff==="hard"?"hard":"normal",...(w&&w.sp?{sp:w.sp}:{})/* special: ["battleship",1,{sp:"iowa"}] */});h.hp=h.mx*(hp??1);const crew_=s==="e"&&o.diff&&!o.target;h.fl=0;if(w&&w.vt||o[s].vt)h.vt=1; /* proximity fuses */if(h.air)h.air.screen=1;if(s==="e"&&o.target){h.mute=1;h.ai=0;if(h.air)h.air.screen=0;}if(w)h.wid=w.wid;const og=o[s].org??1;h.mul.rof=og;h.mul.launch=og;if(crew_)nv_crew(h);h.sct=Array(T.sc).fill(0);if(typeof sd_load==="function"&&w&&w.dm)sd_load(h,{...w.dm,hp:hp??1});return h;});sOrder(S,x,h/2,{form:"screen",a,put:1});}
+ const SF=M.real?SLD.set(M,o):null;for(const[r,q]of M.isl||[])for(let t=0;t<90;t++){const R=Math.max(r,q)*1.35,x=w*.25+sR()*w*.23,y=R+90+sR()*(h-2*R-180);if(!ok(x,y,R)||w/2-x<R+90&&Math.abs(y-h/2)<R+90)continue;const I=sIsle(x,y,r,q);SB.isl.push(I,{...I,x:w-x,y:h-y,a:I.a+Math.PI,w:I.w.slice(),p:I.p.slice()});break;}
+ for(const s of["p","e"]){const L=o[s].ships,x=SF?SF[s][0]*w:s==="p"?w*.1:w*.9,a=SF?SF[s][2]:s==="p"?0:Math.PI,S=L.map(q=>{const[k,hp,w]=Array.isArray(q)?q:[q,1],T=SEA.T[k];const h=nv_ship(s,w&&w.n||o[s].n,k,0,0,a,{ext:1,ai:s==="e"?1:0,skill:o.diff==="easy"||o.diff==="recruit"?"easy":o.diff==="hard"?"hard":"normal",...(w&&w.sp?{sp:w.sp}:{})/* special: ["battleship",1,{sp:"iowa"}] */});h.hp=h.mx*(hp??1);const crew_=s==="e"&&o.diff&&!o.target;h.fl=0;if(w&&w.vt||o[s].vt)h.vt=1; /* proximity fuses */if(h.air)h.air.screen=1;if(s==="e"&&o.target){h.mute=1;h.ai=0;if(h.air)h.air.screen=0;}if(w)h.wid=w.wid;const og=o[s].org??1;h.mul.rof=og;h.mul.launch=og;if(crew_)nv_crew(h);h.sct=Array(T.sc).fill(0);if(typeof sd_load==="function"&&w&&w.dm)sd_load(h,{...w.dm,hp:hp??1});return h;});sOrder(S,x,SF?SF[s][1]*h:h/2,{form:"screen",a,put:1});}
  for(const s of["p","e"])if(ADM[o[s].n])adSet(s,o[s].n,o[s].adm??adPick(o[s].n));
  sSee();return SB;}
 // ---------- finding the way round islands ----------
@@ -68,7 +68,7 @@ function sSlots(L,form){const by=k=>L.filter(s=>sType(s).s===k),bb=by("bb"),cv=b
 // slots are laid out by type; ships of one type then take the place on their own side, so that they do not cross
 function sAssign(L,P,x,y,a){const c=Math.cos(a),n=Math.sin(a),side=s=>-(s.x-x)*n+(s.y-y)*c;for(const k in SEA.K){const A=L.filter(s=>sType(s).s===k);if(A.length<2)continue;const Q=A.map(s=>P.get(s.id)).sort((u,v)=>u[1]-v[1]||v[0]-u[0]);A.slice().sort((u,v)=>side(u)-side(v)).forEach((s,i)=>P.set(s.id,Q[i]));}}
 // send ships to x,y. o.form: formation, o.a: heading at the end, o.put: place them there at once, o.add: go there after the present course
-function sOrder(L,x,y,o={}){L=L.filter(s=>nv_live(s));if(!L.length)return null;x=sCl(x,40,SB.w-40);y=sCl(y,60,SB.h-60);const I=sBlock(x,y,112);if(I&&!o.put){const d=Math.atan2(y-I.y,x-I.x);let r=0;while(r<900&&sBlock(I.x+Math.cos(d)*r,I.y+Math.sin(d)*r,118))r+=20;x=sCl(I.x+Math.cos(d)*r,60,SB.w-60);y=sCl(I.y+Math.sin(d)*r,60,SB.h-60);}
+function sOrder(L,x,y,o={}){L=L.filter(s=>nv_live(s));if(!L.length)return null;x=sCl(x,40,SB.w-40);y=sCl(y,60,SB.h-60);const I=sBlock(x,y,112);if(I&&I.g&&!o.put)[x,y]=SLD.push(I,x,y,118);else if(I&&!o.put){const d=Math.atan2(y-I.y,x-I.x);let r=0;while(r<900&&sBlock(I.x+Math.cos(d)*r,I.y+Math.sin(d)*r,118))r+=20;x=sCl(I.x+Math.cos(d)*r,60,SB.w-60);y=sCl(I.y+Math.sin(d)*r,60,SB.h-60);}
  const old=SB.fleets.find(f=>f.id===L[0].fl),same=old&&old.ids.length===L.length&&L.every(s=>s.fl===old.id);
  if(o.add&&same&&old.path.length){const e=old.path[old.path.length-1];old.path.push(...sPath(e[0],e[1],x,y));return old;}
  const form=o.form||(same?old.form:L.length>1?(old&&old.form)||"screen":"screen");for(const f of SB.fleets)f.ids=f.ids.filter(i=>!L.some(s=>s.id===i));SB.fleets=SB.fleets.filter(f=>f.ids.length);
@@ -116,7 +116,7 @@ function sSail(s,dt){const T=sType(s),f=SB.fleets.find(f=>f.id===s.fl);let want=
  // the circle is as wide at any speed; the rudder needs time to bite, and the ship points a little into the turn while she slides outward
  const rm=s.v/T.R*(s.turn||1),ta=sCl(df/(T.rd*1.5),-rm,rm);s.r=(s.r||0)+(ta-(s.r||0))*Math.min(1,dt/T.rd*1.6);if(want<.3&&s.v<1)s.r*=.8;s.a=sWrap(s.a+s.r*dt);const hard=Math.min(1,Math.abs(s.r)*T.R/Math.max(2,s.v));want*=1-T.ls*hard*hard;s.dr=s.r*T.R/T.sp*.13;
  s.v+=sCl(want-s.v,-T.ac*1.5*dt,T.ac*dt);if(s.v<.05&&want<.3)s.v=0;const ca=s.a-(s.dr||0),nx=s.x+Math.cos(ca)*s.v*dt,ny=s.y+Math.sin(ca)*s.v*dt,I=sBlock(nx,ny,T.off-12);
- if(I){s.v+=sCl(4-s.v,-3*dt,2*dt);const o=Math.atan2(s.y-I.y,s.x-I.x);s.a=sWrap(s.a+sCl(sWrap(o-s.a),-.3*dt,.3*dt));s.x+=Math.cos(o)*3.5*dt;s.y+=Math.sin(o)*3.5*dt;}else{s.x=nx;s.y=ny;}s.x=sCl(s.x,20,SB.w-20);s.y=sCl(s.y,20,SB.h-20);}
+ if(I){s.v+=sCl(4-s.v,-3*dt,2*dt);const o=I.g?SLD.out(I,s.x,s.y):Math.atan2(s.y-I.y,s.x-I.x);s.a=sWrap(s.a+sCl(sWrap(o-s.a),-.3*dt,.3*dt));s.x+=Math.cos(o)*3.5*dt;s.y+=Math.sin(o)*3.5*dt;}else{s.x=nx;s.y=ny;}s.x=sCl(s.x,20,SB.w-20);s.y=sCl(s.y,20,SB.h-20);}
 // ---------- scout planes ----------
 const sScouts=s=>s.sct?s.sct.filter(t=>t<=SB.t).length:0;
 const sEase=u=>{u=sCl(u,0,1);return u*u*(3-2*u);};

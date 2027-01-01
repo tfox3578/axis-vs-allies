@@ -33,7 +33,7 @@ for(const f of["tiled","many"]){const F0=M2B[f];M2B[f]=function(k,L,o){const r=F
 TW_TH.ld_atoll="pacific";LND.K.ld_atoll=["sd","rd"];SC_BASE.ld_atoll="sand";SC_KIT.ld_atoll=SC_KIT.m7c_desert||SC_KIT.ld_sicily;if(typeof m2_TINT==="object")m2_TINT.ld_atoll="#fff4d8";
 if(typeof LDN==="object")Object.assign(LDN,{ld_midway:["jp","us"],ld_darwin:["jp","uk"]});
 // the quay and the jetty stand in the water with their top at the height of the land; ships at anchor: {k:"ship:freighter",x,y,a}
-{const S1=M2B.set1;M2B.set1=async function(n){const had=this.got[n];await S1.call(this,n);if(n==="a_port"&&!had)for(const[k,d]of[["a_quay",-1.42],["a_jetty",-.95]])if(this.G[k])this.G[k].g.translate(0,d,0);};
+{const S1=M2B.set1;M2B.set1=async function(n){const had=this.got[n];await S1.call(this,n);if(n==="a_port"&&!had)for(const[k,d]of[["a_quay",-1.18],["a_jetty",-.78]])if(this.G[k])this.G[k].g.translate(0,d,0);};
  CMP.shipS=.5;const L1=M2B.load;M2B.load=async function(){await L1.call(this);const S=((G&&G.M&&G.M.m2&&G.M.m2.lm)||[]).filter(l=>/^ship:/.test(l.k));if(!S.length)return;await CSH.load([...new Set(S.map(l=>l.k.slice(5)))].filter(k=>CSH.names.includes(k)));const n=G.ld?nat(G.ld.def):"uk";for(const l of S){const q=shipObj(n,l.k.slice(5),{scale:CMP.shipS,crew:1});const h=new THREE.Group();h.position.set(l.x,-.3,l.y);h.rotation.y=-(l.a||0);h.add(q);SCN.add(h);const f=CMP.fly&&CMP.fly(h,q,n,l.k.slice(5),CMP.shipS,1);if(f)f.userData.b.rotation.y=l.a||0;}};}
 // ---------- the small balloons ships fly ----------
 // British and American merchant ships carry one each, and every second landing craft. It rides on its cable over the stern and stays level while the ship rolls. When the ship goes down or burns
