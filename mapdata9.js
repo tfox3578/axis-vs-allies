@@ -36,7 +36,7 @@
    for(const[x,y]of[[440,470],[440,820],[790,520],[790,700],[1310,500],[1310,780]])mines(b,x/b.W,y/b.H,34,{one:1});
    b.hedge(uv(b,[[700,240],[760,262],[800,240]]),{one:1});b.hedge(uv(b,[[1020,1050],[1080,1030],[1150,1060]]),{one:1});
    lab(b,[["First belt",540,40,"x"],["Second belt",885,40,"x"],["Third belt",1415,40,"x"],["Psel",1235,420,"r"],["Donets",560,1100,"r"],["Seim",1730,860,"r"]]);},
-  free:()=>({towns:[["Kursk",1850,640],["Prokhorovka",1040,860],["Oboyan",1330,200],["Yakovlevo",700,420],["Verkhopenye",1020,180],["Tomarovka",330,560],["Belgorod",330,1120],["Rzhavets",1200,1090],["Ponyri",1560,1120]],
+  free:()=>({towns:[["Kursk",1850,640],["Prokhorovka",1040,860],["Oboyan",1330,200],["Yakovlevo",700,420],["Verkhopenye",1020,180],["Tomarovka",330,560],["Belgorod",330,1120],["Rzhavets",1200,1090],["Stary Oskol",1560,1120]],
    hills:[],woods:sow(44,18,34,91,["oak"],(x,y)=>x>250&&x<1860).concat([[1560,300,36],[1600,330,34],[640,900,40],[690,930,36],[1180,960,34],[960,1000,32]])})});
 
  // ---------- The Road to Rome: Anzio on the coast, the Caesar Line across the plain, Rome beyond it ----------
