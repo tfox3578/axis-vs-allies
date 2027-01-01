@@ -123,12 +123,40 @@ MISSIONS.push(
  place:"Nikolayevka, 26 January 1943",sky:["#c6ccd0","#8b98a4",.95],
  intro:[["i1",-1,...MV(1560,540,90,10,200,50)],["i2",-1,...MV(640,560,120,11,20,50)],["i3",0,...MV(440,560,110,12,200,50)],["i4",1,...MV(120,560,110,11,40,40)],["i5",2,...MV(1500,620,60,9,20,50)],["i6",-1,...MV2(1520,560,60,9,160,1540,560,185,38,136)]],
  act:MSHOW({go:[["p",-140,0]],sh:["e",1380,560,120,140,14]}),
- setup(h){G.S.e.gen=3;G.S.e.winc=-70;for(const c of G.cities)c.o="e";h.own("p","Nikitovka");h.base("e",["inf","supply","ammo"]);
-  h.regs("p",[["alp",1480,520],["alp",1480,570],["alp",1470,620],["alp",1530,500],["alp",1540,650],["alp",1500,540],["inf",1580,540],["inf",1590,600],["eng",1550,570],["at",1520,540],["semo",1600,640]]);G.mis.d.pg=h.regs("p",[["mort",1560,620],["mort",1610,570]]).map(R=>R.id);
-  h.regs("e",[["inf",1070,540],["cons",1040,590],["inf",700,470],["inf",700,650],["cons",700,560],["at",600,530],["inf",560,590],["cons",470,540],["inf",440,620],["inf",1000,250],["cons",1010,860],["mort",520,560],["inf",700,290],["inf",700,850],["cons",660,690],["cons",660,440],["lt",420,500],["inf",610,800],["inf",610,330]],{hold:1});h.blds("e",[["bunker",560,540],["bunker",420,600]]);},
+ setup(h){G.S.e.gen=3;G.S.e.winc=-110;G.S.e.money=100;for(const c of G.cities)c.o="e";h.own("p","Nikitovka");G.blds=G.blds.filter(b=>b.s!=="p");G.regs=G.regs.filter(R=>R.s!=="p");G.S.p.money=0;G.S.p.out=1;/* no base, as the briefing says */h.base("e",["inf","supply","ammo"]);
+  h.regs("p",[["alp",1480,520],["alp",1480,570],["alp",1470,620],["alp",1530,500],["alp",1540,650],["alp",1500,540],["alp",1560,690],["inf",1580,540],["inf",1590,600],["eng",1550,570],["at",1520,540],["semo",1600,640]]);G.mis.d.pg=h.regs("p",[["mort",1560,620],["mort",1610,570]]).map(R=>R.id);
+  h.regs("e",[["inf",1070,540],["cons",1040,590],["inf",700,470],["cons",700,650],["cons",700,560],["cons",660,690],["lt",430,500],["at",600,530],["inf",560,590],["cons",470,540],["inf",440,620],["inf",1000,250],["cons",1010,860],["mort",520,560],["inf",700,290],["inf",700,850]],{hold:1});h.blds("e",[["bunker",560,540],["bunker",420,600]]);},
  ev:[[60,h=>h.say("e1",{at:h.city("Arnautovo")})],[240,h=>{h.wave("e",["cons","inf"],1990,420,{x:1500,y:560});h.say("e2",{at:{x:1560,y:560}});}],[480,h=>{h.wave("p",["alp","alp","alp"],1990,640,null).forEach(R=>order(R,1300,600,"mv"));h.say("e3");}],[780,h=>{h.wave("e",["cons","cons","lt"],1990,560,{x:1000,y:560});h.say("e5",{at:{x:1000,y:560}});}]],
  tick(h){const S=G.mis.d;h.once("a",h.mine("Nikolayevka"),()=>h.say("e4",{at:{x:60,y:560}}));if(G.mis.g[0]>0)for(const R of G.regs)if(R.s==="p"&&!isT(R)&&R.m.length&&R.x<60&&Math.abs(R.y-560)<260){S.out=(S.out||0)+1;if(S.pg.includes(R.id)){S.og=(S.og||0)+1;S.pg=S.pg.filter(i=>i!==R.id);}R.m=[];R.gone=1;}if(G.regs.some(R=>R.gone))G.regs=G.regs.filter(R=>!R.gone);},
  auto(h){const o=G.mis.g[0]>0,L=G.regs.filter(R=>R.s==="p"&&!isT(R)&&R.m.length),x=L.reduce((s,R)=>s+R.x,0)/(L.length||1),a=h.mine("Arnautovo");h.go(R=>R.s==="p"&&!isT(R),o?30:a?440:1060,560);}},
+// ================= The Cherkassy pocket =================
+{id:"korsun",n:"The Cherkassy Pocket",d:"February 1944",s:"Two corps are surrounded. Hold the airfield, then break out to the relief force across the river.",ar:.571,nohq:1,watch:["Korsun"],hold:1,
+ b:["Two Soviet army groups have met behind your back, and two German corps are trapped round Korsun. Moscow calls it a second Stalingrad. The order from Berlin is to stay where you are.","One airfield keeps you alive. Hold it while the transports bring what they can. In the south west the tanks of the relief force have reached Lysyanka, but mud, snow and Soviet armor have stopped them in front of Hill 239.","Nobody can come and fetch you. Take Shanderovka, go past or over the hill, and get across the Gniloy Tikich. What can't cross the bridge or the fords stays behind."],
+ o:{n:"de",g:1,map:"c_korsun",cnt:{p:2,e:1},slots:{p2:"de",e:"su"},cash:300},hq:{p:[1930,640],p2:[130,900],e:[1110,110]},
+ win:"More than half have made it across the river, without most of their guns and tanks. The pocket is gone, and so are two corps.",loss:"The pocket has been crushed. It was a second Stalingrad after all.",
+ goals:[MG.keep("Korsun",360,"Hold Korsun and its airfield for 6 minutes",{pv:[1740,590]}),
+  MG.take(["Shanderovka"],"Take Shanderovka, the way out",{pv:[1180,720]}),
+  {n:"Bring ten regiments across the river to Lysyanka",main:1,pv:[400,800],at:()=>G.mis.g[0]>0?{x:400,y:800}:null,f:h=>{const S=G.mis.d,n=G.regs.filter(R=>R.s==="p"&&!isT(R)&&R.m.length).length;return(S.out||0)>=10?1:G.t>60&&(S.out||0)+n<10?-1:0;},tx:h=>G.mis.g[0]>0?(G.mis.d.out||0)+" across, "+G.regs.filter(R=>R.s==="p"&&!isT(R)&&R.m.length).length+" still in the pocket":"The order has not come yet"},
+  {n:"Bring out two tank regiments",main:0,pv:[575,800],f:h=>{const S=G.mis.d,n=G.regs.filter(R=>R.s==="p"&&R.m.some(m=>m.c==="tank")).length;return(S.ot||0)>=2?1:(S.ot||0)+n<2?-1:0;},tx:h=>(G.mis.d.ot||0)+" of 2 across"}],
+ place:"Korsun, Ukraine, February 1944",sky:["#bcc2c6","#7f8b96",.95],
+ intro:[["i1",-1,...MV(1740,590,120,12,300,50)],["i2",0,...MV(1830,490,95,13,235,50)],["i3",1,...MV(1180,720,100,12,20,50)],["i4",-1,...MV(860,620,120,10,200,50)],["i5",2,...MV(570,800,110,11,20,50)],["i6",3,...MV(1600,560,70,9,200,50)],["i7",-1,...MV2(1640,560,60,9,160,1620,560,185,38,136)]],
+ act:MSHOW({go:[["p",-110,20]],sh:["e",1500,520,160,140,14]}),
+ setup(h){G.S.p.gen=1;G.S.e.gen=3;G.S.e.winc=-20;G.S.p.winc=-40;G.S.p2.winc=-45;for(const c of G.cities)c.o="e";h.own("p","Korsun","Steblev");h.own("p2","Lysyanka");h.base("e",["inf","arm","supply","ammo"]);h.base("p2",["arm","supply","ammo"]);
+  h.blds("p",[["inf",1850,640],["supply",1870,580],["ammo",1900,700],["aabat",1700,520],["bunker",1470,400],["bunker",1600,700]]);
+  h.regs("p",[["inf",1470,440],["inf",1450,380],["inf",1560,640],["inf",1640,720],["at",1500,470],["at",1620,680],["mort",1660,610],["ht",1680,640],["eng",1600,560],["mt",1560,540],["mt",1590,600],["hvy",1620,540],["inf",1800,660]]);
+  h.regs("p2",[["mt",440,760],["hvy",450,830],["inf",430,800]]);
+  h.regs("e",[["inf",1180,700],["cons",1150,750],["at",1210,740],["inf",1000,640],["cons",1000,700],["at",850,640],["mt",830,690],["inf",830,580],["mort",790,700],["cons",860,940],["inf",880,280],["cons",1390,890],["at",700,720],["inf",690,800],["cons",700,860],["inf",960,800],["mt",900,760],["mt",720,420]],{hold:1});},
+ ev:[[25,h=>{h.drop("p","aid",1740,520);G.S.p.money+=120;h.say("e1",{at:{x:1770,y:450}});}],
+  [70,h=>{h.wave("e",["cons","cons","mt"],2090,760,h.city("Korsun"));}],
+  [130,h=>{h.drop("p","aid",1760,510);G.S.p.money+=150;h.rain("e",1740,590,110,20,24);h.say("e2",{at:h.city("Korsun")});}],
+  [210,h=>{h.wave("e",["inf","cons","at"],1560,10,h.city("Steblev"));}],
+  [270,h=>{h.wave("e",["mt","cons","cons"],1900,1190,h.city("Korsun"));h.wave("p2",["mt","inf"],20,760,null).forEach(R=>order(R,760,690));h.say("e3",{at:{x:760,y:690}});}],
+  [360,h=>{G.S.p.money+=150;h.say("e4",{at:h.city("Shanderovka")});}],
+  [500,h=>{h.wave("e",["cons","cons","lt"],2090,560,{x:1400,y:620});h.rain("e",1300,680,130,20,30);h.say("e5",{at:{x:1400,y:620}});}],
+  [700,h=>{h.wave("e",["mt","mt","inf"],900,1190,{x:800,y:780});h.say("e6",{at:{x:800,y:780}});}]],
+ tick(h){const S=G.mis.d;h.once("a",h.mine("Shanderovka"),()=>h.say("e7",{at:{x:860,y:620}}));
+  if(G.mis.g[0]>0&&G.t>1){for(const R of G.regs)if(R.s==="p"&&!isT(R)&&R.m.length&&!(R.fly>0)&&Math.hypot(R.x-400,R.y-800)<95){S.out=(S.out||0)+1;if(R.m.some(m=>m.c==="tank"))S.ot=(S.ot||0)+1;R.m=[];R.gone=1;h.once("o",1,()=>h.say("e8",{at:h.city("Lysyanka")}));}if(G.regs.some(R=>R.gone))G.regs=G.regs.filter(R=>!R.gone);}},
+ auto(h){if(G.t<360)return;const a=G.mis.g[1]>0;h.go(R=>R.s==="p"&&!isT(R),a?400:1180,a?800:720);}},
 // ================= Kursk, the German side =================
 {id:"xkursk",n:"Kursk",d:"July 1943",s:"Heavy tanks against the deepest defenses of the war. Destroy three Soviet armor headquarters.",ar:.619,
  b:["Citadel, as it might have gone. You have waited for the new heavy tanks, and the Russians have used the time to dig three belts of trenches, guns and mines.","Don't aim for the city. The Red Army fights with its tank reserves, and three armor headquarters behind the belts send them forward. Destroy them, and the front will fall in on itself.","Open the belts with artillery and engineers first. At Prokhorovka you will meet the best they have."],
