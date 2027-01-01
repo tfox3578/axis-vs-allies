@@ -1,7 +1,7 @@
 "use strict";
 // Two island and coast maps for the campaigns, laid out after period maps: Midway (the Marine Corps map of June 1942) and Darwin (the town map of 1942-43 and
 // the true places of the bays, points and airfields round it). Shores are polygons like Hong Kong's (mapdata4.js), nothing is mirrored. Loaded after mapdata7.js.
-{const{lmk,paint,work,coast,ldef,trench}=m2_H,rs=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+{const{lmk,paint,work,coast,ldef,trench}=m2_H;globalThis.m8_H={};const rs=s=>()=>(s=(s*16807)%2147483647)/2147483647;
  // the top shore for the landing: the first land below the top edge at x
  const shoreOf=(L,deep)=>x=>{let y=deep;for(const Q of L)for(let i=0,j=Q.length-1;i<Q.length;j=i++){const a=Q[j],b=Q[i];if((a[0]>x)!==(b[0]>x)){const v=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);if(v<y)y=v;}}return y;},
   // the same with room round the headlands: the sea band is a wide brush, so it must not run over a point of land beside it
@@ -11,6 +11,7 @@
  const put=(b,k,x,y,a,f)=>lmk(b,k,x/b.W,y/b.H,f?{one:1,free:1,keep:1,a,w:f[0],h:f[1]}:{one:1,free:1,a}),ln=(x0,y0,x1,y1)=>({x:(x0+x1)/2,y:(y0+y1)/2,l:Math.hypot(x1-x0,y1-y0),a:Math.atan2(y1-y0,x1-x0)}),
   strip=(b,x0,y0,x1,y1,w,n)=>{const q=ln(x0,y0,x1,y1);paint(b,"strip",q.x/b.W,q.y/b.H,{one:1,l:Math.round(q.l),w,a:q.a,clr:58,...(n?{n}:{})});};
 
+ Object.assign(m8_H,{shoreOf,round,sow,put,strip});
  // ---------- Midway ----------
  {const SZ=[2060,1000,2],
   // Eastern Island and Sand Island, turned so that the reef side in the south is at the top. The islands stand closer together and a little larger than they are
