@@ -52,3 +52,7 @@
     put(b,"a_hangar2",1455,790,1.67,[28,26]);put(b,"a_hangar",1505,794,1.67,[22,20]);put(b,"a_ctower",1560,806,.1,[9,9]);put(b,"a_revet",1420,880,-1.5);put(b,"a_revet",1470,886,-1.5);put(b,"a_revet",1560,892,-1.5);put(b,"a_sock",1625,830,0);put(b,"a_fuel",1630,870,.1);put(b,"a_bombs",1390,850,.1);put(b,"a_ready",1400,800,0,[9,6]);b.label("Tangmere",1500/b.W,925/b.H,"p");
     for(const[x,y]of[[960,420],[1140,430],[420,410],[600,420],[1680,420]])put(b,"a_balsite",x,y,0);}});}
  if(typeof LDN==="object")Object.assign(LDN,{c_crete:["de","uk"],c_britain:["de","uk"]});}
+
+// ---------- Bastogne without the snow: the same seven roads in September 1944, slate roofs bare, spruce woods, hay fields ----------
+{const B=MAPS.bastogne;MAPS.bastogne_s={...B,n:"Bastogne, summer",d:"September 1944",th:"temperate",h:"Seven roads meet at Bastogne. The same ground as in the siege, but green: spruce woods, hay fields and dry roads, as the Americans found it in September 1944.",mk(b){B.mk.call(B,b);b.M.tw="ardsummer";}};
+ MAPORD.splice(MAPORD.indexOf("bastogne")+1,0,"bastogne_s");}

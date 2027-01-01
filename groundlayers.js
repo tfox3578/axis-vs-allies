@@ -21,3 +21,5 @@ det*=2.;`);};
   return F;};
  // past the edge: the same ground, mirrored, in place of a plate of one colour
  const d0=ground;ground=function(){GLY.m=null;d0();if(!GLY.m||GLY.M!==G.M)return;const o=SCN.children.find(o=>o.isMesh&&o.geometry.parameters&&o.geometry.parameters.width===W+1600&&o.geometry.parameters.height===H+1600);if(!o)return;const u=o.geometry.attributes.uv,px=800/W,py=800/H;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*(1+2*px)-px,u.getY(i)*(1+2*py)-py);u.needsUpdate=true;o.material.dispose();o.material=GLY.m;o.receiveShadow=true;};}
+// bare slate and stone for Bastogne in summer
+{const S=TW_ST.ardsummer=Object.assign({},TW_ST.ardennes,{n:"Ardennes stone, summer",snow:0,dmg:.06,pave:"cobble|#87806f",gnd:"#7b7361"});TW_HALL.ardsummer=TW_HALL.ardennes;if(TW_BLK.ardennes)TW_BLK.ardsummer=TW_BLK.ardennes;}
