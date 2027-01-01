@@ -66,9 +66,9 @@ function lcx_overlay(){const L=G.ld,x=OX;x.save();x.textAlign="center";
       const r=nv_len(s)*.62*(lcx_scale(c));x.strokeStyle=own?"#7dff6a":"#ff8a6a";x.lineWidth=2;x.beginPath();for(let i=0;i<=36;i++){const t=i/36*6.2832,[u,v]=toScreen(s.x+Math.cos(t)*r,s.y+Math.sin(t)*r,.1);i?x.lineTo(u,v):x.moveTo(u,v);}x.stroke();
       if(own&&!c.un&&c.st==="in"){const[p,q,zz]=toScreen(c.bx,c.by,0),[a0,b0]=toScreen(s.x,s.y,.1);if(zz<1){x.strokeStyle="#d9f0c0";x.lineWidth=1.3;x.setLineDash([5,6]);x.beginPath();x.moveTo(a0,b0);x.lineTo(p,q);x.stroke();x.setLineDash([]);x.beginPath();x.arc(p,q,4,0,6.3);x.stroke();}}}
     // the badge: a boat, with the load marked in it
-    const w=27,h=18,X=a-w/2,Y=b-h-13;x.fillStyle=sideCol(s.s);x.fillRect(X-2,Y-2,w+4,h+4);x.fillStyle=own?"#dfe8d2":"#f0d8ce";x.fillRect(X,Y,w,h);x.strokeStyle="#111";x.fillStyle="#111";x.lineWidth=1.3;
+    const pc=SYMB.pic,w=pc?38:27,h=pc?27:18,X=a-w/2,Y=b-h-13;if(pc)SYMB.boat(x,a,Y,s,c);else{x.fillStyle=sideCol(s.s);x.fillRect(X-2,Y-2,w+4,h+4);x.fillStyle=own?"#dfe8d2":"#f0d8ce";x.fillRect(X,Y,w,h);x.strokeStyle="#111";x.fillStyle="#111";x.lineWidth=1.3;
     x.beginPath();x.moveTo(X+4,Y+7);x.lineTo(X+w-4,Y+7);x.lineTo(X+w-7,Y+14);x.lineTo(X+6,Y+14);x.closePath();x.stroke();x.beginPath();x.moveTo(X+w-4,Y+7);x.lineTo(X+w-2,Y+3);x.stroke();
-    if(!c.un){if(c.k==="#corps"){x.font="700 9px 'Barlow Condensed',Arial";x.fillText("HQ",a-1,Y+7);}else for(let i=0;i<3;i++)x.fillRect(X+7+i*4.5,Y+3,2.4,4);}
+    if(!c.un){if(c.k==="#corps"){x.font="700 9px 'Barlow Condensed',Arial";x.fillText("HQ",a-1,Y+7);}else for(let i=0;i<3;i++)x.fillRect(X+7+i*4.5,Y+3,2.4,4);}}
     if(sl){x.strokeStyle="#fff";x.lineWidth=2;x.strokeRect(X-3,Y-3,w+6,h+6);}
     x.fillStyle="#000c";x.fillRect(X-2,Y+h+3,w+4,4.5);x.fillStyle=own?"#6fd14e":"#d4513b";x.fillRect(X-1,Y+h+4,(w+2)*clamp(s.hp/s.mx,0,1),2.5);}
   const sh=ld_shipOf();if(sh&&LCX.sel.has(sh.id)){const c=Math.cos(sh.a),n=Math.sin(sh.a),hl=nv_len(sh)/2+3,hb=nv_beam(sh)/2+3;x.strokeStyle=sh.s[0]==="p"?"#7dff6a":"#ff8a6a";x.lineWidth=2;x.beginPath();[[hl,hb],[hl,-hb],[-hl,-hb],[-hl,hb],[hl,hb]].forEach(([u,v],i)=>{const[p,q]=toScreen(sh.x+c*u-n*v,sh.y+n*u+c*v,.1);i?x.lineTo(p,q):x.moveTo(p,q);});x.stroke();}

@@ -71,7 +71,7 @@ function ldfx_overlay(){const L=G.ld,x=OX,me=ldfx_me();x.save();x.textAlign="cen
     x.fillStyle=q.hot&&Math.sin(performance.now()/160)>0?"#5a1410e6":"#0c0e0de0";x.fillRect(a-w/2,b-h/2,w,h);x.fillStyle=q.c;x.fillRect(a-w/2,b-h/2,6,h);if(q.cur){x.strokeStyle="#ffe08a";x.lineWidth=2;x.strokeRect(a-w/2-1,b-h/2-1,w+2,h+2);}
     x.fillStyle="#ece6d3";x.fillText(q.t,a+3,b-3);x.font="500 13px 'Barlow Condensed',Arial";x.fillStyle=q.c;x.fillText((q.hot?"Landing here. ":"")+q.s,a+3,b+12);LFX.hit.push([a-w/2,b-h/2,w,h,B.i]);}
   // the ship: health under her, and what the guns are doing
-  const s=ld_shipOf();if(s){const[a,b,z]=toScreen(s.x,s.y,14);if(z<1&&a>-80&&a<RN.w+80&&b>-20&&b<RN.h){const w=70;x.fillStyle="#000b";x.fillRect(a-w/2-1,b-1,w+2,6);x.fillStyle=L.att==="p"?"#6fd14e":"#d4513b";x.fillRect(a-w/2,b,w*clamp(s.hp/s.mx,0,1),4);}}
+  const s=ld_shipOf();if(s){const[a,b,z]=toScreen(s.x,s.y,14);if(z<1&&a>-80&&a<RN.w+80&&b>-20&&b<RN.h){const w=70;x.fillStyle="#000b";x.fillRect(a-w/2-1,b-1,w+2,6);x.fillStyle=L.att==="p"?"#6fd14e":"#d4513b";x.fillRect(a-w/2,b,w*clamp(s.hp/s.mx,0,1),4);SYMB.ship(x,a,b-4,s,s.s[0]==="p",1);}}
   x.restore();}
 {const o0=overlay;overlay=function(){o0();if(G&&G.ld){try{ldfx_overlay();}catch(e){}}};}
 {const m0=mini;mini=function(){m0();if(!(G&&G.ld)||!UI.mk)return;const[k,ox,oy,S]=UI.mk,x=$("mini").getContext("2d"),L=G.ld;x.save();x.translate(S/2,S/2);x.rotate(Math.PI/4);x.translate(-S/2,-S/2);
