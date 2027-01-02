@@ -113,6 +113,9 @@ function sSail(s,dt){const T=sType(s),f=SB.fleets.find(f=>f.id===s.fl);let want=
   }
  if(s.v>0)for(const o of SB.nv.ships){if(o===s||o.gone||Math.abs(o.x-s.x)>90||Math.abs(o.y-s.y)>90)continue;{const[g,nx,ny]=sGap(s,o),w=sHw(s)+sHw(o)+3;if(g<w){const e=Math.min(w-g,2.2*dt);s.x-=nx*e;s.y-=ny*e;}}}
  {const e=sDodge(s,dt);if(e!=null){ang=e;want=top;s.da=0;}}if(s.ops)want=Math.min(want,top*.62);
+ // hemmed in by the shore: she cannot swing her wide circle there, so she stops and turns on her engines until her bow points at open water
+ if(f&&f.go>0&&f.path.length&&!(SB.t<(s.pvx||0))){if(s.pv==null&&sBlock(s.x,s.y,T.off+70)){s.pvx=SB.t+1;const p=f.path[0],I=sBlock(s.x,s.y,T.off+70),d=Math.atan2(p[1]-s.y,p[0]-s.x),o=I.g?SLD.out(I,s.x,s.y):Math.atan2(s.y-I.y,s.x-I.x),far=a=>{let r=40;while(r<420&&!sBlock(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r,T.off-16))r+=20;return r;};let b=d,bs=-1e9;for(let i=-8;i<8;i++){const a=d+i*.3927,q=Math.min(400,far(a))/400*2.2+Math.cos(a-d)*.9+Math.cos(a-o)*.25;if(q>bs){bs=q;b=a;}}if(Math.abs(sWrap(b-s.a))>.75)s.pv=sWrap(b);}}
+ if(s.pv!=null){const q=sWrap(s.pv-s.a);if(Math.abs(q)<.2||!f||!(f.go>0)){s.pv=null;s.pvx=SB.t+9;}else{s.v+=sCl((Math.abs(q)>.9?0:3)-s.v,-T.ac*3*dt,T.ac*dt);s.r=0;s.a=sWrap(s.a+Math.sign(q)*.16*Math.max(.55,s.turn||1)*dt);const nx=s.x+Math.cos(s.a)*s.v*dt,ny=s.y+Math.sin(s.a)*s.v*dt;if(!sBlock(nx,ny,T.off-12)){s.x=nx;s.y=ny;}s.dr=0;return;}}
  const df=sWrap(ang-s.a);if(Math.abs(df)>1)want=Math.max(want,want>.3?top*.5:0);
  // the circle is as wide at any speed; the rudder needs time to bite, and the ship points a little into the turn while she slides outward
  const rm=s.v/T.R*(s.turn||1),ta=sCl(df/(T.rd*1.5),-rm,rm);s.r=(s.r||0)+(ta-(s.r||0))*Math.min(1,dt/T.rd*1.6);if(want<.3&&s.v<1)s.r*=.8;s.a=sWrap(s.a+s.r*dt);const hard=Math.min(1,Math.abs(s.r)*T.R/Math.max(2,s.v));want*=1-T.ls*hard*hard;s.dr=s.r*T.R/T.sp*.13;

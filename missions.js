@@ -40,8 +40,10 @@ const MI={cur:null,diff:"normal",
   if(G.over&&!S.end){S.end=1;if(m.goals)m.goals.forEach((q,i)=>{if(!S.g[i]&&!q.main)S.g[i]=q.end&&G.over==="win"?q.end(h):-1;});if(G.over==="win")MI.keep(m.id,G.diff,m.goals.every((q,i)=>S.g[i]>0));}},
  note(q,v){msg((v>0?(q.main?"Goal done: ":"Bonus goal done: "):(q.main?"Goal failed: ":"Bonus goal lost: "))+q.n);if(typeof SND!=="undefined"&&SND.at)try{SND.fx&&SND.fx("click",null,null,.2,.05);}catch(e){}},
  // ---- what has been won, kept in this browser ----
- won(){try{return JSON.parse(localStorage.getItem("avamis"))||{};}catch(e){return{};}},
- keep(id,d,b){const w=MI.won();w[id]=w[id]||{};w[id][d]=Math.max(w[id][d]||0,b?2:1);try{localStorage.setItem("avamis",JSON.stringify(w));}catch(e){}},
+ won(){let w={};try{w=JSON.parse(localStorage.getItem("avamis"))||{};}catch(e){}for(const i in MI.wonM)for(const d in MI.wonM[i]){w[i]=w[i]||{};w[i][d]=Math.max(w[i][d]||0,MI.wonM[i][d]);}return w;},
+ // won missions are also remembered here, so that a browser with a full store still shows them
+ wonM:{},
+ keep(id,d,b){const w=MI.won();w[id]=w[id]||{};w[id][d]=Math.max(w[id][d]||0,b?2:1);MI.wonM=w;const t=JSON.stringify(w),put=()=>localStorage.setItem("avamis",t);try{put();}catch(e){console.warn("mission not stored",e);if(typeof AVAREP!=="undefined")AVAREP.note("error","Mission not stored: "+e);}},
  text(){const m=MI.m,S=G.mis;return m.goals.map((q,i)=>(q.main?"":"Bonus: ")+q.n+(S.g[i]>0?" (done)":S.g[i]<0?" (lost)":S.tx[i]?" ("+S.tx[i]+")":"")).join("<br>");},
  // ---- screen ----
  card(k,o){const m=MI.m,l=MLINES[m.id]&&MLINES[m.id][k];let t=k;if(l){t=l[1];o={...MSPK[l[0]],...o};MI.talk(k);}if(typeof document==="undefined"||!$("game"))return;let d=$("mcard");if(!d){d=document.createElement("div");d.id="mcard";$("game").appendChild(d);}if(MI.cine)return;const n=o.nat||nat("p"),g=o.gen??(o.nat?0:G.S.p.gen);d.innerHTML="<img alt='' class='"+(o.nat&&o.gen==null?"fl":"")+"' src='"+(o.nat&&o.gen==null?flagArt(n).toDataURL():genFace(n,g))+"'><div><b></b><p></p></div>";d.querySelector("b").textContent=o.from||GN[n][g].n;d.querySelector("p").textContent=t;d.hidden=false;d.className=o.nat&&NAT[o.nat].s!==NAT[nat("p")].s?"foe":"";d.onclick=()=>{d.hidden=true;if(o.at)look(o.at.x,o.at.y);};clearTimeout(MI.ct);MI.ct=setTimeout(()=>d.hidden=true,Math.max(7000,t.length*85));},

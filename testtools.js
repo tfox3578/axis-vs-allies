@@ -7,13 +7,15 @@ const TT_H=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k.
 // typing in a tool must not steer the game
 const tt_keep=e=>{for(const t of["keydown","keyup","pointerdown","pointerup","wheel","contextmenu","click","dblclick"])e.addEventListener(t,x=>{if(x.key==="Escape"&&t==="keydown"){x.stopPropagation();(e.esc||(()=>{}))();return;}if(/^F[69]$/.test(x.key||""))return;x.stopPropagation();});return e;};
 
+// ?won=sirte marks a mission as won, for a win that was not kept
+try{const m=/[?&]won=(\w+)/.exec(location.search);if(m)addEventListener("load",()=>{if(MISSIONS.some(q=>q.id===m[1])&&!MI.won()[m[1]])MI.keep(m[1],"easy",0);});}catch(e){}
 const AVAREP={db:null,log:[],box:null,fps:0,
  note(k,t){t=String(t).slice(0,600);const l=this.log[this.log.length-1];if(l&&l.k===k&&l.m===t){l.n=(l.n||1)+1;return;}this.log.push({t:new Date().toTimeString().slice(0,8),g:typeof G!=="undefined"&&G?Math.round(G.t):null,k,m:t});if(this.log.length>160)this.log.shift();},
  open(){return this.db||(this.db=new Promise((ok,no)=>{const q=indexedDB.open("avareports",1);q.onupgradeneeded=()=>q.result.createObjectStore("r",{keyPath:"id"});q.onsuccess=()=>ok(q.result);q.onerror=()=>{this.db=null;no(q.error);};}));},
  async tx(m,f){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction("r",m),r=f(t.objectStore("r"));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error);});},
  async all(){return(await this.tx("readonly",s=>s.getAll())).sort((a,b)=>a.t-b.t);},
  // the picture: every canvas on screen, in the order they lie. Asked for right after the game has drawn its frame, while the drawing is still in memory
- shot(){return new Promise(ok=>requestAnimationFrame(()=>{try{const k=Math.min(1,1600/innerWidth),c=document.createElement("canvas");c.width=Math.round(innerWidth*k);c.height=Math.round(innerHeight*k);const x=c.getContext("2d");x.fillStyle="#1a1d18";x.fillRect(0,0,c.width,c.height);
+ shot(){return new Promise(ok=>requestAnimationFrame(()=>{try{if(typeof SV!=="undefined"&&SV.on)SV.draw(0);/* at sea the picture is drawn here, so that it is still in memory */const k=Math.min(1,1600/innerWidth),c=document.createElement("canvas");c.width=Math.round(innerWidth*k);c.height=Math.round(innerHeight*k);const x=c.getContext("2d");x.fillStyle="#1a1d18";x.fillRect(0,0,c.width,c.height);
    const L=[...document.querySelectorAll("canvas")].filter(e=>!e.closest(".ttb")&&e.width>1&&(e.checkVisibility?e.checkVisibility({visibilityProperty:true}):e.offsetParent)).map(e=>[e,e.getBoundingClientRect()]).filter(([,r])=>r.width>40&&r.bottom>0&&r.top<innerHeight);
    for(const[e,r]of L)try{x.drawImage(e,r.left*k,r.top*k,r.width*k,r.height*k);}catch(_){}ok(c.toDataURL("image/jpeg",.82));}catch(e){ok(null);}}));},
  // what was going on, in numbers
