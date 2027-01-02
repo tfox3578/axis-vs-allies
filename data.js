@@ -37,7 +37,7 @@ const KIT={
   cmd:["Type 97 Chi-Ha","chiha",375,5,55],light:["Type 95 Kyu-Go","kyugo",275,4,40],med:["Type 2 Ke-To","keto",375,5,55],heavy:null,spg:["Type 4 howitzer","horo",300,4,50],
   f:["A6M Zero","zero",85],b:["Mitsubishi G4M","g4m",75],t:["Showa L2D","c47"],gun:50},
  it:{rifle:10,smg:10,mg:12,hmg:14,at:45,atr:"S",mor:30,mo:48,mi:47,tow:20,rn:"Carcano",sn:"Beretta 38",mn:"Breda 30",an:"Panzerfaust",
-  car:["AB 41","ab41",250,2,12],ht:["Fiat 665 carrier","fiat665",250,3,14],aa:["Breda 20mm truck","itaa",200,3,30],td:["Semovente 90/53","sem90",375,6,75],ah:["75mm gun truck","itart",200,3,40],
+  car:["AB 41","ab41",250,2,12],ht:["Fiat 665 carrier","fiat665",250,3,14],aa:["Breda 20mm truck","itaa",200,3,30],td:["Semovente 90/53","sem90",375,6,75],ah:["Semovente 75/18 artillery","sem75",200,3,40],
   cmd:["M15/42","m15",375,5,55],light:["L6/40","l6",275,4,40],med:["M14/41","m14",375,5,55],heavy:["P26/40","p40",450,7,75],spg:["Semovente 105/25","sem105",300,4,50],
   f:["Macchi C.205","c205",90],b:["Savoia-Marchetti SM.79","sm79",85],t:["SM.82","sm82"],gun:50}};
 
