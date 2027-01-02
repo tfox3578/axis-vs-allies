@@ -153,7 +153,7 @@ NV.aaType.d=1.35;NV.ships.battleship.aa=1.2;NV.armor.bomb.bb*=1.13;
 NV.ships.destroyer.gk=1.1;// torpedoes are their weapon against big ships, no longer the guns
 // torpedo tubes of destroyers and cruisers: n torpedoes in a salvo, rg reach, rl seconds to reload, dm damage against an air torpedo's, sp share of its speed. Fired by themselves over the side at big ships that come close.
 // nat: the Japanese torpedo ran faster and much farther than all others
-NV.tubes={destroyer:{n:5,rg:230,rl:300,dm:.36,want:{battleship:1.3,carrier:1.4,cruiser:1}},cruiser:{n:3,rg:230,rl:300,dm:.45,want:{battleship:1.3,carrier:1.4,cruiser:.8}},spread:.05,fan:.75,first:30,nat:{jp:{rg:1.3,dm:1.1}}};
+NV.tubes={destroyer:{n:5,rg:330,rl:130,dm:.36,want:{battleship:1.3,carrier:1.4,cruiser:1,transport:1.1,freighter:1,tanker:1,destroyer:.35}},cruiser:{n:3,rg:330,rl:150,dm:.45,want:{battleship:1.3,carrier:1.4,cruiser:.8,transport:1,freighter:.9,tanker:.9,destroyer:.3}},spread:.05,fan:.75,first:30,nat:{jp:{rg:1.3,dm:1.1}}};
 // battleships sailing together cover each other: extra anti-aircraft hits for each other battleship near (two count at most)
 NV.mutual=.6;
 // strafing: chance per burst that hits to set something off (depth charges, fuelled aircraft, ready ammunition), and how often that is the end of a destroyer

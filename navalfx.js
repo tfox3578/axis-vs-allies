@@ -184,9 +184,10 @@ function nvfx_deck(v,s,dt=0){const S=nv_S(),U=v.hi.userData,B=U.body,D=nv_M(s).d
       if(!(L[i]>=0&&L[i]<=S.t)&&!s.air.q.some(q=>q.t===t&&q.slot===i))continue;put(x,z,0,r);}
     im.count=n;im.instanceMatrix.needsUpdate=true;}
   E.forEach((e,i)=>shipLift(v.hi,i,lift[i]||0));}
+const nvfx_land=()=>!!(typeof G!=="undefined"&&G&&G.ld);
 function nvfx_ships(dt,cam){const S=nv_S(),seen=new Set(),near=[];
   for(const s of S.ships){if(s.gone)continue;seen.add(s.id);const v=nvfx_shipView(s),o=v.o,d=cam?Math.hypot(cam.position.x-s.x,cam.position.y,cam.position.z-s.y):0;v.d=d;v.s=s;o.position.set(s.x,0,s.y);o.rotation.y=-s.a;
-    o.visible=!NFX.vis||NFX.vis(s);if(!o.visible)continue;const wantHi=d<NFX.lodDist||s.k==="landing"||!!(G&&G.ld)&&!NFX.phone&&!(typeof SV!=="undefined"&&SV.on)/* off a landing beach the ships keep their detail from any distance */;if(wantHi&&!v.hi){v.hi=shipObj(s.n,s.sp||s.k/* special */,{scale:v.sc,shadow:!NFX.phone});o.add(v.hi);v.wk=-1;}if(v.hi)v.hi.visible=wantHi;v.lo.visible=!wantHi;const G=wantHi?v.hi:v.lo,U=G.userData;
+    o.visible=!NFX.vis||NFX.vis(s);if(!o.visible)continue;const wantHi=d<NFX.lodDist||s.k==="landing"||nvfx_land()&&!NFX.phone&&!(typeof SV!=="undefined"&&SV.on)/* off a landing beach the ships keep their detail from any distance */;if(wantHi&&!v.hi){v.hi=shipObj(s.n,s.sp||s.k/* special */,{scale:v.sc,shadow:!NFX.phone});o.add(v.hi);v.wk=-1;}if(v.hi)v.hi.visible=wantHi;v.lo.visible=!wantHi;const G=wantHi?v.hi:v.lo,U=G.userData;
     shipIdle(G,NFX.t);
     // going down: she lists, settles by one end and slides under
     if(typeof sdfx_ship==="function"&&sdfx_ship(v,s,G,dt,wantHi)){} else // damage run: shipdamagefx.js draws list, damage and sinking when it is loaded

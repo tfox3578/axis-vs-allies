@@ -12,11 +12,13 @@ MISSIONS.push(
 {id:"midway",n:"Midway",d:"4 June 1942",s:"Three American carriers against four. Find them first and sink them all.",
  b:["Four Japanese carriers are coming for Midway, the same that struck Pearl Harbor. They don't know that their code has been read, or that you are waiting north east of the island.","Whoever finds the other first strikes first. Send your scouts out at once, keep your carriers close to their escorts, and launch everything when you know where they are.","Torpedo planes are slow and die quickly without fighters. Dive bombers on a deck full of armed aircraft can end the battle in minutes."],
  win:"All four Japanese carriers are gone. The balance in the Pacific has tipped in a single day.",loss:"The Pacific Fleet has lost its carriers, and Midway stands alone.",
- sea:{map:"midway",p:{n:"us",adm:1,ships:[["carrier",1,{sp:"enterprise"}],"carrier","carrier","cruiser","cruiser","cruiser","destroyer","destroyer","destroyer","destroyer"]},e:{n:"jp",adm:1,ships:[["carrier",1,{sp:"akagi"}],"carrier","carrier","carrier","battleship","cruiser","destroyer","destroyer","destroyer"]},
+ sea:{map:"midway",p:{n:"us",adm:1,ships:[["carrier",1,{sp:"enterprise"}],"carrier","carrier","cruiser","cruiser","cruiser","destroyer","destroyer","destroyer","destroyer"]},e:{n:"jp",adm:1,ships:[["carrier",1,{sp:"akagi"}],"carrier","carrier","carrier","battleship","cruiser","cruiser","destroyer","destroyer","destroyer","destroyer"]},
   place:"North east of Midway, 4 June 1942",sky:["#cfd6d4","#6f97ae",.45],
   goals:[SG.sink("carrier",4,"Sink all four Japanese carriers"),SG.keep("carrier",0,"Lose no carrier")],
   intro:[["i1",-1,["p0",330,11,200],["p0",230,8,150]],["i2",0,["e0",330,12,30],["e0",220,9,80]],["i3",-1,["p3",190,7,120],["p3",140,6,170]],["i4",1,["enterprise",170,22,140],["enterprise",130,12,200]],["i5",-1,["p0",300,10,20],["p0",620,40,-20]]],
-  ev:[[25,h=>h.say("e1")]],
+  ev:[[25,h=>h.say("e1")],
+   // their own scout finds the Americans after a while: waiting for the perfect strike has a price
+   ...[["easy",560],["normal",430],["hard",330]].map(([k,t])=>[t,h=>{if(MI.diff!==k)return;for(const s of h.live(s=>s.s==="p"&&s.k==="carrier"))SB.con.e[s.id]={x:s.x,y:s.y,a:s.a,v:s.v,k:s.k,t:SB.t};if(SV.on)SV.say("A Japanese scout plane has found your carriers");}])],
   tick(h){const n=h.sunk("e","carrier");h.once("a",n>0,()=>h.say("e2"));h.once("b",n>2,()=>h.say("e3"));h.once("c",h.sunk("p","carrier")>0,()=>h.say("e4"));}}},
 // ================= Leyte Gulf =================
 {id:"leyte",n:"Leyte Gulf",d:"25 October 1944",s:"The Japanese battle fleet is coming down the coast for the landing ships. Get in its way.",
