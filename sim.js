@@ -180,7 +180,7 @@ function fireGround(R,m,w,i){const g=R.gnd,[d,r,rg]=wpn(R,m,w),q=Math.hypot(g.x-
 // formations from the manual: [fighting strength, speed]. Column keeps going and ignores the enemy
 const FORM={as:[1,.75],ag:[.75,1],co:[.5,1.25]},form=R=>R.run||R.rout?"co":R.fm==="co"?"co":R.fm==="as"||R.at||R._hot?"as":"ag";
 function runTo(R,x,y){order(R,x,y,"mv");if(!isT(R))R.run=1;}
-// guard: stay by a spot or a friendly regiment, go for enemies that come near, then come back
+// guard: stay by a spot or a friendly regiment, dig in there and shoot at enemies that come near
 function guard(R,x,y,id){if(R.rout||isT(R))return;order(R,x,y);R.gd={x,y,id};}
 // Explore: a regiment uncovers the map round a spot by itself, nearest unknown ground first, until it gets another order. What a side has ever seen is kept in squares of 60 m
 function explore(R,x,y){if(R.rout||isT(R))return;order(R,x,y,"mv");R.sc={x:R.tx,y:R.ty,c:-1};}
@@ -192,7 +192,13 @@ function onScout(R){const C=60,nx=Math.ceil(W/C),ny=Math.ceil(H/C),t=tm(R.s),X=(
 // the order Stop, as against merely arriving: a post or a scouting trip is given up too
 const halt=R=>{stop(R);R.gd=R.sc=null;};
 const inFight=R=>!isT(R)&&!R.rout&&!(R.fly>0)&&(!!(R._t&&R._t.d<R._t.E)||G.t-(R.hit??-99)<4);
-function onGuard(R){const g=R.gd,q=g.id&&G.regs.find(r=>r.id===g.id);if(q){g.x=q.x-Math.cos(q.a)*14;g.y=q.y-Math.sin(q.a)*14;}const far=Math.hypot(R.x-g.x,R.y-g.y),T=R._t&&R._t.t==="r"&&D(R._t.o,g)<R._t.E+34?R._t:null,go=f=>{const k=R.gd;f();R.gd=k;};if(T&&!R.at)go(()=>orderAt(R,"r",T.o.id));else if(R.at&&(!T||far>R._t.E+60))go(()=>order(R,g.x,g.y));else if(!R.at&&R.mode==="idle"&&far>20)go(()=>order(R,g.x,g.y));}
+function onGuard(R){const g=R.gd,q=g.id&&G.regs.find(r=>r.id===g.id);if(q){g.x=q.x-Math.cos(q.a)*14;g.y=q.y-Math.sin(q.a)*14;}const far=Math.hypot(R.x-g.x,R.y-g.y),go=f=>{const k=R.gd;f();R.gd=k;},T=R._t&&R._t.t==="r"?R._t:null,near=(q?20:42);
+  // they stay on their post and shoot whatever comes into range from there, so that they can dig in. Nobody is chased
+  if(R.at){go(()=>stop(R));return;}
+  if(far<=near&&R.mode==="atk"&&(R.tx==null||T&&T.d<T.E||far<8)){go(()=>stop(R));return;}
+  if(R.mode!=="idle")return;if(far>near){if(!(T&&T.d<T.E))go(()=>order(R,g.x,g.y));return;}
+  // an enemy at the post itself but out of reach: a few steps towards him, no more, and only for men who have not dug in yet
+  if(T&&!q&&!dug(R)&&T.d>T.E&&D(T.o,g)<T.E+34&&!(G.t<(R.gs||0))){const a=Math.atan2(T.o.y-g.y,T.o.x-g.x),u=Math.min(30,D(T.o,g)-T.E*.85),x=g.x+Math.cos(a)*u,y=g.y+Math.sin(a)*u;if(u>6&&Math.hypot(x-R.x,y-R.y)>8&&!blk(x,y)){R.gs=G.t+20;go(()=>order(R,x,y,"mv"));}}}
 // orders held in line with Shift: each starts when the one before it is done
 function nextOrder(R){const q=R.wq&&R.wq[0];if(!q||R.rout||R.fly>0||R.mode!=="idle"||R.at||R.bu||R.m.some(m=>(m.in>0||m.ex)&&!m.nw))return;R.wq.shift();const L=R.wq;if(q.t==="at"){const o=(q.k==="r"?G.regs:G.blds).find(o=>o.id===q.id);if(o)orderAt(R,q.k,q.id);}else if(q.t==="dep"){const e=deploy(R,q.x,q.y);if(e&&R.s==="p")msg(e);}else if(q.t==="build"){const e=engBuild(R,q.k,q.x,q.y);if(e&&R.s==="p")msg(e);}else if(q.t==="run")runTo(R,q.x,q.y);else if(q.t==="guard")guard(R,q.x,q.y,q.id);else if(q.t==="explore")explore(R,q.x,q.y);else order(R,q.x,q.y,q.t);R.wq=L;}
 // headquarters: a waiting list bought one by one as money and room allow
@@ -203,7 +209,7 @@ const POW=R=>{const d=rd(R);return d.bom?0:d.sym==="aa"?1:100+R.pool;};
 // places in the ranks: strongest in the middle of the front line, guns and anti-air at the back. [forward, sideways]
 function ranks(L){const co=form(L[0])==="co",wide=co?2:6,A=[...L].sort((a,b)=>POW(b)-POW(a)),F=A.filter(R=>POW(R)>=100),B=A.filter(R=>POW(R)<100),M=new Map(),w=32;let row=0;const lay=Q=>{for(let i=0;i<Q.length;i+=wide){const P=Q.slice(i,i+wide),n=P.length;P.forEach((R,j)=>{const k=(j%2?1:-1)*Math.ceil(j/2);M.set(R.id,[-row*w,(k+(n%2?0:.5))*w]);});row++;}};lay(F);lay(B);return M;}
 function divStep(R){const L=divOf(R);if(L.length<2){R.dv=0;R.dsp=null;return;}const mv=L.filter(q=>q.tx!=null&&!q.rout);if(R.tx!=null&&mv.length>1){const left=q=>Math.hypot(q.tx-q.x,q.ty-q.y),av=mv.reduce((t,q)=>t+left(q),0)/mv.length;let sl=1e9;for(const q of L)if(!q.rout)sl=Math.min(sl,rd(q).sp);R.dsp=[sl,clamp(1+(left(R)-av)/45,.45,1.35)];}else R.dsp=null;
-  if(R.mode==="idle"&&!R._t&&!R.rout&&form(R)!=="co"){const h=L.find(q=>q!==R&&q._t&&q._t.t==="r"&&q._t.d<q._t.E&&D(q,R)<110);if(h&&POW(R)>=100){const o=h._t.o,a=Math.atan2(o.y-h.y,o.x-h.x),l=(R.x-h.x)*-Math.sin(a)+(R.y-h.y)*Math.cos(a),k=Math.abs(l)<20?(R.id%2?26:-26):l;order(R,h.x-Math.sin(a)*k,h.y+Math.cos(a)*k);}}}
+  if(R.mode==="idle"&&!R.gd&&!R._t&&!R.rout&&form(R)!=="co"){const h=L.find(q=>q!==R&&q._t&&q._t.t==="r"&&q._t.d<q._t.E&&D(q,R)<110);if(h&&POW(R)>=100){const o=h._t.o,a=Math.atan2(o.y-h.y,o.x-h.x),l=(R.x-h.x)*-Math.sin(a)+(R.y-h.y)*Math.cos(a),k=Math.abs(l)<20?(R.id%2?26:-26):l;order(R,h.x-Math.sin(a)*k,h.y+Math.cos(a)*k);}}}
 // allies: flares ask them to do something, tribute passes money, regiments and buildings
 const FLARE={attack:["Attack","#ff5a3c"],defend:["Defend","#5aa8ff"],explore:["Explore","#ffd75a"],build:["Build","#7fe070"]};
 function flare(to,k,x,y){G.flares=(G.flares||[]).filter(f=>f.u>G.t);G.flares.push({k,x,y,u:G.t+25});for(const s of to)G.ai[s].fl={k,x,y,u:G.t+(k==="defend"?90:k==="attack"?150:60)};msg(to.map(s=>NAT[nat(s)].n).join(" and ")+": "+{attack:"attacking there",defend:"moving to defend there",explore:"sending a scout",build:"sending a supply truck"}[k]);}
@@ -275,6 +281,8 @@ function target(R){const mn=rd(R).bom&&R.m[0]&&R.m[0].c!=="inf"?minRg(R):0; // n
     if(o&&!vs&&R.al&&G.t-R.al[2]<25&&Math.hypot(R.al[0]-R.x,R.al[1]-R.y)>6){R.tx=R.al[0];R.ty=R.al[1];R.mode="atk";}
     else if(!vs){R.at=null;R.al=null;stop(R);}else{const d=mdist(o,R)-(t==="b"?BL[o.k].r:0);if(t==="b"&&BL[o.k].ld&&G.ld&&!far&&R.m[0]?.c==="inf"&&d<E){const c=Math.min(E,LD.storm);return{t,o,d:cl(o)?d:Math.max(d,c+1),E:c};} /* landing: men sent at a bunker storm it */return{t,o,d:cl(o)||o.fp&&cl(o.fp)?d:Math.max(d,E+1),E};}}
   let b=null;for(const q of G.regs)if(en(q.s,R.s)&&!(q.fly>0)){const d=mdist(q,R),z=spotOf(q,R),nc=mn&&d<mn;if(d<E+46&&(!b||(nc===b.nc?d<b.d:!nc&&d<E))&&sees(R.s,z.x,z.y)&&cl(z))b={t:"r",o:q,d,E,nc};}
+  // a saboteur in reach comes before any building
+  if(!b||b.d>E){let c=null;for(const q of G.objs)if(q.t==="sab"&&en(q.s,R.s)&&!far){const d=D(q,R);if(d<E&&(!c||d<c.d)&&sees(R.s,q.x,q.y)&&cl(q))c={t:"o",o:q,d,E};}if(c)return c;}
   if(!b||b.d>E)for(const q of G.blds)if(en(q.s,R.s)){const d=D(q,R)-BL[q.k].r-(BL[q.k].def?8:0);if(d<E&&(!b||d<b.d)&&sees(R.s,q.x,q.y)&&(far||sightOK(R.x,R.y,q.x,q.y,BL[q.k].r+nr)))b={t:"b",o:q,d,E};}
   if(!b)for(const q of G.objs)if(en(q.s,R.s)&&q.hp<9e3){const d=D(q,R);if(d<E&&(!b||d<b.d)&&sees(R.s,q.x,q.y))b={t:"o",o:q,d,E};}return b;}
 // a wide front wins: a regiment behind its own side can't shoot past it, and one that is shot at from two sides suffers more
@@ -429,7 +437,9 @@ function stepP(dt){for(const p of G.planes){if(p.dead)continue;const v=p.sq?15*p
     let da=Math.atan2(gy-p.y,gx-p.x)-p.a;da=Math.atan2(Math.sin(da),Math.cos(da));const tr=(p.t==="f"?2.04:1.2)*sharp*dt;p.bank=clamp(da,-1,1);p.a+=clamp(da,-tr,tr);p.v=v*vk;p.x+=Math.cos(p.a)*p.v*dt;p.y+=Math.sin(p.a)*p.v*dt;
     if(p.t==="f"&&!p.free){p.cd-=dt;if(p.cd<=0){const L=G.planes.filter(q=>{if(!en(q.s,p.s)||q.free||q.dead||q.gr||D(q,p)>32)return false;const a=Math.atan2(q.y-p.y,q.x-p.x)-p.a;return Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.75;}),q=L.find(q=>q.t==="f")||L[0];if(q){p.cd=.3;ev("aa",{x:p.x,y:p.y,tx:q.x,ty:q.y,hi:1});if(Math.random()<.26)hitP(q,KIT[nOf(p)].f[2]+(has(p.s,"airsup")||has(p.s,"serie5")?10:0)-(has(q.s,"airsup")&&q.t==="f"?5:0),p.s);}else p.cd=.1;}}
     if(p.age>560)p.gone=1;}}
-function stepO(dt){for(const o of G.objs){if(o.t==="fall"&&(o.fl-=dt)<=0){o.t=o.k;if(o.L)o.life=o.L;ev("land",{x:o.x,y:o.y});}if(o.life!=null){o.life-=dt;if(o.life<=0)o.hp=0;}if(o.t==="sab"){const b=G.blds.filter(b=>en(b.s,o.s)).sort((a,c)=>D(a,o)-D(c,o))[0];if(b&&o.w<=0){const d=D(b,o)-BL[b.k].r;if(d>2){o.x+=(b.x-o.x)/D(b,o)*11*dt;o.y+=(b.y-o.y)/D(b,o)*11*dt;}else{hurtB(b,1000,"f",{s:o.s});ev("boom",{x:(b.x+o.x)/2,y:(b.y+o.y)/2,r:9});o.w=9;}}o.w-=dt;}}G.objs=G.objs.filter(o=>o.hp>0);}
+// a saboteur slips past buildings: only men and vehicles close by see him
+const sabSeen=(t,o)=>G.regs.some(R=>tm(R.s)===t&&!R.fake&&!isT(R)&&!(R.fly>0)&&R.m.length&&Math.hypot(R.x-o.x,R.y-o.y)<(rd(R).vis||VIS)&&sees(R.s,o.x,o.y));
+function stepO(dt){for(const o of G.objs){if(o.t==="fall"&&(o.fl-=dt)<=0){o.t=o.k;if(o.L)o.life=o.L;ev("land",{x:o.x,y:o.y});}if(o.life!=null){o.life-=dt;if(o.life<=0)o.hp=0;}if(o.t==="sab"){if(!o.hl&&sabSeen("p",o)&&en("p",o.s)){o.hl=1;msg("Enemy saboteur spotted! Your units can shoot him",o);}const b=G.blds.filter(b=>en(b.s,o.s)&&b.k!=="corps"/* a Corps HQ is too well guarded */).sort((a,c)=>D(a,o)-D(c,o))[0];if(b&&o.w<=0){const d=D(b,o)-BL[b.k].r;if(d>2){o.x+=(b.x-o.x)/D(b,o)*11*dt;o.y+=(b.y-o.y)/D(b,o)*11*dt;}else{hurtB(b,1000,"f",{s:o.s});ev("boom",{x:(b.x+o.x)/2,y:(b.y+o.y)/2,r:9});o.w=9;}}o.w-=dt;}}G.objs=G.objs.filter(o=>o.hp>0);}
 
 // ---------- special operations ----------
 // nine lines of four bombs that together cover a circle: [vee, wing, sideways offset, offsets along the line]
@@ -514,6 +524,6 @@ function aiOp(s,army){const S=G.S[s],L=GN[nat(s)][S.gen].ops,vis=G.regs.filter(R
   const mid=(Q,r)=>{let b=null,bn=0;for(const q of Q){const n=Q.filter(o=>D(o,q)<r).length;if(n>bn){bn=n;b=q;}}return[b,bn];};
   for(const k of L){const O=OP[k];if(k==="reorg"||S.pts<O[1]||(S.cd[k]||0)>G.t)continue;const[q,n]=mid(vis,O[4]*.7),[m,mn]=mid(hot,O[4]*.7);
     if(["atom","carpet","massed","vweap","kami"].includes(k)){const b=Object.values(seenOf(s)).find(b=>BL[b.k].hq&&!ownNear(s,b.x,b.y,O[4]*.8)&&unitSees(s,b.x,b.y));if(n>=3&&!ownNear(s,q.x,q.y,O[4]*.8)&&unitSees(s,q.x,q.y)){useOp(s,k,q.x,q.y);return;}if(b){useOp(s,k,b.x,b.y);return;}}
-    else if(["propa","demor","smoke"].includes(k)){if(n>=1&&hot.length>1){useOp(s,k,q.x,q.y);return;}}else if(["bsab","rsab"].includes(k)){const b=Object.values(seenOf(s))[0];if(b){useOp(s,k,b.x+20,b.y+20);return;}}else if(k==="isab"){const b=Object.values(seenOf(s)).find(b=>["ammo","oil","supply"].includes(b.k)&&unitSees(s,b.x,b.y));if(b){useOp(s,k,b.x,b.y);return;}}
+    else if(["propa","demor","smoke"].includes(k)){if(n>=1&&hot.length>1){useOp(s,k,q.x,q.y);return;}}else if(["bsab","rsab"].includes(k)){const b=Object.values(seenOf(s)).find(b=>b.k!=="corps");if(b){useOp(s,k,b.x+20,b.y+20);return;}}else if(k==="isab"){const b=Object.values(seenOf(s)).find(b=>["ammo","oil","supply"].includes(b.k)&&unitSees(s,b.x,b.y));if(b){useOp(s,k,b.x,b.y);return;}}
     else if(["lend","aid","rapid","line","gear","espi"].includes(k)){const c=G.blds.find(b=>b.s===s&&b.k==="corps");if(S.pts>O[1]+300&&c){useOp(s,k,c.x-20,c.y+18);return;}}else if(["agent","code","radar","sdrop","mask","hohle","guard","sandb"].includes(k)){if(m&&S.pts>O[1]+900){useOp(s,k,m.x,m.y);return;}}
     else if(mn>=1&&S.pts>O[1]+(mn>1?0:400)){useOp(s,k,m.x,m.y);return;}}}
