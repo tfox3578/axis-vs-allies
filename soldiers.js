@@ -121,12 +121,12 @@ function face0(k,n,seed,hi){ // head: 0 is the middle of the skull, chin at -.11
   k.shade(.7,()=>k.box("lip",.011,.004,.034,.0866,-.059,0));k.shade(.96,()=>k.ball("lip",.011,.0795,-.0655,0,.7,.4,1.4,false,5));k.ball("skin",.022,.071,-.09,0,.9,.75,1.15,false,7);
   k.lathe("hair",-.01,.0,0,[[.07,.085],[.088,.04],[.0875,-.005],[.08,-.045],[.066,-.055]],1.06,.95,u=>Math.cos(u)>.12?[-.03,.0,.7]:[0,0,1]);both(s=>k.box("hair",.02,.045,.006,.012,-.005,.0765*s,-.15));}
 
-function soldier(n,role,pose,hi=true){if(role==="spy")n="civ";const k=new SKit(n,hi),civ=n==="civ",pr=pose==="prone",kn=pose==="kneel",ham=pose==="ham"?1:pose==="ham2"?2:0,thr=ham?ham:pose==="throw"?1:pose==="throw2"?2:0,push=pose==="push",run=pose==="run"||push,crew=role==="crew"&&kn;
+function soldier(n,role,pose,hi=true){if(role==="spy")n="civ";const k=new SKit(n,hi),civ=n==="civ",pr=pose==="prone",kn=pose==="kneel",ham=pose==="ham"?1:pose==="ham2"?2:0,thr=ham?ham:pose==="throw"?1:pose==="throw2"?2:0,push=pose==="push",bind=pose==="bind",run=pose==="run"||push||bind,crew=role==="crew"&&kn;
   const para=role==="abn"||role==="aoff"||role==="aban",sas=role==="sas"||role==="sasn",banz=role==="ban"||role==="aban",offc=role==="off",A=ARM[n]||ARM.us,alp=role==="alp"||role==="crew",con=role==="con";
   const smock=n==="uk"&&(para||sas)?"den":n==="de"&&para?"spl":n==="it"&&para?"telo":n==="su"&&(role==="snp"||para)?"amo":con?"quilt":n==="jp"&&role==="ban"?"white":null,top=smock||(role==="mar"?"hbt":"uni"),Q4=()=>new THREE.Quaternion(),L=(a,b,t)=>a.clone().lerp(b,t);
   k.sh=1+((role.charCodeAt(0)*7+role.length*13)%7-3)*.012; // cloth never comes out of the stores the same shade twice
   // weapon choice
-  let g=A.r,o={};if(role==="mg")g=A.m;else if(role==="at")g=A.a;else if(offc)g=A.p;else if(para||role==="sas")g=A.s;else if(role==="flm")g="flame";if(role==="sas")o.sil=1;if(role==="snp"||role==="sasn"){o.scope=1;if(n==="jp")g="t38";}if(role==="aslt")o.gren=1;if(role==="mar")o.bay=1;if(banz&&run)g="katana";if(role==="ban"&&!run)o.bay=1;if(role==="mor"||role==="crew"||civ)g=null;
+  let g=A.r,o={};if(role==="mg")g=A.m;else if(role==="at")g=A.a;else if(offc)g=A.p;else if(para||role==="sas")g=A.s;else if(role==="flm")g="flame";if(role==="sas")o.sil=1;if(role==="snp"||role==="sasn"){o.scope=1;if(n==="jp")g="t38";}if(role==="aslt")o.gren=1;if(role==="mar")o.bay=1;if(banz&&run)g="katana";if(role==="ban"&&!run)o.bay=1;if(role==="mor"||role==="crew"||role==="gnr"||civ)g=null; /* gnr: a man serving a gun, helmet and belt only */
   const long=role==="at",aim=!!g&&!thr&&!run&&!pr&&!offc&&role!=="mg"&&!long&&g!=="katana"&&g!=="flame";
   // skeleton
   const K=run?{hip:V3(0,.93,0),ch:V3(.075,1.35,0),hd:V3(.14,1.6,0),yaw:.12,kn:[V3(.05,.5,.1),V3(.07,.5,-.1)],an:[V3(-.05,.09,.11),V3(.03,.09,-.11)],fd:[V3(1,0,.18),V3(1,0,-.12)]}
@@ -137,6 +137,7 @@ function soldier(n,role,pose,hi=true){if(role==="spy")n="civ";const k=new SKit(n
   if(crew){K.hip=V3(-.06,.34,0);K.ch=V3(.09,.75,0);K.hd=V3(.17,.99,0);K.yaw=0;K.kn=[V3(.3,.43,.22),V3(.32,.45,-.2)];K.an=[V3(.12,.09,.24),V3(.16,.09,-.2)];K.fd=[V3(1,0,.4),V3(1,0,-.3)];}
   if(push){K.hip=V3(-.1,.88,0);K.ch=V3(.16,1.24,0);K.hd=V3(.3,1.46,0);K.yaw=0;} // bent over the end of the trail, walking it along
   if(civ&&!run&&!kn&&!pr){K.yaw=.06;K.kn=[V3(.03,.5,.1),V3(.07,.5,-.1)];K.an=[V3(-.03,.09,.11),V3(.07,.09,-.12)];K.fd=[V3(1,0,.25),V3(1,0,-.2)];K.hd=V3(.06,1.62,0);K.ch=V3(.01,1.37,0);}
+  if(bind){K.hip=V3(0,.92,0);K.ch=V3(0,1.36,0);K.hd=V3(.045,1.6,0);K.yaw=0;K.kn=[V3(.012,.49,.09),V3(.012,.49,-.09)];K.an=[V3(-.01,.09,.09),V3(-.01,.09,-.09)];K.fd=[V3(1,0,.06),V3(1,0,-.06)];} // upright with the arms straight out: the pose that the movements of soldmove.js turn
   if(aim)K.hd.add(V3(.02,-.022,.03)); // cheek down on the stock
   // body frame: up the spine, to the man's right, to his front
   const up=K.ch.clone().sub(K.hip).normalize(),cy=Math.cos(K.yaw),sy=Math.sin(K.yaw),side=V3(-sy,0,cy);side.addScaledVector(up,-side.dot(up)).normalize();const front=up.clone().cross(side).normalize(),FQ=Q4().setFromRotationMatrix(new THREE.Matrix4().makeBasis(front,up,side));
@@ -214,7 +215,7 @@ function soldier(n,role,pose,hi=true){if(role==="spy")n="civ";const k=new SKit(n
   const bottle=(c,ang,t=.04,o={})=>on(t,ang,.05,()=>{k.ball(c,.058,0,0,0,.62,1.3,1,false,hi?9:6);k.limb(o.cup||"alu",V3(0,.068,0),V3(0,o.cup?.115:.098,0),o.cup?.034:.016,o.cup?.03:.016,6);if(hi){k.shade(.75,()=>k.box(o.st||"web",.076,.016,.02,0,-.02,0));k.shade(.75,()=>k.box(o.st||"web",.076,.15,.012,0,0,0));}});
   const bayo=(ang,len,c="black",lean=.25)=>on(tb-.03,ang,.016,()=>{k.box(c,.02,len,.03,0,-len/2,0);k.box("lea",.026,.07,.04,0,-.02,0);if(hi)k.box(c==="black"?"wood2":"black",.022,.09,.026,0,.06,0);},0,lean);
   const spade=(ang,t,c="black",hd="wood")=>on(t,ang,.02,()=>{k.slab(c,[[-.01,.1],[.012,.1],[.012,-.07],[.0,-.1],[-.01,-.07]],.14);k.limb(hd,V3(0,.1,0),V3(0,.3,0),.015,.017,6);},Math.PI,0);
-  const heavy=role==="flm"||role==="mor"&&run,light=offc||banz||sas||role==="snp"||con||crew||role==="at"||role==="mor",rifl=!offc&&!para&&role!=="mg"&&role!=="at"&&role!=="flm";
+  const heavy=role==="flm"||role==="mor"&&run,light=role==="gnr"||offc||banz||sas||role==="snp"||con||crew||role==="at"||role==="mor",rifl=!offc&&!para&&role!=="mg"&&role!=="at"&&role!=="flm";
   if(n==="us"){sus("web",.03,1);if(!offc){const AA=hi?[17,34,51,68,85]:[22,48,76];if(rifl)both(s=>AA.forEach(a=>pouch("web",a*s,tb,.028,.085,hi?.046:.07,.45)));else both(s=>pouch("web",38*s,tb-.03,.035,.17,.1,.3));}bottle("flask",136,.06);pouch("web",-128,tb-.11,.03,.11,.1);
     if(role==="aslt"){both(s=>pouch("pack",28*s,.62,.06,.22,.13,.3));on(.95,22,.03,()=>k.ball("olive",.03,0,0,0,1,1.2,1,false,7));}
     if(para){both(s=>pouch("web",24*s,.5,.04,.12,.1,.5));if(hi)on(1.0,-38,.01,()=>k.box("web",.03,.12,.06,0,0,0));pouch("pack",180,.05,.09,.22,.3,.35);}
@@ -253,7 +254,7 @@ function soldier(n,role,pose,hi=true){if(role==="spy")n="civ";const k=new SKit(n
     on(.58,0,.05,()=>{k.box("canvas",.09,.17,.22,0,0,0);if(hi){k.shade(.8,()=>k.box("canvas",.1,.03,.23,0,.03,0));k.limb("rope",V3(.02,.08,.06),V3(.03,.15,.08),.006,.006,4);}});both(s=>k.band("canvas",[surf(.62,24*s,.012),surf(1.12,90*s,.006),surf(.8,165*s,.006),surf(.6,180,.006)],.03,.005));if(role==="ban"){k.tube("white",[ring(tb+.05,fit,.9,.012),ring(tb+.09,fit,1,.014),ring(tb+.13,fit,.9,.012)],{s:1,n:nT,sd:side});}}
   if(sas&&role==="sasn"&&hi){const P=[];for(let j=0;j<=10;j++){const a=j*36;P.push([surf(1.16+(j%2)*.02,a,.012),.022]);}k.tube("olive",P,{s:1,n:5,loop:1});}
   // ---------- head ----------
-  const tilt=aim?.16:0;k.at(K.hd,Q4().setFromEuler(new THREE.Euler(tilt,aim?-.1:0,run?-.05:pr?.02:aim?-.1:-.04)),()=>{face(k,n,role.length+n.charCodeAt(0),hi);headgear(k,n,role,hi);});
+  const tilt=aim?.16:0;if(bind)k.L=6;k.at(K.hd,Q4().setFromEuler(new THREE.Euler(tilt,aim?-.1:0,run?-.05:pr?.02:aim?-.1:-.04)),()=>{face(k,n,role.length+n.charCodeAt(0),hi);headgear(k,n,role,hi);});
   // ---------- weapon and hands ----------
   let hr,hl,q=Q4(),gp=null;const setG=(p,d,rl=0)=>{gp=p;d=d.normalize();const yv=Math.atan2(-d.z,d.x),pt=Math.asin(d.y);q.setFromEuler(new THREE.Euler(rl,yv,pt,"YZX"));};
   k.L=5;
@@ -279,6 +280,7 @@ function soldier(n,role,pose,hi=true){if(role==="spy")n="civ";const k=new SKit(n
   else if(run){hr=V3(.24,1.04,.2);hl=V3(.3,1.1,-.16);}
   else{hr=V3(.52,1.0,.06);hl=V3(.38,.78,-.14);k.L=0;const a=V3(.54,.07,0),b=V3(.86,1.0,0);k.limb("olive",a,b,.052,.048,hi?16:8);k.limb("olive",b.clone().lerp(a,.06),b,.056,.056,hi?16:8);k.ball("olive",.055,a.x,a.y,0,1,1,1,false,8);k.box("green",.42,.045,.42,.5,.03,0);if(hi)k.box("green",.3,.07,.3,.5,.035,0,0,.78);both(s=>k.limb("steel",V3(.79,.76,0),V3(1.08,.02,.24*s),.015,.013,6));k.limb("steel",V3(.94,.4,-.13),V3(.94,.4,.13),.009,.009,5);k.limb("steel",V3(.72,.74,-.06),V3(.86,.78,.06),.018,.018,6);
     k.tube("olive",[[V3(.6,1.06,.05),.008],[V3(.62,1.04,.05),.036],[V3(.66,1.0,.045),.036],[V3(.7,.955,.04),.012]],{s:1,c0:1,c1:1,n:8});k.box("wood",.5,.22,.26,.35,.11,.55);for(let j=0;j<4;j++)k.limb("olive",V3(.2+j*.1,.2,.55),V3(.2+j*.1,.3,.55),.035,.012,hi?8:5);}
+  if(bind){const a=sh(1).addScaledVector(side,.54),b=sh(-1).addScaledVector(side,-.54);if(g){ /* the gun goes along with the right hand, level and pointing ahead */const iq=q.clone().invert();for(let i=0;i<k.o.length;i+=8)if(k.o[i+7]===5){const v=V3(k.o[i],k.o[i+1],k.o[i+2]).sub(gp).applyQuaternion(iq).add(a).sub(V3(-.02,-.05,.008));k.o[i]=v.x;k.o[i+1]=v.y;k.o[i+2]=v.z;}q=Q4();gp=a.clone().sub(V3(-.02,-.05,.008));}hr=a;hl=b;}
   [0,1].forEach(i=>{const s=i?-1:1,a=sh(s),h=i?hl:hr,U=.29,F=.262;k.L=3+i;const d=h.clone().sub(a);let l=d.length();const M=U+F-.012;let H=h;if(l>M){H=a.clone().add(d.multiplyScalar(M/l));l=M;}const dir=H.clone().sub(a).normalize(),x=(U*U-F*F+l*l)/(2*l),r=Math.sqrt(Math.max(0,U*U-x*x)),pole=pr?V3(-.2,-.5,.8*s):g==="katana"?V3(0,-.4,s):V3(-.25,-1,(i?.35:.7)*s);pole.sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();const e=a.clone().add(dir.clone().multiplyScalar(x)).add(pole.multiplyScalar(r)),b=bulk>1?1.1:1;
     k.tube(top,[[a.clone().addScaledVector(up,.012).addScaledVector(side,-.05*s),.046*b],[a,.07*b,.072*b],[L(a,e,.32),.063*b],[L(a,e,.72),.055*b],[e,.052*b,.05*b,0,.9],[L(e,H,.28),.051*b],[L(e,H,.62),.044*b],[L(e,H,.86),.038*b,.038*b,0,.9]],{w:.05,p:i*3,n:hi?12:8,c0:1,c1:1});
     if(hi&&smock!=="white")k.tube(top,[[L(e,H,.75),.043*b,.043*b,0,.82],[L(e,H,.87),.042*b,.042*b,0,1.08]],{s:1,n:10});

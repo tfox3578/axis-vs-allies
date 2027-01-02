@@ -9,7 +9,7 @@ const LD={
  reach:340,       // how far inland from the water line the battleship's guns may be laid
  off:125,         // the offshore line: the battleship stays this far out
  hqKeep:300,      // and never fires this close to the defender's Corps HQ
- craft:4,         // landing craft the battleship carries
+ craft:4,         // landing craft a troop carrier sends: these go to and fro, a boat can go again when she is back
  craftSp:5.6,     // their speed, map metres a second
  craftVis:70,     // how far the men in a craft see
  well:[5.5,4.4],  // where the load stands in a craft, metres ahead of her middle: the first rank of men, the Corps HQ truck
@@ -150,6 +150,8 @@ function ld_place(g,o){const L=g.ld;if(!L)return;const M=g.M,sg=L.sg,sea=-sg*Mat
   if(c&&!MAPS[M.id].hqE)for(let i=0;i<LD.ring;i++){const a=(i+.5)/LD.ring*6.2832;ld_inland(c.x+Math.cos(a)*LD.ringR,c.y+Math.sin(a)*LD.ringR,a);}
   // the battleship and her boats
   const n=nat(L.att),B0=L.beaches[L.beaches.length>>1],p=ld_in(B0.x,-LD.off),s=nv_ship(L.att,n,"battleship",p.x,p.y,0,{ext:1,ord:{hold:1},...(o.ld&&o.ld.sp?{sp:o.ld.sp}:{})});if(o.ld&&o.ld.shipHp)s.hp=Math.max(200,s.mx*o.ld.shipHp);L.ship=s.id;L.sx=p.x;
+  // every attacker brings one battleship and one troop carrier. The boats come from the carrier, the shells from the battleship
+  ld_all().forEach((Q,i)=>{const b=L.beaches[(L.beaches.length>>1)+[0,1,-1,2,-2][i]]||B0;if(Q!==L){const q=ld_in(b.x,-LD.off);Q.ship=nv_ship(Q.att,nat(Q.att),"battleship",q.x,q.y,0,{ext:1,ord:{hold:1}}).id;}ld_carrier(Q,b.x);});
   G.S[L.att].up=false;links();}
 // the money for the whole landing, after the world war has said what the armies are worth
 function ld_cash(){for(const q of ld_all()){const S=G.S[q.att];S.money=(G.ww?S.money+LD.chest-(WWMONEY==="original"?460:500):LD.chest)+(MAPS[G.M.id].chest||0);}const D1=G.S[G.ld.def];D1.money=Math.max(0,D1.money-LD.headCost);}
@@ -181,7 +183,13 @@ function ld_inTr(x,y){const L=G.ld,T=L&&L.tr;if(!T)return false;for(const q of T
 function ld_inland(x,y,a,kd="inl"){const L=G.ld;if(kd==="inl"&&typeof m2_nmMap==="function"&&m2_nmMap(G.M.id))kd="tui";x=clamp(x,30,W-30);y=clamp(y,30,H-30);for(let t=0;t<16;t++){const X=x+(t?R2(-1,1)*t*9:0),Y=y+(t?R2(-1,1)*t*9:0);if(((G.M.m2||{}).pt||[]).some(p=>(p.k==="grid"||p.k==="paddy")&&Math.abs(p.x-X)<p.w/2+14&&Math.abs(p.y-Y)<p.h/2+14))continue;if(X<24||Y<24||X>W-24||Y>H-24||blk(X,Y)||noBuild(X,Y,6)||nearLane(X,Y,9)||ld_depth(X,Y)<60||G.cities.some(c=>Math.hypot(c.x-X,c.y-Y)<(kd==="atg"?84:54))||G.blds.some(b=>Math.hypot(b.x-X,b.y-Y)<BL[b.k].r+12))continue;const b=addB(L.def,"l"+kd+"_"+(MAPS[G.M.id]?.bs||L.set),X,Y,1);b.nu=1;b.fa=a;b.lb=-1;b.cd=R2(0,1);L.ry[b.id]=+(-a).toFixed(3);return b;}return null;}
 
 // ---------- questions the rest of the game asks ----------
-const ld_shipOf=()=>{const L=G.ld,s=L&&nv_byId(nv_S().ships,L.ship);return nv_live(s)?s:null;};
+const ld_shipOf=(Q=G.ld)=>{const s=Q&&nv_byId(nv_S().ships,Q.ship);return nv_live(s)?s:null;},
+ // the troop carrier of an attacker (a saved battle from before has none: there the battleship still sends the boats)
+ ld_tpOf=(s=G.ld&&G.ld.att)=>{const Q=ld_of(s);if(!Q)return null;if(Q.tp==null)return ld_shipOf();const t=nv_byId(nv_S().ships,Q.tp);return nv_live(t)?t:null;},
+ LD_SEP=116,LD_BIG=1.45; /* metres between the two along the coast; how much larger than in a sea battle they are, to go with the boats */
+// the carrier's measures, for when her model has not been loaded (headless tests, the first moment of a battle)
+function ld_carrier(Q,x){if(!NV.mounts.transport)NV.mounts.transport={"len":150,"beam":21.2,"height":33,"guns":[["dp5",67,12.35,0,0,2.4,1,5.35],["dp5",-67.5,10.14,0,3.142,2.4,1,5.35]],"aa":[[2,4.2,17.44,5.6,-1.57],[2,-14.5,12.84,5.4,-1.8],[1,16.4,16.41,6.2,-0.8],[1,-60.5,10.58,7.4,-1.7],[1,-63.8,10.58,6.63,-1.7],[1,-67.1,10.58,5.65,-1.7],[1,50.5,13.12,7,-1.2],[1,46.6,14.77,3.2,-0.6],[2,4.2,17.44,-5.6,1.57],[2,-14.5,12.84,-5.4,1.8],[1,16.4,16.41,-6.2,0.8],[1,-60.5,10.58,-7.4,1.7],[1,-63.8,10.58,-6.63,1.7],[1,-67.1,10.58,-5.65,1.7],[1,50.5,13.12,-7,1.2],[1,46.6,14.77,-3.2,0.6]]};
+  const s=ld_shipOf(Q);Q.sd=x-LD_SEP>60?-1:1;const p=ld_in(clamp(x,60,W-60),-LD.off-6);const t=nv_ship(Q.att,nat(Q.att),"transport",p.x,p.y,0,{ext:1,ord:{hold:1}});Q.tp=t.id;t.big=LD_BIG;t.hp=t.mx=NV.ships.battleship.hp;t.ark="bb"; /* as hard to sink as the battleship, that used to send the boats */if(s){s.big=LD_BIG;s.x=clamp(x+Q.sd*LD_SEP,60,W-60);s.y=ld_in(s.x,-LD.off).y;if(Q===G.ld)Q.sx=s.x;}}
 // live defences of a beach
 const ld_left=i=>{const o={pil:0,mg:0,cas:0,mor:0,L:[]};for(const b of G.blds){const d=BL[b.k];if(d.ld===1&&b.lb===i&&b.hp>0){o[d.lk]++;o.L.push(b);}}return o;};
 function ld_canPut(s,k,x,y){const L=G.ld;if(s!==L.att||BL[k].ld)return"";for(const b of G.blds)if(BL[b.k].ld===1&&b.hp>0&&Math.hypot(b.x-x,b.y-y)<LD.deny)return"Enemy beach defences are too close. Clear them first";return"";}
@@ -194,13 +202,13 @@ function ld_mines(){const L=G.ld,M=L.mines,P=LD.mine;if(!M||!M.length)return;for
     if(eng&&n&&!(R.tx!=null&&nd>9)){R.mn=(R.mn||0)+.25;if(R.mn>=P.lift){R.mn=0;n.off=2;R.lifted=(R.lifted||0)+1;}}}
   if(M.some(q=>q.off))L.mines=M.filter(q=>!q.off);}
 // the ship feeds the beachhead until the Corps HQ takes over: [money, ammo, oil, regiment slots]
-function ld_econ(s){const L=G.ld;if(!ld_isA(s)||!ld_shipOf())return[0,0,0,0];const up=G.S[s].up;return[LD.ship[0]-(up?0:G.S[s].winc||0),LD.ship[1],LD.ship[2],up?4:LD.cap];}
+function ld_econ(s){const L=G.ld;if(!ld_isA(s)||!ld_tpOf(s))return[0,0,0,0];const up=G.S[s].up;return[LD.ship[0]-(up?0:G.S[s].winc||0),LD.ship[1],LD.ship[2],up?4:LD.cap];}
 // the defender was here first: some of the base already stands when the landing begins
 function ld_head(){const L=G.ld,s=L.def,c=G.blds.find(b=>b.s===s&&b.k==="corps");if(!c)return;const m=L.sg;for(const k of LD.head){let done=0;for(let r=30;r<100&&!done;r+=7)for(let i=0;i<14&&!done;i++){const a=m*Math.PI/2+(i%2?1:-1)*(i>>1)*.42,x=c.x+Math.cos(a)*r,y=c.y+Math.sin(a)*r;if(x<14||y<14||x>W-14||y>H-14||canPut(s,k,x,y))continue;addB(s,k,x,y,1);done=1;}}links();}
 // is the attacker still in the battle? Before the Corps HQ lands: while anything of his is left. After: only while the Corps HQ lives
 function ld_alive(s=G.ld.att){const L=ld_of(s);if(L.hq===3)return false;if(L.hq===2)return G.blds.some(b=>b.s===s&&b.k==="corps")||G.regs.some(R=>R.s===s&&R.k==="#corps");if(L.hq===1)return true;if(G.regs.some(R=>R.s===s&&!isT(R))||G.ld.craft.some(c=>!c.un&&ld_side(c)===s))return true;
   // nobody left ashore: thrown back into the sea, unless the ship can still send a regiment or the way in is already open
-  if(!ld_shipOf())return false;if((L.fw||0)<LD.first.length||G.ld.beaches.some(b=>b.left===0))return true;return Math.min(...ld_kinds(s).map(k=>price(s,k)))<=G.S[s].money;}
+  if(!ld_tpOf(s))return false;if((L.fw||0)<LD.first.length||G.ld.beaches.some(b=>b.left===0))return true;return Math.min(...ld_kinds(s).map(k=>price(s,k)))<=G.S[s].money;}
 // regiments a landing craft can carry: infantry of the Infantry Division HQ (no recon), engineers without their brigade, US Marines without the research
 function ld_kinds(s){const n=nat(s),o=[];for(const k in RG[n]){const r=RG[n][k];if(k==="recon")continue;if(!r.hq.split(" ").includes("inf")||r.m.some(([u])=>UN[n][u].c!=="inf"))continue;if(r.tech&&k!=="mar"&&!has(s,r.tech))continue;if(r.req&&k!=="eng"&&!hasB(s,r.req))continue;o.push(k);}return o;}
 // the first wave costs nothing: as many craft as LD.first names, of those kinds
@@ -213,10 +221,10 @@ function ld_must(){const k=(MAPS[G.M.id]||{}).must;if(!k)return null;const b=G.l
 function ld_no(s,i){const q=ld_of(s),B=G.ld.beaches;if(!q||!B[i])return"";const u=ld_must();if(u){if(u.q===q&&B[i]!==u.b)return"Your army lands at "+u.b.n+(ld_all().length>1?". Your ally takes another beach":"");if(u.q!==q&&B[i]===u.b)return"The "+NAT[nat(u.q.att)].n+" army lands at "+u.b.n+". Pick another beach";}const t=ld_taken(i,s);if(t)return"The "+NAT[nat(t.att)].n+" army lands on the "+B[i].n+" beach. Pick another one";return q.st.sent&&q.cur!==i?"Your army lands on the "+B[q.cur].n+" beach. One beach for each nation":"";}
 function ld_pick(s,i){const L=ld_of(s);if(!L||!G.ld.beaches[i])return"";const e=ld_no(s,i);if(e)return e;L.cur=i;return"";}
 // one craft: a regiment, or the Corps HQ ("#corps", once)
-function ld_send(s,k,i,free){const L0=G.ld,L=ld_of(s);if(!L)return"Only the attacker lands";const ship=ld_shipOf();if(!ship)return"The battleship is lost. No more craft";if(i==null)i=L.cur;const B=L0.beaches[i];if(!B)return"Pick a beach first";const no=ld_no(s,i);if(no)return no;
+function ld_send(s,k,i,free){const L0=G.ld,L=ld_of(s);if(!L)return"Only the attacker lands";const ship=ld_tpOf(s),gs=ld_shipOf(L);if(!ship)return"The troop carrier is lost. No more craft";if(i==null)i=L.cur;const B=L0.beaches[i];if(!B)return"Pick a beach first";const no=ld_no(s,i);if(no)return no;
   if(ld_free(s)<1)return"No landing craft ready";const S=G.S[s];let p=0;
   if(k==="#corps"){if(L.hq)return"The Corps HQ has already been sent";}else{if(!ld_kinds(s).includes(k))return"Landing craft carry infantry only";free=ld_isFree(k,s);p=free?0:price(s,k);if(S.money<p)return"Not enough money";const e=econ(s);if(!G.test&&e.n+L0.craft.filter(c=>ld_side(c)===s&&c.k!=="#corps"&&!c.un).length>=Math.max(e.sl,1))return"Regiment limit reached";}
-  S.money-=p;if(k==="#corps")L.hq=1;else if(free)L.fw=(L.fw||0)+1;L.cur=i;if(!L.st.sent&&L===L0){ship.x=clamp(B.x,60,W-60);ship.y=ld_in(ship.x,-LD.off).y;ship.v=0;} /* the first wave: she is already lying off the beach that was picked */const hw=B.w/2-16,bx=clamp(B.x+((L.lane++*2)%5-2)*hw/2.4+R2(-5,5),B.x-hw,B.x+hw),t=ld_in(bx,-1.5),x0=L===L0?clamp(ship.x+(bx-B.x)*.25,ship.x-40,ship.x+40):bx,y0=(L===L0?ship.y:ld_in(bx,-LD.off).y)+L0.sg*16,a=Math.atan2(t.y-y0,t.x-x0);
+  S.money-=p;if(k==="#corps")L.hq=1;else if(free)L.fw=(L.fw||0)+1;L.cur=i;if(!L.st.sent){ship.x=clamp(B.x,60,W-60);ship.y=ld_in(ship.x,-LD.off-6).y;ship.v=0;if(gs&&gs!==ship){L.sd=ship.x-LD_SEP>60&&(L.sd<0||ship.x+LD_SEP>W-60)?-1:1;gs.x=clamp(ship.x+L.sd*LD_SEP,60,W-60);gs.y=ld_in(gs.x,-LD.off).y;gs.v=0;}} /* the first wave: she is already lying off the beach that was picked, the battleship beside her */const hw=B.w/2-16,bx=clamp(B.x+((L.lane++*2)%5-2)*hw/2.4+R2(-5,5),B.x-hw,B.x+hw),t=ld_in(bx,-1.5),x0=clamp(ship.x+(bx-B.x)*.25,ship.x-30,ship.x+30),y0=ship.y+L0.sg*(ship.k==="transport"?11:16),a=Math.atan2(t.y-y0,t.x-x0);
   const c=nv_ship(s,nat(s),"landing",x0,y0,a,{ext:1,ord:{hold:1}});L0.craft.push({id:c.id,s,k,b:i,st:"in",bx:t.x,by:t.y,t:0,rf:0,un:0,p});L.st.sent++;
   if(!(G.t-(L0.warn[i]||-99)<60)){L0.warn[i]=G.t;if(L0.def==="p")msg("Lookout: landing at the "+B.n+" beach",{x:B.x,y:B.y+L0.sg*20});}return"";}
 // orders to a craft that still has its load: another spot on a beach, or back to the ship
@@ -224,7 +232,7 @@ function ld_redirect(s,id,x,y){const L=G.ld,c=L.craft.find(c=>c.id===id);if(s!==
   let B=null,bd=1e9;for(const b of L.beaches){const d=Math.max(0,Math.abs(x-b.x)-b.w/2);if(d<bd){bd=d;B=b;}}const dp=ld_depth(x,y);if(!B||bd>34||dp<-LD.off-30||dp>B.sand+70)return"Landing craft can only make for a beach";{const e=ld_no(s,B.i);if(e)return e;}
   const hw=B.w/2-16,t=ld_in(clamp(x,B.x-hw,B.x+hw),-1.5);if(c.b!==B.i&&!(G.t-(L.warn[B.i]||-99)<60)){L.warn[B.i]=G.t;if(L.def==="p")msg("Lookout: landing at the "+B.n+" beach",{x:B.x,y:B.y+L.sg*20});}
   c.b=B.i;c.bx=t.x;c.by=t.y;c.st="in";c.rec=0;c.t=0;return"";}
-function ld_recall(s,id){const L=G.ld,c=L.craft.find(c=>c.id===id);if(s!==L.att||!c)return"";if(c.un||c.st==="back")return"This craft is empty";if(c.st==="ramp")return"The ramp is already down";if(!ld_shipOf())return"The battleship is lost";if(c.rec)return"";c.st="out";c.rec=1;c.t=0;return"";}
+function ld_recall(s,id){const L=G.ld,c=L.craft.find(c=>c.id===id);if(s!==L.att||!c)return"";if(c.un||c.st==="back")return"This craft is empty";if(c.st==="ramp")return"The ramp is already down";if(!ld_tpOf(s))return"The troop carrier is lost";if(c.rec)return"";c.st="out";c.rec=1;c.t=0;return"";}
 // back alongside with the men still in her: the regiment is ready again and costs nothing
 function ld_aboard(c){const L=ld_of(ld_side(c)),S=G.S[L.att];if(c.k==="#corps"){L.hq=0;if(L.att==="p")msg("The Corps HQ is back aboard the ship");}else{if(c.p>0)S.money+=c.p;else L.fw=Math.max(0,(L.fw||0)-1);if(L.att==="p")msg(RG[nat(L.att)][c.k].n+" back aboard."+(c.p>0?" "+c.p+" money returned":" It can go again for nothing"));}c.un=2;L.st.back=(L.st.back||0)+1;}
 // the player's order to the guns: an area, a few salvos, then a wait
@@ -234,6 +242,8 @@ function ld_smoke(x,y,r){G.ld.smk.push({x,y,r,t:G.t+30});}
 const ld_inSmoke=b=>G.ld.smk.some(z=>z.t>G.t&&Math.hypot(z.x-b.x,z.y-b.y)<z.r);
 const ld_arc=(b,x,y,h)=>!h||Math.abs(Math.atan2(Math.sin(Math.atan2(y-b.y,x-b.x)-b.fa),Math.cos(Math.atan2(y-b.y,x-b.x)-b.fa)))<=h;
 
+// the battleship of an ally: she fires by herself at defences of her own beach that somebody has spotted
+function ld_support(Q,s,dt){const L=G.ld;if((Q.gt=(Q.gt||0)-dt)>0)return;Q.gt=1.5;const rg=NV.guns.g16.rg*.98;let b=null,bs=-1e9;for(const q of G.blds){const d=BL[q.k];if(!d.ld||q.s!==L.def||q.hp<=0||Q.cur==null||q.lb!==Q.cur)continue;if(!(G.T[L.att[0]].seen[q.id]||sees(L.att,q.x,q.y)))continue;const r=Math.hypot(q.x-s.x,q.y-s.y);if(r>rg||ld_reach(q.x,q.y))continue;const sc=(d.lk==="cas"?260:d.lk==="mg"?140:d.lk==="pil"?60:0)-r*.3-(ownNear(L.att,q.x,q.y,14)?400:0);if(sc>bs){bs=sc;b=q;}}s.ord=b?{hold:1,tg:{t:"b",id:b.id}}:{hold:1};if(!b)s.tg=null;}
 // ---------- one step ----------
 // one round of a burst: the gun walks over the men it is firing at
 function ld_round(b,d,g,dm,N,first){const T=G.regs.find(R=>R.id===b.bt);b.br--;b.cd=b.br>0?g[4]:g[1]*(ld_inSmoke(b)?2:1)*R2(.85,1.2);if(!T||!T.m.length){b.br=0;b.cd=.3;return;}
@@ -243,14 +253,19 @@ function ld_step(dt){let bd0;const L=G.ld,S=nv_S(),ship=ld_shipOf(),att=L.att,de
   // shells about to land clear obstacles
   for(const q of G.shells)if(q.t<=dt)ld_obsBlast(q.x,q.y,q.r||4,q.d||30);for(const q of S.shells)if(q.t<=dt&&q.tg&&q.tg.t!=="s"){const g=NV.guns[q.k];ld_obsBlast(q.tx+q.ox,q.ty+q.oy,g.r||5,g.d);}
   // --- the battleship: along the offshore line toward the work, guns on the order or on what has been spotted
-  if(ship){const B=L.beaches[L.cur??(L.beaches.length>>1)],want=L.bomb.on?L.bomb.x:B.x,dx=clamp(want,60,W-60)-ship.x,v=Math.abs(dx)<6?0:Math.sign(dx)*NV.ships.battleship.sp;ship.v+=clamp(v-ship.v,-dt*.9,dt*.7);ship.x+=ship.v*dt;ship.y+=(ld_in(ship.x,-LD.off).y-ship.y)*Math.min(1,dt);
+  const sail=(s,want,off,sp)=>{const dx=clamp(want,60,W-60)-s.x,v=Math.abs(dx)<6?0:Math.sign(dx)*sp;s.v+=clamp(v-s.v,-dt*.9,dt*.7);s.x+=s.v*dt;s.y+=(ld_in(s.x,off).y-s.y)*Math.min(1,dt);},
+   beside=(Q,s,x)=>{const t=ld_tpOf(Q.att);if(!t||t===s)return x;const k=s.x<t.x?-1:1;return k<0?Math.min(x,t.x-LD_SEP):Math.max(x,t.x+LD_SEP);}; // the battleship keeps to her side of the carrier, out of the way of the boats
+  for(const Q of ld_all()){const t=ld_tpOf(Q.att),s=ld_shipOf(Q),B=L.beaches[Q.cur??(L.beaches.length>>1)];if(t&&t!==s&&Q.cur!=null)sail(t,B.x,-LD.off-6,NV.ships.battleship.sp);
+    if(Q!==L&&s){if(Q.cur!=null)sail(s,beside(Q,s,B.x),-LD.off,NV.ships.battleship.sp);ld_support(Q,s,dt);}
+    if(!t&&Q.tp!=null&&!Q.tsunk){Q.tsunk=1;msg(Q.att==="p"?"Your troop carrier is sunk. No more landing craft will come":tm(Q.att)==="p"?"Your ally's troop carrier is sunk":"The enemy troop carrier is sunk. No more landing craft will come",null);}}
+  if(ship){const B=L.beaches[L.cur??(L.beaches.length>>1)];sail(ship,beside(L,ship,L.bomb.on?L.bomb.x:B.x),-LD.off,NV.ships.battleship.sp);
     L.gt=(L.gt||0)-dt;const rg=NV.guns.g16.rg*.98,M=nv_M(ship);
     if(L.bomb.on){let f=0;ship.g.forEach((m,i)=>{if(NV.gunOf(ship.k,M.guns[i][0])==="g16"&&m.rc>.9&&!m._f){m._f=1;f++;}else if(m.rc<.5)m._f=0;});L.bomb.f+=f;const nt=ship.g.filter((m,i)=>NV.gunOf(ship.k,M.guns[i][0])==="g16"&&!m.off).length||1;if(L.bomb.f>=LD.bomb.n*nt||G.t>L.bomb.end)L.bomb.on=0;
       else if(L.gt<=0){L.gt=1;const a=R2(0,6.28),r=Math.sqrt(Math.random())*LD.bomb.r;ship.ord={hold:1,tg:{t:"g",x:L.bomb.x+Math.cos(a)*r,y:L.bomb.y+Math.sin(a)*r}};ship.tg=ship.ord.tg;}}
     else if(L.gt<=0){L.gt=1.5;let b=null,bs=-1e9;for(const q of G.blds){const d=BL[q.k];if(!d.ld||q.s!==def||q.hp<=0)continue;if(!(G.T[att[0]].seen[q.id]||sees(att,q.x,q.y)))continue;const r=Math.hypot(q.x-ship.x,q.y-ship.y);if(r>rg||ld_reach(q.x,q.y))continue;
         const sc=(d.lk==="cas"?260:d.lk==="mg"?140:d.lk==="pil"?60:0)+(q.lb===L.cur?120:0)-r*.3-(ownNear(att,q.x,q.y,14)?400:0)+(ship.tg&&ship.tg.id===q.id?60:0);if(sc>bs){bs=sc;b=q;}}
       ship.ord=b?{hold:1,tg:{t:"b",id:b.id}}:{hold:1};if(!b)ship.tg=null;}}
-  else if(!L.sunk){L.sunk=1;msg(att==="p"?"Your battleship is sunk. No more landing craft will come":"The enemy battleship is sunk",null);ev("ldsunk",{});}
+  else if(!L.sunk){L.sunk=1;msg(att==="p"?L.tp!=null?"Your battleship is sunk. No more shells from the sea, but the landing craft keep coming":"Your battleship is sunk. No more landing craft will come":"The enemy battleship is sunk",null);ev("ldsunk",{});}
   nv_step(dt);
   // --- landing craft
   for(const c of L.craft){const s=nv_byId(S.ships,c.id),cs=ld_side(c),Q=ld_of(cs)||L;if(!nv_live(s)){c.dead=1;if(!c.un){Q.st.lostR++;if(c.k==="#corps"){Q.hq=3;msg(cs==="p"?"The craft with your Corps HQ is lost. The landing has failed":tm(cs)==="p"?"Your ally's Corps HQ went down with its craft":"The enemy Corps HQ went down with its craft");}else if(cs==="p")msg("Landing craft lost with its "+RG[nat(cs)][c.k].n.toLowerCase());}Q.st.lostC++;Q.pool.at.push(G.t+LD.spare);continue;}
@@ -261,7 +276,7 @@ function ld_step(dt){let bd0;const L=G.ld,S=nv_S(),ship=ld_shipOf(),att=L.att,de
     if(c.st==="in"){const q=Math.hypot(c.bx-s.x,c.by-s.y),lead=q<4?0:clamp((q-4)*.6,0,18);/* the last metres square on to the beach */if(go(c.bx,c.by-L.sg*lead,LD.craftSp*(c.k==="#corps"?LD.hqSp:1))&&q<1.25){c.st="ramp";c.t=0;}}
     else if(c.st==="ramp"){{const da=Math.atan2(L.sg,0)-s.a;s.a+=clamp(Math.atan2(Math.sin(da),Math.cos(da)),-1.2*dt,1.2*dt);} /* aground: she swings square on to the beach as the ramp goes down */c.rf=Math.min(1,c.t/1.2);if(c.t>=1.2&&!c.un)ld_unload(c,s);if(c.un&&c.t>=c.done){c.st="back";c.t=0;}}
     else if(c.st==="back"){c.rf=Math.max(0,1-c.t/1.5);const p=ld_in(c.bx,-24);if(go(p.x,p.y,3.2,1)||c.t>12){c.st="out";c.t=0;}}
-    else{const sh=ld_shipOf(),tx=sh&&Q===L?sh.x+R2(-1,1):s.x,ty=sh&&Q===L?sh.y+L.sg*15:ld_in(s.x,-LD.off-40).y;if(c.rec&&!sh&&!c.un){c.rec=0;c.st="in";c.t=0;continue;} /* no ship to go back to: she lands after all */if(go(tx,ty,LD.craftSp*(c.rec&&c.k==="#corps"?LD.hqSp:1))||c.t>(c.rec?300:90)){c.dead=1;s.gone=1;Q.pool.at.push(G.t+LD.turn);if(c.rec&&!c.un)ld_aboard(c);}}}
+    else{const sh=ld_tpOf(cs),tx=sh?sh.x+R2(-1,1):s.x,ty=sh?sh.y+L.sg*(sh.k==="transport"?12:15):ld_in(s.x,-LD.off-40).y;if(c.rec&&!sh&&!c.un){c.rec=0;c.st="in";c.t=0;continue;} /* no ship to go back to: she lands after all */if(go(tx,ty,LD.craftSp*(c.rec&&c.k==="#corps"?LD.hqSp:1))||c.t>(c.rec?300:90)){c.dead=1;s.gone=1;Q.pool.at.push(G.t+LD.turn);if(c.rec&&!c.un)ld_aboard(c);}}}
   if(L.craft.some(c=>c.dead))L.craft=L.craft.filter(c=>!c.dead);
   // --- shells of the casemates in flight
   for(const q of L.sh){q.t-=dt;if(q.t>0)continue;q.done=1;const s=nv_byId(S.ships,q.id);if(q.hit&&nv_live(s)){const M=nv_M(s),lx=R2(-.4,.4)*M.len,lz=R2(-.3,.3)*M.beam,[x,y]=nv_at(s,lx,lz);nv_damage(s,q.d,"land",{lx,lz});nv_ev("hit",{x,y,sz:.45,id:s.id,lx,lz});}else nv_ev("splash",{x:q.x,y:q.y,sz:.45});}
@@ -272,7 +287,7 @@ function ld_step(dt){let bd0;const L=G.ld,S=nv_S(),ship=ld_shipOf(),att=L.att,de
       if(p){b.cd=K.aa[1]*R2(.85,1.15);b.ta=Math.atan2(p.y-b.y,p.x-b.x);b.fx=G.t;b.up=1;ev("aa",{x:b.x+Math.cos(b.ta)*2.5,y:b.y+Math.sin(b.ta)*2.5,tx:p.x,ty:p.y,k:d.lk});if(Math.random()<K.aa[3])hitP(p,K.aa[0]+(has(b.s,"prox")?10:0),b.s);continue;}if(!g[0]){b.cd=.3;continue;}b.up=0;}
     if(d.lk==="cas"){ // craft first, then the ship, then men on the sand
       let T=null,bd=K.craft[2];if(!(b.m2t==="bat"&&m2_nmMap(G.M.id))/* the cliff battery of Normandy fires at the ships and the beaches, not at landing craft */)for(const c of L.craft){const s=nv_byId(S.ships,c.id);if(!nv_live(s)||c.st==="out"&&c.t>6&&!c.rec)continue;const q=Math.hypot(s.x-b.x,s.y-b.y);if(q<bd&&ld_arc(b,s.x,s.y,K.arc)){bd=q;T=s;}}
-      const sh=!T&&ship&&Math.hypot(ship.x-b.x,ship.y-b.y)<K.ship[2]&&ld_arc(b,ship.x,ship.y,K.arc+.25)?ship:null;
+      const can=s=>s&&Math.hypot(s.x-b.x,s.y-b.y)<K.ship[2]&&ld_arc(b,s.x,s.y,K.arc+.25),sh=T?null:ld_all().map(Q=>ld_shipOf(Q)).find(can)||ld_all().map(Q=>ld_tpOf(Q.att)).find(can)||null;
       if(T||sh){const s=T||sh,P=T?K.craft:K.ship,q=Math.hypot(s.x-b.x,s.y-b.y),hit=Math.random()<P[1]*(smk?.4:1)*(T&&Math.abs(s.v)<1?1.5:1),a=R2(0,6.28),e=T?R2(3,11):R2(20,60);b.ta=Math.atan2(s.y-b.y,s.x-b.x);b.fx=G.t;L.sh.push({t:q/95,id:s.id,hit,d:P[0]*(.45+.55*b.hp/d.hp),x:s.x+Math.cos(a)*e,y:s.y+Math.sin(a)*e});ev("shot",{x:b.x+Math.cos(b.ta)*8,y:b.y+Math.sin(b.ta)*8,tx:s.x,ty:s.y,w:"h",c:"bld",n:N,d:dm,z:2,ld:1,hw:1});continue;}
       let R=null;bd=rg;for(const q of G.regs)if(en(q.s,b.s)&&!(q.fly>0)){const e=D(q,b);if(e<bd&&e>14&&sees(b.s,q.x,q.y)&&ld_arc(b,q.x,q.y,K.arc)&&!ownNear(b.s,q.x,q.y,10)){bd=e;R=q;}}
       if(R){const m=R.m[Math.floor(Math.random()*R.m.length)];b.ta=Math.atan2(m.y-b.y,m.x-b.x);b.fx=G.t;const fl=.5+bd/110;G.shells.push({s:b.s,x:m.x+R2(-5,5),y:m.y+R2(-5,5),fx:b.x,fy:b.y,t:fl,T:fl,r:6,d:dm,ty:"e",mor:.8});ev("shot",{x:b.x+Math.cos(b.ta)*8,y:b.y+Math.sin(b.ta)*8,tx:m.x,ty:m.y,w:"h",c:"bld",n:N,d:dm,z:2,hw:1});}else b.cd=.4;continue;}
@@ -280,7 +295,7 @@ function ld_step(dt){let bd0;const L=G.ld,S=nv_S(),ship=ld_shipOf(),att=L.att,de
       if(!R){b.br=0;b.cd=.5;continue;}if(!(b.br>0)){b.br=g[3];b.bt=R.id;}b.br--;b.cd=b.br>0?g[4]:g[1]*(smk?2:1);const m=R.m[Math.floor(Math.random()*R.m.length)],q=Math.hypot(m.x-b.x,m.y-b.y),fl=1.5+q/70,e=R.tx!=null?7:4.5;b.ta=Math.atan2(m.y-b.y,m.x-b.x);b.fx=G.t;
       G.shells.push({s:b.s,x:m.x+R2(-e,e),y:m.y+R2(-e,e),fx:b.x,fy:b.y,t:fl,T:fl,r:5.5,d:dm,ty:"e",mor:.9});ev("shot",{x:b.x,y:b.y,tx:m.x,ty:m.y,w:"m",c:"bld",n:N,d:dm,z:1.6,mortar:1});continue;}
     if(d.lk==="atg"||d.lk==="f88"){let T=null,bd=rg,M0=null;for(const R of G.regs)if(en(R.s,b.s)&&!(R.fly>0)&&sees(b.s,R.x,R.y))for(const m of R.m)if(m.c!=="inf"){const q=Math.hypot(m.x-b.x,m.y-b.y)+(m.c==="tank"?-15:0);if(q<bd){bd=q;T=R;M0=m;}}
-      if(T){b.ta=Math.atan2(M0.y-b.y,M0.x-b.x);/* only the gun turns, not its pit */b.fx=G.t;if(Math.random()<.75)hurtM(T,M0,dm,"s",{s:b.s,fx:b.x,fy:b.y});ev("shot",{x:b.x+Math.cos(b.ta)*4,y:b.y+Math.sin(b.ta)*4,tx:M0.x,ty:M0.y,w:"h",c:"bld",n:N,d:dm,z:1.6});}else b.cd=.5;continue;}
+      if(T){b.ta=Math.atan2(M0.y-b.y,M0.x-b.x);/* only the gun turns, not its pit */b.fx=G.t;if(Math.random()<.75)hurtM(T,M0,dm,"s",{s:b.s,fx:b.x,fy:b.y});ev("shot",{x:b.x+Math.cos(b.ta)*(typeof m2_nm==="function"&&m2_nm(b)==="nat"?5.4:4),y:b.y+Math.sin(b.ta)*(typeof m2_nm==="function"&&m2_nm(b)==="nat"?5.4:4),tx:M0.x,ty:M0.y,w:"h",c:"bld",n:N,d:dm,z:1.6});}else b.cd=.5;continue;}
     if(K.tk){let T=null,bd=1e9,M0=null;for(const R of G.regs)if(en(R.s,b.s)&&!(R.fly>0)&&D(R,b)<rg+30&&sees(b.s,R.x,R.y))for(const m of R.m){const e=Math.hypot(m.x-b.x,m.y-b.y),q=e-(m.c!=="inf"?25:0);if(e<rg&&q<bd&&ld_arc(b,m.x,m.y,K.arc)&&sightOK(b.x,b.y,m.x,m.y,FCLOSE*1.5)){bd=q;T=R;M0=m;}}
       if(!T){b.cd=.4;continue;}b.cd*=R2(.85,1.15);b.ta=Math.atan2(M0.y-b.y,M0.x-b.x);b.fx=G.t;const o={s:b.s,fx:b.x,fy:b.y},v=M0.c!=="inf",ih=v?1.5:.4,ix=M0.x-Math.cos(b.ta)*(v?1.4:0),iy=M0.y-Math.sin(b.ta)*(v?1.4:0),q=Math.hypot(M0.x-b.x,M0.y-b.y);
       hurtM(T,M0,dm,"s",{...o,blast:!v});for(const e of T.m)if(e!==M0&&!e.dead&&Math.hypot(e.x-M0.x,e.y-M0.y)<K.tk)hurtM(T,e,dm*.45,"s",{...o,blast:1});
@@ -314,11 +329,11 @@ function ld_ai(s){const L=G.ld;if(ld_isA(s))return ld_aiAtt(s);if(tm(s)!==tm(L.a
 function ld_choose(s,not){const L=G.ld,nom=[0,2.6,6.3,11.1],base=LD.pick;let b=null,bs=-1e9;
   const u=ld_must();if(u&&u.q===ld_of(s))return u.b.i;for(const B of L.beaches){if(B.i===not||ld_taken(B.i,s)||u&&B===u.b)continue;const l=ld_left(B.i),str=l.pil*.5+l.mg+l.cas*2.2+l.mor*.6,towns=G.cities.filter(q=>Math.hypot(q.x-B.x,q.y-B.y)<330).length,same=L.beaches.filter(q=>q.lv===B.lv).length,
       sc=(MAPS[G.M.id].like?MAPS[G.M.id].like(B):0)+Math.log(base[B.lv]/same)-.25*(str-nom[B.lv])+.1*towns-Math.log(-Math.log(Math.random()||1e-9))*(G.diff==="easy"?1.5:1);if(sc>bs){bs=sc;b=B;}}return b?b.i:0;}
-function ld_aiAtt(s){const L0=G.ld,L=ld_of(s),A=G.ai[s],S=G.S[s],P=LD.ai[G.diff]||LD.ai.normal,ship=ld_shipOf(),corps=G.blds.find(b=>b.s===s&&b.k==="corps"),up=corps&&!corps.un;
+function ld_aiAtt(s){const L0=G.ld,L=ld_of(s),A=G.ai[s],S=G.S[s],P=LD.ai[G.diff]||LD.ai.normal,ship=ld_tpOf(s),corps=G.blds.find(b=>b.s===s&&b.k==="corps"),up=corps&&!corps.un;
   if(L!==L0&&L.cur==null&&!L0.st.sent&&G.t<120)return true; /* the ally waits until the leader has picked his beach */
   if(L.cur==null||!L.st.sent&&ld_taken(L.cur,s)){L.cur=ld_choose(s);L.st.pick.push(L.cur);A.lw=G.t+4;}const B=L0.beaches[L.cur],left=ld_left(B.i),me=G.regs.filter(R=>R.s===s&&!R.fake),army=me.filter(R=>!isT(R));
   // the guns: a casemate or bunker of the beach in hand, away from own men
-  if(ship&&L===L0&&L0.bomb.cd<=G.t&&!L0.bomb.on&&(G.diff!=="easy"||G.t>60)){const T=left.L.filter(b=>!ownNear(s,b.x,b.y,26)).sort((a,b)=>(BL[b.k].lk==="cas")-(BL[a.k].lk==="cas")||a.hp-b.hp)[0];if(T)ld_bombard(s,T.x+R2(-4,4),T.y+R2(-4,4));}
+  if(ld_shipOf()&&L===L0&&L0.bomb.cd<=G.t&&!L0.bomb.on&&(G.diff!=="easy"||G.t>60)){const T=left.L.filter(b=>!ownNear(s,b.x,b.y,26)).sort((a,b)=>(BL[b.k].lk==="cas")-(BL[a.k].lk==="cas")||a.hp-b.hp)[0];if(T)ld_bombard(s,T.x+R2(-4,4),T.y+R2(-4,4));}
   if(up){if(ship&&G.t>=(A.lw||0)&&ld_free(s)>0&&S.money>=price(s,"inf")+120&&army.length<Math.min(14,econ(s).sl)&&ld_kinds(s).includes("inf")){ld_send(s,ld_kinds(s).includes("mar")?"mar":"inf",L.cur);A.lw=G.t+12;}return false;}
   // the first wave is free; after it, craft go in as fast as they come back and money allows
   if(ship&&G.t>=(A.lw||0)){if(!A.l1){let n=0;for(const k of LD.first)if(!ld_send(s,k,L.cur,1))n++;if(n)A.l1=1;A.lw=G.t+3;}

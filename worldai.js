@@ -96,7 +96,7 @@ function wAI2(n){
     for(const a of army.filter(a=>a.r===cap).sort((a,b)=>wPow([b])-wPow([a]))){if(need<=0)break;stay.add(a.id);need-=wPow([a],1);}
     if(need>0&&((dng.get(cap)||0)>0||P.hold))for(const a of army.filter(a=>a.r!==cap).sort((a,b)=>wPow([b])-wPow([a]))){if(need<=0)break;const o=wReach(a).get(cap);if(!o||o.hos)continue;stay.add(a.id);wEnter([a],cap);need-=wPow([a],1);}}
   // ---- the battle of the turn
-  const val=r=>{let v=wSea(r)?1.5:wVal(r,n)+1.5+(R[r].o===n?4:wT(R[r].o)===t?2.5:0);v+=goal.get(r)||0;if(WORD.some(k=>WCAP[k]===r))v+=24;const th=P.Th[wTh(r)];
+  const val=r=>{let v=wSea(r)?1.5+1.6*Math.min(4,WS.ar.filter(a=>a.r===r&&!WSHP[a.k]&&wFoe(a.n,n)).length)/* transports to sink */:wVal(r,n)+1.5+(R[r].o===n?4:wT(R[r].o)===t?2.5:0);v+=goal.get(r)||0;if(WORD.some(k=>WCAP[k]===r))v+=24;const th=P.Th[wTh(r)];
       // beating the armies that press on the capital, or on a front that is giving way
       if(R[cap].a.includes(r))v+=8;if(th.lost)v+=2;if(P.ob&&!wSea(r))v+=Math.max(0,5-P.ob[r])*1.1;return v;};
   let B=null,bs=0;const T=new Map();for(const a of free)if(!stay.has(a.id)&&!a.mv)for(const[q,o]of wReach(a))if(o.hos&&!o.nb&&wLean(n,a,q)){if(!T.has(q))T.set(q,[]);T.get(q).push(a);}

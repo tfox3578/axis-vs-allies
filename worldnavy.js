@@ -14,7 +14,8 @@ const wHp=a=>a.hp??1,WMEND=1/3,wHurt=(a,d)=>{a.hp=Math.max(.05,Math.round((wHp(a
 const wShips=(z,f)=>WS.ar.filter(a=>a.r===z&&WSHP[a.k]&&(!f||f(a))),
  // who a fight is about in a place: ships at sea, armies on land
  wDef=(r,n)=>WS.ar.filter(a=>a.r===r&&wFoe(a.n,n)&&(!wSea(r)||WSHP[a.k])),
- wCargo=(z,n)=>WS.ar.filter(a=>a.r===z&&a.n===n&&!WSHP[a.k]),wCapy=L=>L.reduce((t,a)=>t+(WSHP[a.k]?WSHP[a.k].cap:0),0),
+ wCargo=(z,n)=>WS.ar.filter(a=>a.r===z&&a.n===n&&!WSHP[a.k]),// every army at sea has a troop transport of its own (free). They need a warship of their nation with them: one is enough for any number
+ wCapy=L=>L.some(a=>WSHP[a.k])?99:0,
  wFree=(z,n)=>wCapy(wShips(z,a=>a.n===n))-wCargo(z,n).length,
  // may armies of n cross this zone? A ship of their side is there and none of the enemy's
  wHeld=(z,n)=>{let ok=0;for(const a of WS.ar)if(a.r===z&&WSHP[a.k]){if(wFoe(a.n,n))return false;ok=1;}return!!ok;},
@@ -23,8 +24,11 @@ const wShips=(z,f)=>WS.ar.filter(a=>a.r===z&&WSHP[a.k]&&(!f||f(a))),
  wLanes=n=>WLN.filter(z=>wLaneOf(wR(z))===n).length,
  wBases=n=>Object.keys(WNB).map(wR).filter(i=>WS.own[i]===n);
 function wFleets(){if(wNav())for(const n0 in WFLT)for(const q of WFLT[n0].split(";")){const n=wNa(n0),[r,L]=q.split(":");let i=wR(r);if(!wSea(i))i=WD.R[i].a.find(wSea);if(!WS.own.some(o=>o===n))continue;const z=wShips(i,a=>wFoe(a.n,n)).length?null:i;if(z!=null)for(const k of L.split(","))wArmy(n,z,k,0);}WS.nv=1;WS.bq=[];}
-// the armies that go along when these ships leave: as many as they can carry
-function wWith(L){const S=L.filter(wShp);if(!S.length)return L;const out=[...L];for(const z of new Set(S.map(a=>a.r)))for(const n of new Set(S.filter(a=>a.r===z).map(a=>a.n))){const c=wCapy(S.filter(a=>a.r===z&&a.n===n));out.push(...wCargo(z,n).filter(a=>!out.includes(a)).slice(0,c));}return out;}
+// the transports that go along when these ships leave: all of them, unless a warship of their nation stays behind to guard them
+function wWith(L){const S=L.filter(wShp);if(!S.length)return L;const out=[...L];for(const z of new Set(S.map(a=>a.r)))for(const n of new Set(S.filter(a=>a.r===z).map(a=>a.n)))if(!wShips(z,a=>a.n===n&&!L.includes(a)).length)out.push(...wCargo(z,n).filter(a=>!out.includes(a)));return out;}
+// the transports that are in a battle at sea: those that sail with the attackers, and all that lie with the defenders
+const wTps=(L,z)=>{if(z==null)return wWith(L).filter(a=>!WSHP[a.k]&&wSea(a.r));const N=new Set(L.map(a=>a.n));return WS.ar.filter(a=>a.r===z&&!WSHP[a.k]&&N.has(a.n));},
+ WTPV=5; /* what the guns of one transport add, in money of warships */
 // armies in the water without a ship are lost
 function wDrown(z){if(!wSea(z))return 0;let k=0;for(const n of new Set(WS.ar.filter(a=>a.r===z).map(a=>a.n))){const C=wCargo(z,n).sort((a,b)=>wPow([a])-wPow([b]));let o=C.length-wCapy(wShips(z,a=>a.n===n));while(o-->0){wKill(C.shift());k++;}}return k;}
 const wFallTo=(z,n)=>WD.R[z].a.filter(q=>wSea(q)&&!wShut(n,z,q)&&!wShips(q,a=>wFoe(a.n,n)).length).sort((a,b)=>wShips(b,s=>s.n===n).length-wShips(a,s=>s.n===n).length||WD.R[b].a.filter(i=>WS.own[i]===n).length-WD.R[a].a.filter(i=>WS.own[i]===n).length)[0];
@@ -34,14 +38,17 @@ function wRetreat(L,z){let ok=true;for(const n of new Set(L.map(a=>a.n))){const 
 // destroyers hold their own against big ships), what a special ship is worth, and a little extra for every further type in a fleet
 const WSMU={bb:{bb:1,cv:.79,ca:1.26,dd:1.07},cv:{bb:1.27,cv:1,ca:1.05,dd:.97},ca:{bb:.8,cv:.95,ca:1,dd:1.24},dd:{bb:.93,cv:1.03,ca:.8,dd:1}},WSSP={bb:1.78,cv:1.66,ca:2.14,dd:1};
 function wSeaVal(A,B){const w=a=>WSHP[a.k].p*(a.sp?WSSP[a.k]:1)*(.3+.7*wHp(a))*wOrg(a.n)*(wVT(a.n)&&B.some(b=>b.k==="cv")?1.05:1),S=L=>{const o={};for(const a of L)if(WSHP[a.k])o[a.k]=(o[a.k]||0)+w(a);return o;},a=S(A),b=S(B),tb=Object.values(b).reduce((x,y)=>x+y,0)||1;let v=0;for(const i in a)for(const j in b)v+=a[i]*b[j]/tb*WSMU[i][j];return v*(1+.057*(Object.keys(a).length-1));}
-const wSeaOdds=(A,D)=>{const a=wSeaVal(A,D),d=wSeaVal(D,A);return a<=0?0:d<=0?1:Math.min(.98,Math.max(.02,1/(1+Math.pow(d/a,4.2))));};
+const wSeaOdds=(A,D)=>{const a=wSeaVal(A,D)+WTPV*wTps(A).length,d=wSeaVal(D,A)+(D.length?WTPV*wTps(D,D[0].r).length:0);return a<=0?0:d<=0?1:Math.min(.98,Math.max(.02,1/(1+Math.pow(d/a,4.2))));};
 // a battle at sea settled at once. Every ship is hit or not by itself, and what is sunk is gone
-function wSeaRes(A,D,z,win){const pa=wSeaVal(A,D),pd=wSeaVal(D,A),nm=WD.R[z].n,an=A[0].n,dn=D[0].n,W=win?A:D,L=win?D:A,k=Math.min(1,(win?pd/Math.max(1,pa):pa/Math.max(1,pd))),sunk=[0,0],from=new Set(A.map(a=>a.r));
+function wSeaRes(A,D,z,win){const TA=wTps(A),TD=wTps(D,z),tl=[0,0];A=A.filter(wShp);D=D.filter(wShp);const pa=wSeaVal(A,D),pd=wSeaVal(D,A),nm=WD.R[z].n,an=A[0].n,dn=D[0].n,W=win?A:D,L=win?D:A,k=Math.min(1,(win?pd/Math.max(1,pa):pa/Math.max(1,pd))),sunk=[0,0],from=new Set(A.map(a=>a.r));
   const roll=(S,p,j)=>{for(const a of S.slice())if(Math.random()<p*WSHP[a.k].sink*(1.7-.7*wHp(a))){sunk[j]++;if(a.sp)wPrize(a,(S===A?D:A)[0].n);wKill(a);}else wHurt(a,(j?.3+Math.random()*.4:(.08+Math.random()*.42)*Math.pow(k,.8)));};roll(L,.62,1);roll(W,.42*Math.pow(k,1.2),0);
+  // transports: slow and thin, but behind the warships
+  const tr=(T,p,j)=>{for(const a of T)if(Math.random()<p){tl[j]++;wKill(a);}};tr(win?TD:TA,.4,1);tr(win?TA:TD,.14*k,0);const lv=T=>T.filter(a=>WS.ar.includes(a)).length,w0=[lv(win?TA:TD),lv(win?TD:TA)];
   const Lv=L.filter(a=>WS.ar.includes(a)),Wv=W.filter(a=>WS.ar.includes(a));let out=0;
-  if(win){if(Lv.length&&!wRetreat(Lv,z)){out=1;sunk[1]+=Lv.length;}wDrown(z);if(Wv.length)wEnter(Wv,z);}else for(const a of Lv)a.mv=1;
-  for(const f of from)wDrown(f);wDrown(z);const s=(n,c)=>c?NAT[n].n+" loses "+c+" ship"+(c>1?"s":""):"";
-  wLog((win?NAT[an].n+" wins the battle in the "+nm:NAT[dn].n+" holds the "+nm+" against "+NAT[an].n)+". "+([s(win?an:dn,sunk[0]),s(win?dn:an,sunk[1])].filter(Boolean).join(", ")||"No ship is lost")+(out?", surrounded with nowhere to go":""),z);WS.bat=1;WS.un=[];return{w:sunk[0],l:sunk[1],out};}
+  if(win){if(Lv.length&&!wRetreat(Lv,z)){out=1;sunk[1]+=Lv.length;}wDrown(z);if(Wv.length)wEnter([...Wv,...TA.filter(a=>WS.ar.includes(a))],z);}else for(const a of Lv)a.mv=1;
+  for(const f of from)wDrown(f);wDrown(z);tl[0]+=w0[0]-lv(win?TA:TD);tl[1]+=w0[1]-lv(win?TD:TA);
+  const tt=(n,c)=>c?NAT[n].n+" loses "+c+(c>1?" armies with their transports":" army with its transport"):"",s=(n,c)=>c?NAT[n].n+" loses "+c+" ship"+(c>1?"s":""):"";
+  wLog((win?NAT[an].n+" wins the battle in the "+nm:NAT[dn].n+" holds the "+nm+" against "+NAT[an].n)+". "+([s(win?an:dn,sunk[0]),s(win?dn:an,sunk[1]),tt(win?an:dn,tl[0]),tt(win?dn:an,tl[1])].filter(Boolean).join(", ")||"No ship is lost")+(out?", surrounded with nowhere to go":""),z);WS.bat=1;WS.un=[];return{w:sunk[0],l:sunk[1],out};}
 // ---------- shipyards: paid at once, ready after some turns, in the waters off the base that built her ----------
 const wShCost=(k,sp)=>sp?WSPP[k]:WSHP[k].p;
 // special ships: named, one of each per war (WS.sp notes those laid down), three turns to build, never replaced once sunk. Whoever sinks one gets a reward
@@ -65,6 +72,6 @@ function wAIsea(n,used,D){if(!wNav())return;const Z=new Map();for(const a of WS.
   const need=new Map(),cap=WCAP[n];for(const a of WS.ar)if(a.n===n&&!WSHP[a.k]&&a.k!=="def"&&!wSea(a.r))for(const q of WD.R[a.r].a)if(wSea(q)&&D[q]<D[a.r]-.05)need.set(q,(need.get(q)||0)+1);
   for(const[z,F]of Z){const c=wCargo(z,n).length,split=!c&&F.length>3&&Math.random()<.35?[F.slice(0,F.length>>1),F.slice(F.length>>1)]:[F];
     for(const S of split){const me=wPow(S,1),opt=[[z,null],...[...wReach(S.reduce((a,b)=>a))].filter(([,o])=>!o.hos)].map(([q])=>q);let b=z,bs=-1e9;for(const q of opt){const foe=WD.R[q].a.concat(...WD.R[q].a.filter(wSea).map(i=>WD.R[i].a)).filter((v,i,A)=>wSea(v)&&A.indexOf(v)===i).reduce((t,i)=>t+wPow(wShips(i,a=>wFoe(a.n,n)),0),0),fr=wPow(wShips(q,a=>!wFoe(a.n,n)&&!S.includes(a)),1);
-        let v=-Math.max(0,foe*.75-me-fr)*.09+Math.random()*.6;if(c)v+=-D[q]*3.2+(WD.R[q].a.some(i=>!wSea(i)&&(wFoe(WS.own[i],n)||WS.own[i]==="ind"))?1.4:0);else v+=Math.min(3,Math.max(0,(need.get(q)||0)-Math.max(0,wFree(q,n)-(q===z?wCapy(S):0))))*1.5-Math.min(9,D[q])*.12;
+        let v=-Math.max(0,foe*.75-me-fr)*(c?.14:.09)+Math.random()*.6;/* transports are kept out of harm's way */if(c)v+=-D[q]*3.2+(WD.R[q].a.some(i=>!wSea(i)&&(wFoe(WS.own[i],n)||WS.own[i]==="ind"))?1.4:0);else v+=Math.min(3,Math.max(0,(need.get(q)||0)-Math.max(0,wFree(q,n)-(q===z?wCapy(S):0))))*1.5-Math.min(9,D[q])*.12;
         if(WLN.includes(WD.R[q].n)&&!wShips(q,a=>!wFoe(a.n,n)&&!S.includes(a)).length)v+=c?.5:1.7;if(WD.R[cap].a.includes(q)&&foe>0)v+=1.6;if(S.some(a=>wHp(a)<=WLIGHT))v+=wPort(q,n)?3.2:WD.R[q].a.some(i=>wSea(i)&&wPort(i,n))?1.2:0;if(v>bs){bs=v;b=q;}}
       if(b!==z)wEnter(S,b);}}}

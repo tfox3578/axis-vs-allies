@@ -64,7 +64,7 @@ MISSIONS.push(
  tick(h,dt){const S=G.mis.d,c=h.city("Bastogne");S.lost=c.o&&c.o!=="p"?(S.lost||0)+dt:0;if(G.t<600)for(const n of["Bourcy","Wardin","Bertogne","Champs"])S.v[n]=h.city(n).o!=="p"?(S.v[n]||0)+dt:0;}},
 // ================= D-Day =================
 {id:"dday",n:"D-Day",d:"6 June 1944",s:"Land at Omaha, get up the bluffs and open the way inland.",ar:.52,
- b:["Omaha is six kilometers of open sand under a wall of bluffs, and the bombers have missed it. The bunkers at the exits are still alive.","Your battleship carries the landing craft. Use her guns, land infantry and engineers first, and clear the bunkers at an exit before anything drives through. The Corps HQ can only come ashore once, and it can't unpack near a living bunker.","The big guns on the cliff to the east shell every beach they can see. The Rangers have asked for them."],
+ b:["Omaha is six kilometers of open sand under a wall of bluffs, and the bombers have missed it. The bunkers at the exits are still alive.","Your troop carrier sends the landing craft, and the battleship covers them. Use her guns, land infantry and engineers first, and clear the bunkers at an exit before anything drives through. The Corps HQ can only come ashore once, and it can't unpack near a living bunker.","The big guns on the cliff to the east shell every beach they can see. The Rangers have asked for them."],
  o:{n:"us",g:1,map:"ld_dday",slots:{e:"de"},ld:true},
  win:"The beachhead is secure. The way into France is open.",loss:"The landing has been thrown back into the sea.",
  goals:[

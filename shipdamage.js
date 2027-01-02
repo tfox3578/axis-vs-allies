@@ -83,7 +83,7 @@ function sd_fire(s,lx,lz,n=1){const d=sd_get(s);if(s.k==="landing")return;d.fire
 // a hit below the waterline on side sd (1 starboard, -1 port): water comes in, she lists that way and lies deeper
 function sd_torp(s,lx,sd,k=1){const d=sd_get(s),L=SD.list;d.flood=Math.min(3,d.flood+k);d.list=sd_cl(d.list+sd*(k>=1?L.torp:L.shell),-L.max,L.max);d.low=Math.min(L.lowMax,d.low+L.low*k);d.rev++;sd_ev(s,"flood",{lx,sd});}
 function sd_hit(s,x,wk,o,cr){const d=sd_get(s),M=nv_M(s)/* special */;
-  if(o&&o.lx!=null&&!o.dot&&s.k!=="landing"){const lx=o.lx,lz=o.lz||0,f=x/s.mx,br=SD.blast[wk]||0,af=(NV.armor[wk]||{})[NV.ships[s.k].arm]??1; /* af: thick armour also keeps fires and machinery hits down */ sd_hole(s,lx,lz,wk);
+  if(o&&o.lx!=null&&!o.dot&&s.k!=="landing"){const lx=o.lx,lz=o.lz||0,f=x/s.mx,br=SD.blast[wk]||0,af=(NV.armor[wk]||{})[s.ark||NV.ships[s.k].arm]??1; /* af: thick armour also keeps fires and machinery hits down */ sd_hole(s,lx,lz,wk);
     if(br)for(let i=0;i<M.guns.length;i++){const q=M.guns[i],m=s.g[i];if(m.off===2)continue;const main=sd_main(s,i),R=br+(main?4:2),e=Math.hypot(q[1]-lx,q[3]-lz);if(e>=R)continue;
       if(main){const by=SD.main.by[wk];if(by&&sd_rnd()<SD.main.p*by*(1-e/R)*sd_cl(f/SD.main.ref,.1,2))sd_wreck(s,"g",i,2);}
       else if(sd_rnd()<SD.sec.p*(1-e/R))sd_wreck(s,"g",i,sd_rnd()<SD.sec.wreck*sd_cl(f/.04,.5,2)?2:1);}

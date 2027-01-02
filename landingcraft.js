@@ -15,12 +15,14 @@ const lcx_list=()=>{const o=[];if(!(G&&G.ld))return o;for(const id of LCX.sel){c
 function lcx_tidy(){if(!LCX.sel.size)return;if(!(G&&G.ld)||UI.sel.size||UI.bld){LCX.sel.clear();return;}for(const id of[...LCX.sel]){const s=lcx_ship(id);if(!nv_live(s)||!lcx_seen(s))LCX.sel.delete(id);}}
 const lcx_scale=c=>c&&c.k==="#corps"?LCX.hqSc:LCX.sc;
 // the craft are drawn a little larger than the model; enemy craft only while one of ours sees them
-{const v0=nvfx_shipView;nvfx_shipView=function(s){const v=v0(s);if(!v.lcx&&typeof G!=="undefined"&&G&&G.ld&&s.k==="landing"){v.lcx=1;v.sc=lcx_scale(lcx_c(s.id));}return v;};}
+{const v0=nvfx_shipView;nvfx_shipView=function(s){const v=v0(s);if(!v.lcx&&typeof G!=="undefined"&&G&&G.ld&&s.k==="landing"){v.lcx=1;v.sc=lcx_scale(lcx_c(s.id));}if(s.big&&!v.lcb){v.lcb=1;v.sc*=s.big;if(v.lo)v.lo.scale.multiplyScalar(s.big);}
+  // alongside the carrier a boat is drawn in proportion to her, and comes up to the size of the men on the run in
+  if(v.lcx){const t=ld_tpOf(s.s);let k=1;if(t&&t.k==="transport"){const u=clamp((Math.hypot(s.x-t.x,s.y-t.y)-14)/75,0,1);k=.56+.44*u*u*(3-2*u);}if(v.lck!==k){v.lck=k;v.o.scale.setScalar(k);}}return v;};}
 {const r0=ldfx_reset;ldfx_reset=function(){r0();LCX.sel.clear();if(G&&G.ld)NFX.vis=s=>s.k!=="landing"||lcx_seen(s);};}
 
 // ---------- picking ----------
 // a click on the map: the hull with a generous margin, or the badge over it
-function lcx_pick(sx,sy){const L=G.ld,p=toMap(sx,sy);let best=null,bd=1e9;const S=[...L.craft.map(c=>lcx_ship(c.id)),ld_shipOf()];
+function lcx_pick(sx,sy){const L=G.ld,p=toMap(sx,sy);let best=null,bd=1e9;const S=[...L.craft.map(c=>lcx_ship(c.id)),...ld_all().flatMap(Q=>[ld_shipOf(Q),ld_tpOf(Q.att)])];
   for(const s of S){if(!nv_live(s)||!lcx_seen(s))continue;const big=s.k!=="landing",c=Math.cos(s.a),n=Math.sin(s.a),dx=p.x-s.x,dy=p.y-s.y,al=dx*c+dy*n,ac=-dx*n+dy*c,hl=nv_len(s)/2*(big?1:1.2)+(big?0:2.5),hb=nv_beam(s)/2+(big?1:3),[a,b]=toScreen(s.x,s.y,big?14:6.5);
     const onB=!big&&Math.abs(sx-a)<17&&sy>b-36&&sy<b+2,d=Math.hypot(dx,dy)+(big?40:0)+(s.s==="p"?0:20);if((onB||Math.abs(al)<hl&&Math.abs(ac)<hb)&&d<bd){bd=d;best=s;}}return best;}
 {const s0=select;select=function(sx,sy,add){if(!(G&&G.ld))return s0(sx,sy,add);if(s0(sx,sy,add)){LCX.sel.clear();return true;}const s=lcx_pick(sx,sy);if(!s){if(!add)LCX.sel.clear();return false;}
@@ -39,7 +41,7 @@ const lcx_load=(c,n)=>c.un?"Empty":c.k==="#corps"?"Corps HQ truck":RG[n][c.k].n+
 function lcx_cmds(){const L=G.ld,C=[],add=(id,o)=>C.push({id,...o}),A=lcx_list(),own=lcx_own();if(A.some(s=>s.k!=="landing"))return A[0].s==="p"&&L.att==="p"?ldfx_cmds():[[],[]];if(!own.length||L.att!=="p")return[[],[]];
   const cs=own.map(s=>lcx_c(s.id)).filter(Boolean),can=cs.filter(c=>!c.un&&c.st!=="ramp"&&c.st!=="back"),why0=can.length?"":cs.some(c=>!c.un&&c.st==="ramp")?"The ramp is already down":"This craft is empty";
   for(const b of L.beaches){const l=ld_left(b.i);add("lcb"+b.i,{ic:"flag",t:b.n[0].toUpperCase()+b.n.slice(1),n:"Make for the "+b.n+" beach",d:LD_LV[b.lv]+" beach. "+(l.L.length?ldfx_cnt(l)+" still standing.":"Its defences are gone.")+" The craft changes course and lands there. A right click on a beach does the same and lets you pick the spot.",on:can.length>0&&can.every(c=>c.b===b.i&&!c.rec),no:why0,f:()=>{lcx_go(can.map(c=>lcx_ship(c.id)),b.x,b.y);}});}
-  add("lcback",{ic:"back",t:"Back",n:"Turn back",d:"The craft takes its load back to the ship. Once alongside, the regiment is ready again: money paid for it comes back, a free one is free again, the Corps HQ can be sent again. A craft that is hit on the way is lost with its men.",s:"Only while it is afloat with the ramp up",on:can.length>0&&can.every(c=>c.rec),no:why0||(ld_shipOf()?"":"The battleship is lost")||(can.every(c=>c.rec)?"Already on the way back":""),f:()=>lcx_back(can.filter(c=>!c.rec).map(c=>lcx_ship(c.id)))});
+  add("lcback",{ic:"back",t:"Back",n:"Turn back",d:"The craft takes its load back to the ship. Once alongside, the regiment is ready again: money paid for it comes back, a free one is free again, the Corps HQ can be sent again. A craft that is hit on the way is lost with its men.",s:"Only while it is afloat with the ramp up",on:can.length>0&&can.every(c=>c.rec),no:why0||(ld_tpOf("p")?"":"The troop carrier is lost")||(can.every(c=>c.rec)?"Already on the way back":""),f:()=>lcx_back(can.filter(c=>!c.rec).map(c=>lcx_ship(c.id)))});
   add("lclook",{ic:"eye",t:"Look",n:"Look at the craft",d:"Moves the view to the landing craft.",f:()=>{const s=own[0];look(s.x+10,s.y+10);}});
   return[C,[]];}
 {const c0=commands;commands=function(){if(G&&G.ld&&LCX.sel.size&&!G.test&&!(UI.team&&allies().length)&&!mine().length&&!curB()){lcx_tidy();if(LCX.sel.size)return lcx_cmds();}return c0();};}
@@ -48,8 +50,10 @@ function lcx_cmds(){const L=G.ld,C=[],add=(id,o)=>C.push({id,...o}),A=lcx_list()
 const lcx_thumb=(n,hq)=>thumb("pLC"+n,()=>{const g=shipObj(n,"landing",{flag:false});shipRamp(g,0);return g;});
 function lcx_card(){const A=lcx_list(),bar=(v,c)=>'<div class="bh '+c+'"><b style="width:'+clamp(v*100,0,100).toFixed(0)+'%"></b></div>';let T="",C="";if(!A.length)return null;const L=G.ld;
   if(A.length===1){const s=A[0],n=s.n,own=s.s==="p";
-    if(s.k!=="landing"){T="<span>"+NAT[n].adj+" battleship</span><small>Hull "+Math.round(s.hp)+" / "+s.mx+(own?", "+(L.bomb.on?"guns firing on your order":L.bomb.cd>G.t?"guns ready in "+Math.ceil(L.bomb.cd-G.t)+"s":"guns ready")+", "+Math.max(0,ld_free())+" of "+L.pool.n+" craft ready":"")+"</small>";
-      C='<div class="card" data-lc="'+s.id+'" style="overflow:hidden"><img alt="" style="transform:scale(1.6);transform-origin:50% 52%" src="'+thumb("shipBB"+n,()=>shipObj(n,"battleship",{flag:false,shadow:false}))+'">'+bar(s.hp/s.mx,"")+"</div>"+'<div class="info">'+(own?"She sends the landing craft and brings the money for the landing. If she is sunk no more craft come.":"The enemy flagship. Coast artillery in casemates can reach her.")+"</div>";}
+    if(s.k==="transport"){T="<span>"+NAT[n].adj+" troop carrier</span><small>Hull "+Math.round(s.hp)+" / "+s.mx+(own?", "+Math.max(0,ld_free())+" of "+L.pool.n+" craft ready":"")+"</small>";
+      C='<div class="card" data-lc="'+s.id+'" style="overflow:hidden"><img alt="" style="transform:scale(1.6);transform-origin:50% 52%" src="'+thumb("shipTP"+n,()=>shipObj(n,"transport",{flag:false,shadow:false}))+'">'+bar(s.hp/s.mx,"")+"</div>"+'<div class="info">'+(own?"She sends the landing craft, four at a time. A boat can go again when she is back. If the carrier is sunk no more craft come.":"She sends the enemy landing craft. Sink her and no more will come.")+"</div>";}
+    else if(s.k!=="landing"){T="<span>"+NAT[n].adj+" battleship</span><small>Hull "+Math.round(s.hp)+" / "+s.mx+(own?", "+(L.bomb.on?"guns firing on your order":L.bomb.cd>G.t?"guns ready in "+Math.ceil(L.bomb.cd-G.t)+"s":"guns ready")+"":"")+"</small>";
+      C='<div class="card" data-lc="'+s.id+'" style="overflow:hidden"><img alt="" style="transform:scale(1.6);transform-origin:50% 52%" src="'+thumb("shipBB"+n,()=>shipObj(n,"battleship",{flag:false,shadow:false}))+'">'+bar(s.hp/s.mx,"")+"</div>"+'<div class="info">'+(own?"Her guns bombard the beach and what lies behind it. The landing craft come from the troop carrier beside her.":"The enemy flagship. Coast artillery in casemates can reach her.")+"</div>";}
     else{const c=lcx_c(s.id);if(!c)return null;const full=!c.un;T="<span>"+NAT[n].adj+" landing craft</span><small>Hull "+Math.round(s.hp)+" / "+s.mx+", "+lcx_state(c,s)+"</small>";
       C='<div class="card" data-lc="'+s.id+'" style="overflow:hidden"><img alt="" style="transform:scale(1.75);transform-origin:50% 52%" src="'+lcx_thumb(n)+'">'+bar(s.hp/s.mx,"")+"</div>";
       if(full&&(own||true)){if(c.k==="#corps")C+='<div class="card"><img alt="" src="'+unitThumb(n,"truck")+'">'+bar(1,"")+"</div>";else for(const[u,k]of RG[n][c.k].m)for(let i=0;i<k;i++)C+='<div class="card"><img alt="" src="'+unitThumb(n,u)+'">'+bar(1,"")+"</div>";}
@@ -71,7 +75,7 @@ function lcx_overlay(){const L=G.ld,x=OX;x.save();x.textAlign="center";
     if(!c.un){if(c.k==="#corps"){x.font="700 9px 'Barlow Condensed',Arial";x.fillText("HQ",a-1,Y+7);}else for(let i=0;i<3;i++)x.fillRect(X+7+i*4.5,Y+3,2.4,4);}}
     if(sl){x.strokeStyle="#fff";x.lineWidth=2;x.strokeRect(X-3,Y-3,w+6,h+6);}
     x.fillStyle="#000c";x.fillRect(X-2,Y+h+3,w+4,4.5);x.fillStyle=own?"#6fd14e":"#d4513b";x.fillRect(X-1,Y+h+4,(w+2)*clamp(s.hp/s.mx,0,1),2.5);}
-  const sh=ld_shipOf();if(sh&&LCX.sel.has(sh.id)){const c=Math.cos(sh.a),n=Math.sin(sh.a),hl=nv_len(sh)/2+3,hb=nv_beam(sh)/2+3;x.strokeStyle=sh.s[0]==="p"?"#7dff6a":"#ff8a6a";x.lineWidth=2;x.beginPath();[[hl,hb],[hl,-hb],[-hl,-hb],[-hl,hb],[hl,hb]].forEach(([u,v],i)=>{const[p,q]=toScreen(sh.x+c*u-n*v,sh.y+n*u+c*v,.1);i?x.lineTo(p,q):x.moveTo(p,q);});x.stroke();}
+  for(const sh of ld_all().flatMap(Q=>[ld_shipOf(Q),ld_tpOf(Q.att)]).filter((q,i,A)=>q&&A.indexOf(q)===i&&LCX.sel.has(q.id))){const c=Math.cos(sh.a),n=Math.sin(sh.a),hl=nv_len(sh)/2+3,hb=nv_beam(sh)/2+3;x.strokeStyle=sh.s[0]==="p"?"#7dff6a":"#ff8a6a";x.lineWidth=2;x.beginPath();[[hl,hb],[hl,-hb],[-hl,-hb],[-hl,hb],[hl,hb]].forEach(([u,v],i)=>{const[p,q]=toScreen(sh.x+c*u-n*v,sh.y+n*u+c*v,.1);i?x.lineTo(p,q):x.moveTo(p,q);});x.stroke();}
   x.restore();}
 {const o0=overlay;overlay=function(){o0();if(G&&G.ld){try{lcx_overlay();}catch(e){if(!LCX.err){LCX.err=1;console.error("craft overlay",e);}}}};}
 

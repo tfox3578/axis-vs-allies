@@ -22,7 +22,7 @@ const nv_S=()=>typeof SB!=="undefined"&&SB?SB.nv:typeof G!=="undefined"&&G?(G.nv
 function nv_rnd(){const S=nv_S();S.seed=(S.seed*16807)%2147483647;return(S.seed-1)/2147483646;}
 const nv_r2=(a,b)=>a+nv_rnd()*(b-a),nv_cl=(v,a,b)=>Math.max(a,Math.min(b,v)),nv_wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),nv_en=(a,b)=>a[0]!==b[0];
 const nv_M=s=>NV.mounts[s.sp]||NV.mounts[s.k]; // special: a named ship has her own mounts, length, beam and deck (specials.js)
-const nv_sc=s=>NV.ships[s.k].scale||NV.scale,nv_len=s=>nv_M(s).len*nv_sc(s),nv_beam=s=>nv_M(s).beam*nv_sc(s);
+const nv_sc=s=>(NV.ships[s.k].scale||NV.scale)*(s.big||1)/* the ships of a landing are drawn larger, beside boats and men */,nv_len=s=>nv_M(s).len*nv_sc(s),nv_beam=s=>nv_M(s).beam*nv_sc(s);
 const nv_byId=(L,id)=>{for(const q of L)if(q.id===id)return q;return null;};
 const nv_live=s=>s&&!s.gone&&!(s.sink>0);
 // ---------- making ships ----------
@@ -52,7 +52,7 @@ const nv_layer=(gk,z,s)=>{const L=s?nv_air(s,gk):NV.layer[gk];if(!L)return z<20?
 function nv_hitAir(ship,gk,p,q){const g=nv_air(ship,gk);let c=nv_layer(gk,p.z,ship)*(g.P[0]+(g.P[1]-g.P[0])*nv_cl(q/g.rg,0,1));if(ship.vt&&gk==="g5")c*=NV.vt;c*=(NV.ships[ship.k].aa||1)*nv_fx(ship,"aa")*(1+.15*(ship.scr||0)+NV.mutual*(ship.bbs||0))*NV.aaK*(NV.aaType[p.t]||1);
   if(p.st==="dv")c*=NV.aaDive;else if(p.t==="t"&&(p.in&&p.st==="go"||p.low))c*=NV.aaLow;else if(!(p.st==="drop"||p.st==="go"&&q<70))c*=NV.aaTransit;return c;}
 // ---------- damage ----------
-function nv_damage(s,d,wk="land",o={}){if(!nv_live(s))return 0;const A=NV.armor[wk]||NV.armor.land,x0=d*(A[NV.ships[s.k].arm]??1)*nv_fx(s,"hurt")*(typeof sp_hurt==="function"?sp_hurt(s,wk):1)/* special */;let x=x0,cr=null;
+function nv_damage(s,d,wk="land",o={}){if(!nv_live(s))return 0;const A=NV.armor[wk]||NV.armor.land,x0=d*(A[s.ark||NV.ships[s.k].arm]??1)*nv_fx(s,"hurt")*(typeof sp_hurt==="function"?sp_hurt(s,wk):1)/* special */;let x=x0,cr=null;
   // critical hit: a dive bomb or air torpedo striking the middle third of the hull may reach fuel or a magazine. Guns, strafing and near misses never do
   if((wk==="bomb"||wk==="torp")&&o.lx!=null&&Math.abs(o.lx)<=nv_M(s).len/6&&s.k!=="landing"){const C=NV.crit;let p=C.p,load=0;if(s.air){const t=nv_S().t;let n=0,re=0,rd=0;for(const k in s.air.sl)for(const v of s.air.sl[k]){n++;if(v>=0&&v<=t)rd++;else if(v>t&&v-t<=NV.deck.repair)re++;}load=Math.min(1,(rd*C.ready+re)/(n*C.full));p+=(C.cv-C.p)*load;}
     if(nv_rnd()<p){cr=s.air&&load>.15?"avgas":nv_rnd()<(wk==="bomb"?.7:.45)?"ammo":"oil";x=Math.max(x,s.hp);}}

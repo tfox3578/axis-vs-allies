@@ -41,3 +41,5 @@ if(typeof SPC!=="undefined"){SPC.ships.hood={k:"battleship",n:"uk",name:"Hood",a
  const O0=SV.open;SV.open=function(o){const L=new Set;for(const s of["p","e"])for(const q of o[s].ships){const k=Array.isArray(q)?q[2]&&q[2].sp||q[0]:q;if(CSH.names.includes(k)&&!NV.mounts[k])L.add(k);}if(!L.size)return O0.call(this,o);CSH.load([...L]).then(()=>O0.call(this,o));return true;};}
 // pictures for the buttons that pick all freighters, tankers or transports
 {const E0=emIc;emIc=function(k){return k==="ship"||!/^(fr|tk|tp)$/.test(k)?E0(k):'<em class="pi" style="background:url(ships3d/ic_'+k+'.webp) center/100% 100% no-repeat"></em>';};}
+
+{const l0=M2B.load;M2B.load=async function(){await l0.call(M2B);if(G&&G.ld)await CSH.load(["transport"]);};}

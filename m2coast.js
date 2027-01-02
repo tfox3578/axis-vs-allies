@@ -94,10 +94,10 @@ function m2_moor(n,x,y,a,sc,o={}){if(m2_SH.sc!==SCN){m2_SH.sc=SCN;m2_SH.L=[];}co
 const m2_NM={at:{},
  // which model stands for which defence. The two casemates of the cliff battery are the naval ones of Longues, their fire control post the command bunker
  pick:b=>m2_nmPick(b),flip:b=>m2_nmFlip(b),
- tex:k=>/^n[a-d]?c[abc]_t/.test(k)?"n_gun":/^ncc/.test(k)?"n_cas":/^nc/.test(k)?"n_big":/^n(ma|mp|mc|mg)/.test(k)?"n_mid":/^n(88|fv)/.test(k)?"n_aa":"n_small",
+ tex:k=>M2B.G[k].t, /* every shape knows its own picture */
  geo(k,fl){const id="nm|"+k+fl;if(BG.has(id))return BG.get(id);const q=M2B.G[k];if(!q)return null;let g=q.g;if(fl){g=new THREE.BufferGeometry();const p=q.g.attributes.position.array.slice(),n=q.g.attributes.normal.array.slice(),ix=q.g.index.array.slice();for(let i=2;i<p.length;i+=3){p[i]=-p[i];n[i]=-n[i];}for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t;}g.setAttribute("position",new THREE.BufferAttribute(p,3));g.setAttribute("normal",new THREE.BufferAttribute(n,3,true));g.setAttribute("uv",q.g.attributes.uv);if(q.g.attributes.aK)g.setAttribute("aK",q.g.attributes.aK);g.setIndex(new THREE.BufferAttribute(ix,1));g.computeBoundingSphere();}const o={g,mat:M2B.mat(this.tex(k)),tr:null};BG.set(id,o);return o;}};
 const m2_nm=b=>G&&G.M&&m2_nmMap(G.M.id)&&m2b("nca")&&b.k[0]==="l"?m2_NM.pick(b):"";
-{const l0=M2B.load;M2B.load=async function(){await l0.call(M2B);m2_NM.at={};if(G&&G.M&&m2_nmMap(G.M.id))for(const n of["n_big","n_cas","n_gun","n_mid","n_small","n_aa","n_wall"])await M2B.set(n);};
+{const l0=M2B.load;M2B.load=async function(){await l0.call(M2B);m2_NM.at={};if(G&&G.M&&m2_nmMap(G.M.id))for(const n of["n_big","n_cas","n_gun","n_mid","n_small","n_aa","n_wall","n_mg","n_gn"])await M2B.set(n);};
  const b0=m2_bk;m2_bk=function(b){const k=m2_nm(b);if(!k)return b0(b);const f=m2_NM.flip(b);m2_NM.at[Math.round(b.x)+"_"+Math.round(b.y)]=[k,f,G.ld&&G.ld.ry[b.id]||0];return"nm|"+k+f;};
  const g0=baseGeo;baseGeo=function(n,k){return k.startsWith("nm|")?m2_NM.geo(k.slice(3,-1),+k.slice(-1))||g0(n,"lmg_at"):g0(n,k);};
  // what shows of the damage: the battered model from half strength down, smoke and flame as at any other building
@@ -130,9 +130,13 @@ const m2_bn2=t=>typeof t==="string"&&ld_named()?t.replace(new RegExp("\\b(?:the 
 // turrets, and the two men at the gun of a ring stand: they turn to what they shoot at, and look out to sea again when it is quiet
 // [piece, x, y, z of its axis, the way it looks when quiet, half arc, turning speed]. A gun behind an opening swings as far as the opening lets it, open ones all round
 const m2_TURN={nca:[["nca_t",1.2,2.05,-.95,.86,.5,.5]],ncb:[["ncb_t",1.4,1.75,0,0,.45,.6]],ncc:[["ncc_t",.2,1,0,0,.95,.45]],nma:[["nma_t",1,1.5,-.5,.7,.5,.8]],nmp:[["nmg_t",1.35,2.98,-1.75,.12,.75,1.6],["nmg_t",1.35,2.98,1.75,-.12,.75,1.6]],nmc:[["nmg_t",2.75,1.4,-1.3,.16,.7,1.6],["nmg_t",2.75,1.4,1.3,-.16,.7,1.6]],
- npa:[["npa_t",0,.74,0,0,4,.9]],npc:[["npc_t",0,.74,0,0,4,.9]],nmb:[["nmb_t",.2,1.12,0,0,4,.7]],npb:[["npb_t",0,.6,0,0,4,2.4]],nat:[["nat_t",0,0,0,0,4,1.1]],nmo:[["nmo_t",0,0,0,0,4,.8]],n88:[["n88_t",0,0,0,0,4,1.1]],nfv:[["nfv_t",0,0,0,0,4,2.2]]},
- m2_KICK={nca_t:.35,ncb_t:.3,ncc_t:.18,nma_t:.2,nat_t:.08,n88_t:.08,npb_t:.03,nmg_t:.05};
-function m2_turn(o,b,k,s,dt){const P=m2_TURN[k];if(!P||!M2B.has(P[0][0]))return;if(!o.nmA){const F=m2_NM.flip(b)?-1:1;o.nmA=P.map(([q,x,y,z,a,arc,v])=>{if(k==="nca"||k==="nma"){const c=Math.cos(a),n=Math.sin(a);[x,z]=[x*c+z*n,-x*n+z*c];}const m=new THREE.Mesh(M2B.G[q].g,M2B.mat(m2_NM.tex(q)));m.castShadow=m.receiveShadow=true;m.position.set(x,y,z*F);m.rotation.y=a*F;o.add(m);return{m,x,z:z*F,a:a*F,arc,v,c:0,k:m2_KICK[q]||0};});}
+ npa:[["npa_t",0,.74,0,0,4,.9]],npc:[["npc_t",0,.74,0,0,4,.9]],nmb:[["nmb_t",.2,1.12,0,0,4,.7]],npb:[["npb_t",0,.6,0,0,4,2.4]],nat:[["nat_t",0,0,0,0,4,.7],["nat_c",0,0,0,0,0,0]],nmo:[["nmo_t",0,0,0,0,4,.8]],n88:[["n88_t",0,0,0,0,4,1.1]],nfv:[["nfv_t",0,0,0,0,4,2.2],["nfv_c",0,0,0,0,0,0]]},
+ m2_KICK={nca_t:.35,ncb_t:.3,ncc_t:.18,nma_t:.2,nat_t:.03,n88_t:.08,npb_t:.03,nmg_t:.05};
+// the Pak 43: tube and breech shoot back in the cradle, the empty case flies out behind, then the whole thing runs forward again and is ready for the next round
+function m2_recoil(o,f){const R=.62,e=u=>u*u*(3-2*u),d=f<0||f>1.9?0:f<.07?R*Math.sqrt(f/.07):f<.45?R:R*(1-e((f-.45)/1.45));o.pkB.position.x=-d*.9994;o.pkB.position.y=.98-d*.035;
+ const S=o.pkS,t=f-.3;S.visible=t>0&&t<3.4;if(S.visible){const y=Math.max(-.12,.92+.5*t-4.6*t*t),g=y<=-.12?Math.min(t,.58):t;S.position.set(-1.55-R-1.5*g,y,.05*g);S.rotation.z=.035+Math.min(g,.58)*(y<=-.12?0:1.6);S.rotation.y=g*.7;}}
+function m2_turn(o,b,k,s,dt){const P=m2_TURN[k];if(!P||!M2B.has(P[0][0]))return;if(!o.nmA){const F=m2_NM.flip(b)?-1:1;o.nmA=P.filter(p=>M2B.has(p[0])).map(([q,x,y,z,a,arc,v])=>{if(k==="nca"||k==="nma"){const c=Math.cos(a),n=Math.sin(a);[x,z]=[x*c+z*n,-x*n+z*c];}const m=new THREE.Mesh(M2B.G[q].g,M2B.mat(m2_NM.tex(q)));m.castShadow=m.receiveShadow=true;m.position.set(x,y,z*F);m.rotation.y=a*F;o.add(m);if(q==="nat_t"&&M2B.has("nat_b")){const add=k=>{const e=new THREE.Mesh(M2B.G[k].g,M2B.mat(m2_NM.tex(k)));e.castShadow=e.receiveShadow=true;m.add(e);return e;};o.pkB=add("nat_b");o.pkB.position.y=.98;o.pkB.rotation.z=.035;o.pkS=add("nat_s");o.pkS.visible=false;}return{m,x,z:z*F,a:a*F,arc,v,c:0,k:m2_KICK[q]||0,pk:q};});}
+ if(o.pkB)m2_recoil(o,G.t-(b.fx??-99));
  const f=G.t-(b.fx??-99);for(const q of o.nmA){q.c=swing(q.c,aimTo(b,o.rotation.y+q.a,q.arc),q.arc,dt*q.v);const r=q.m.rotation.y=q.a+q.c,e=f>=0&&f<.45?q.k*(1-f/.45):0;q.m.position.x=q.x-Math.cos(r)*e;q.m.position.z=q.z+Math.sin(r)*e;}}
 // what is left of the bunkers of Normandy: it stays to the end
 const m2_WR={sc:null,n:0};

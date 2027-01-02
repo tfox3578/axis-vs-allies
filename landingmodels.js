@@ -14,7 +14,7 @@
  rocks=(k,L,col)=>{for(const[x,y,z,r,sx=1,sy=.8,sz=1]of L)k.ball("stone|"+k.tone(col,.8+k.r()*.36),r,x,y,z,sx,sy,sz,false,8);},
  mound=(k,x,z,rx,h,rz,col,mat="sod")=>k.ball(mat+"|"+col,1,x,0,z,rx,h,rz,true,14),
  fronds=(k,x,y,z,n,l=1.6)=>{for(let i=0;i<n;i++){const a=i/n*TAU+k.r(),c="#"+["4d6a2e","5d7a34","6b7c3a","7a7440"][i%4];k.at([x,y,z],()=>k.plate(c,[[0,0,-.16],[l,-.25,-.1],[l*1.15,-.5,0],[l,-.25,.1],[0,0,.16]],.02),a);}},
- gunman=(k,x,y,z,ry=0)=>aim(k,"man"+(k.aims||[]).length,[x-.35,y,z],Math.PI,()=>k.at([x,y,z],()=>{k.man(-.55,0,0,{role:"mg",lod:0,face:0});k.mg(.1,1.05,0,{l:.7});},ry)),
+ gunman=(k,x,y,z,ry=0)=>aim(k,"man"+(k.aims||[]).length,[x-.35,y,z],Math.PI,()=>k.at([x,y,z],()=>{typeof CREW!=="undefined"&&CREW.col?CREW.add(k,"cmg",-.55,0,0,0,"man"+(k.aims||[]).length):k.man(-.55,0,0,{role:"mg",lod:0,face:0});k.mg(.1,1.05,0,{l:.7});},ry)),
  G0=(k,r,c)=>k.ground([[0,0,r,r]],c);
 // ---------- weathering and detail kit ----------
 // parts for the damage code (landingdamage.js): tag() makes the triangles drawn inside f one loose body of a kind damage.js knows
@@ -180,7 +180,7 @@ BD.linl_at=(st,n)=>{const k=new BKit(st,n);G0(k,4.6,"#75683f");bank(k,3.5,.5,["#
   fix(k,()=>{steps(k,2.36,.72,0,3.2,.72,2,AC,.5,.16);soot(k,face(R,0,0),AC,1.9,.9,.42);slit(k,.7,.8,2.12,1,.22,Math.PI/2);slit(k,.7,.8,-2.12,1,.22,Math.PI/2);},"emb");tag(k,"mg",()=>barrel(k,2.1,.74,0,1.1,.055));
   fix(k,()=>{k.turn("conc|"+AC,[-1.9,0,0],"y",[[0,1.75],[1.05,1.6],[1.2,1.35],[1.2,.72],[.3,.68]],18);k.turn("conc|"+k.tone(AC,.82),[-1.9,0,0],"y",[[1.21,1.36],[1.21,1.16]],18);k.at([-1.9,0,0],()=>k.cham(DK,1,.04,1,0,.32,0,.01));
     for(let i=0;i<7;i++){const a=1.2+i*.62,F=flatF([-1.9+Math.sin(a)*1.72,.0,Math.cos(a)*1.72],[Math.cos(a)*.5,0,-Math.sin(a)*.5],[-Math.sin(a)*.1,1.05,-Math.cos(a)*.1],[Math.sin(a),.1,Math.cos(a)]);grime(k,F,AC,{st:2.5,sl:.6,moss:1,dark:.45});}},"ring");
-  k.at([-1.9,0,0],()=>gunman(k,-.1,-.45,0));
+  k.at([-1.9,0,0],()=>gunman(k,-.1,.27,0));
   let f1,f2;fix(k,()=>{f1=turf(k,.3,-2.5,2.1,1.45,1.3,TG,{ns:12,nr:3});f2=turf(k,.3,2.5,2.1,1.5,1.3,TG,{ns:12,nr:3});apron(k,mv(rect(3.4,4.2,.35),.7),.6,.22,["#7c6b48","#75683f","#6f7040"],{keep:(x,z)=>x>1.6});},"earth");
   grass(k,[[.3,1.4,-2.5,.5],[1.2,f1(1.2,-2.5),-2.5,.4],[-.6,f1(-.6,-2.6),-2.6,.4],[.2,1.45,2.6,.5],[1.1,f2(1.1,2.5),2.5,.4],[-.7,f2(-.7,2.4),2.4,.4],[2.9,.1,1.6,.3],[2.9,.1,-1.5,.3],[-3.4,.25,-1.6,.3]],TG);k.boxes(-3.3,1.9,[[0,0,0,.8,.45,.5]],"#6f6b48");return k;};
 // ===== Pacific: the light posts are logs under earth and grass; the heavy ones, further back, are concrete with rock shoulders and rubble on the roof =====
@@ -418,7 +418,7 @@ const sackWall=(k,x,z0,z1,rows,out=1,ragged=.75)=>{for(let j=0;j<rows;j++){const
  // ---------- the men: built from the soldier kit's own parts (cloth, skin, helmet of the nation), posed joint by joint ----------
  // P: hip [x,y,z] (the belt), lean [forward, to his right] in radians, tw twist of the shoulders, look [yaw, pitch], kn/an knees and ankles (right, left),
  // ft the way each boot points, hr/hl where the hands are (in the pit's own frame). The man stands at (x,z) turned by ry
- man=(k,x,z,ry,P)=>aim(k,"mor",[-.16,0,0],Math.PI,()=>manT(k,x,z,ry,P)),manT=(k,x,z,ry,P)=>tag(k,"man",()=>{const n=SOL[k.n]?k.n:"us",q=new SKit(n,false),N=11,c=Math.cos(ry),s=Math.sin(ry),loc=p=>V3((p[0]-x)*c-(p[2]-z)*s,p[1],(p[0]-x)*s+(p[2]-z)*c),top=P.top||"uni";
+ man=(k,x,z,ry,P)=>typeof CREW!=="undefined"&&CREW.col?(CREW.add(k,P.rg||"cload",x,P.y||.075,z,ry,"mor"),P.w&&aim(k,"mor",[-.16,0,0],Math.PI,()=>tag(k,"man",P.w,"crew"))):aim(k,"mor",[-.16,0,0],Math.PI,()=>manT(k,x,z,ry,P)),manT=(k,x,z,ry,P)=>tag(k,"man",()=>{const n=SOL[k.n]?k.n:"us",q=new SKit(n,false),N=11,c=Math.cos(ry),s=Math.sin(ry),loc=p=>V3((p[0]-x)*c-(p[2]-z)*s,p[1],(p[0]-x)*s+(p[2]-z)*c),top=P.top||"uni";
    q.lathe=function(a,b,d,e,Q,sx,sz,f){return SKit.prototype.lathe.call(this,a,b,d,e,Q,sx,sz,f,7);};q.sh=1+(P.sh||0);
    const hip=V3(...P.hip),lf=P.lean?P.lean[0]:0,ls=P.lean?P.lean[1]:0,tw=P.tw||0,up=V3(Math.sin(lf),Math.cos(lf)*Math.cos(ls),Math.sin(ls)).normalize(),sd0=V3(Math.sin(tw),0,Math.cos(tw)),fr=up.clone().cross(sd0).normalize().negate(),side=up.clone().cross(fr).normalize().negate(),
     at=(t,f=0,r=0)=>hip.clone().addScaledVector(up,t).addScaledVector(fr,f).addScaledVector(side,r);
@@ -500,12 +500,12 @@ const sackWall=(k,x,z0,z1,rows,out=1,ragged=.75)=>{for(let j=0;j<rows;j++){const
    fix(k,()=>{const x=3.9,z=.55;k.bar("#d8d2c0",[x,0,z],[x+.02,.5,z],.022,.022,4);k.bar("#a3241d",[x+.02,.5,z],[x+.04,.95,z],.022,.022,4);k.bar("#d8d2c0",[x+.04,.95,z],[x+.055,1.3,z],.022,.02,4);},"stake");
       
    // the layer kneels at the sight, left of the tube, one hand on the traversing wheel, the other on the elevating crank
-   man(k,-.42,-.56,-.2,{hip:[-.05,.44,0],lean:[.42,.06],tw:-.1,look:[-.25,-.3],kn:[[.12,.07,.17],[.34,.5,-.13]],an:[[-.3,.1,.16],[.33,.09,-.14]],ft:[[.3,-.95,0],[1,0,-.1]],hr:[M.Y[0]-.03,M.Y[1]+.03,-.26],hl:[M.A[0]+.02,M.A[1]+.05,-.16],sh:.03});
+   man(k,-.42,-.56,-.2,{rg:"ckneel",hip:[-.05,.44,0],lean:[.42,.06],tw:-.1,look:[-.25,-.3],kn:[[.12,.07,.17],[.34,.5,-.13]],an:[[-.3,.1,.16],[.33,.09,-.14]],ft:[[.3,-.95,0],[1,0,-.1]],hr:[M.Y[0]-.03,M.Y[1]+.03,-.26],hl:[M.A[0]+.02,M.A[1]+.05,-.16],sh:.03});
    // the loader stands right of the muzzle with a bomb held over it, tail down, about to let go
-      man(k,.5,.66,Math.PI/2+.12,{hip:[0,.9,0],lean:[.22,0],look:[.1,-.35],kn:[[.04,.49,.15],[.1,.5,-.13]],an:[[-.1,.09,.17],[.16,.09,-.15]],ft:[[1,0,.25],[1,0,-.2]],hr:[mz[0]+d[0]*.3+.05,mz[1]+d[1]*.3,.075],hl:[mz[0]+d[0]*.22-.05,mz[1]+d[1]*.22,.075],w:()=>bomb(k,T,[mz[0]+d[0]*.02,mz[1]+d[1]*.02,0],d),el:.9,top:set==="pa"?"shirt":"uni",roll:set==="pa"||set==="me",sh:-.03,kit:set==="pa"?0:1});
+      man(k,.5,.66,Math.PI/2+.12,{rg:"cdrop",hip:[0,.9,0],lean:[.22,0],look:[.1,-.35],kn:[[.04,.49,.15],[.1,.5,-.13]],an:[[-.1,.09,.17],[.16,.09,-.15]],ft:[[1,0,.25],[1,0,-.2]],hr:[mz[0]+d[0]*.3+.05,mz[1]+d[1]*.3,.075],hl:[mz[0]+d[0]*.22-.05,mz[1]+d[1]*.22,.075],w:()=>bomb(k,T,[mz[0]+d[0]*.02,mz[1]+d[1]*.02,0],d),el:.9,top:set==="pa"?"shirt":"uni",roll:set==="pa"||set==="me",sh:-.03,kit:set==="pa"?0:1});
    // the third man squats by the open boxes and holds the next bomb up to him
    {const x=-1.0,z=.52,ry=-.5,c=Math.cos(ry),s=Math.sin(ry),W=(a,y,b)=>[x+a*c+b*s,y,z-a*s+b*c],p=W(.36,.74,0);
-    man(k,x,z,ry,{hip:[-.06,.36,0],lean:[.2,0],look:[0,.25],kn:[[.3,.44,.21],[.32,.46,-.2]],an:[[.1,.09,.23],[.15,.09,-.2]],ft:[[1,0,.3],[1,0,-.25]],hr:W(.4,.76,.07),hl:W(.36,.7,-.07),el:.8,w:()=>bomb(k,T,W(.28,.66,0),[c*.55,.6,-s*.55])});}
+    man(k,x,z,ry,{rg:"csquat",hip:[-.06,.36,0],lean:[.2,0],look:[0,.25],kn:[[.3,.44,.21],[.32,.46,-.2]],an:[[.1,.09,.23],[.15,.09,-.2]],ft:[[1,0,.3],[1,0,-.25]],hr:W(.4,.76,.07),hl:W(.36,.7,-.07),el:.8,w:()=>bomb(k,T,W(.28,.66,0),[c*.55,.6,-s*.55])});}
    return M;};
 for(const st0 of["at","pa","me","su","uk"])for(const k of["f88","ffv"])BD["l"+k+"_"+st0]=(st,n)=>BD.aabat(st,n);
 for(const st0 of["at","pa","me","su","uk"])BD["lmor_"+st0]=(st,n)=>{const k=new BKit(st,n),Q=pit(k,st0),S=Q.S,H=Q.H*S.bank,hb=Q.hb;fill(k,st0,Q);
