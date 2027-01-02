@@ -286,10 +286,11 @@ function soldier(n,role,pose,hi=true){if(role==="spy")n="civ";const k=new SKit(n
     if(hi&&smock!=="white")k.tube(top,[[L(e,H,.75),.043*b,.043*b,0,.82],[L(e,H,.87),.042*b,.042*b,0,1.08]],{s:1,n:10});
     if(hi&&n==="us"&&para){const p=L(a,e,.35);k.box("white",.05,.05,.012,p.x,p.y,p.z+.062*s);}if(n==="jp"&&role==="ban"&&!i){const p=L(a,e,.4);k.box("red",.03,.03,.01,p.x,p.y,p.z+.066);}
     if(hi&&offc&&(n==="us"||n==="uk"||n==="it"||n==="jp")){const p=L(e,H,.7);k.tube(n==="it"||n==="jp"?"brass":"khaki",[[L(e,H,.66),.042*b],[L(e,H,.7),.042*b]],{s:1,n:8});}
-    const f=H.clone().sub(e).normalize(),hq=gp?q:Q4(),c=H.clone().addScaledVector(f,.022),gx=V3(1,0,0).applyQuaternion(hq),gy=V3(0,1,0).applyQuaternion(hq),gz=V3(0,0,i?1:-1).applyQuaternion(hq);
+    (k.arm=k.arm||[])[i]={a,e,H:H.clone(),pole:pole.clone()};const f=H.clone().sub(e).normalize(),hq=gp?q:Q4(),c=H.clone().addScaledVector(f,.022),gx=V3(1,0,0).applyQuaternion(hq),gy=V3(0,1,0).applyQuaternion(hq),gz=V3(0,0,i?1:-1).applyQuaternion(hq);
     k.tube("skin",[[L(e,H,.84),.027],[L(e,H,.94),.025,.028],[H,.027,.031]],{s:1,n:hi?8:5});k.ball("skin",.036,c.x,c.y,c.z,1.05,.82,.9,false,hi?8:6);
     if(hi){for(let j=0;j<4;j++){const p=c.clone().addScaledVector(gx,(j-1.5)*.0165).addScaledVector(gy,-.012),p1=p.clone().addScaledVector(gz,.036).addScaledVector(gy,.004),p2=p1.clone().addScaledVector(gy,.034).addScaledVector(gz,-.006);k.limb("skin",p.clone().addScaledVector(gz,-.012),p1,.0098,.009,5);k.shade(.92,()=>k.limb("skin",p1,p2,.009,.0078,5));}
       const t0=c.clone().addScaledVector(gz,-.03).addScaledVector(gx,.012);k.limb("skin",t0,t0.clone().addScaledVector(gy,.036).addScaledVector(gx,.016),.0105,.009,5);}});
+  k.sk={K,up,side,front,FQ,q,gp,hr,hl,tilt,hr_:[tilt,aim?-.1:0,run?-.05:pr?.02:aim?-.1:-.04],g}; /* the joints of this pose, for the bodies made in Blender (blendmen.js) */
   k.L=0;return k;}
 
 

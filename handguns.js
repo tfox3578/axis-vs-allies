@@ -13,7 +13,7 @@ const HG={off:/[?&]hg=0/.test(location.search)?1:0,cap:null,N:{m1919:"us",vicker
  // a still figure for pictures
  still(n,pose){const q=this.geo(n,pose),g=new THREE.Group(),one=(x,m)=>{const y=x.clone();y.setAttribute("iA",new THREE.BufferAttribute(new Float32Array(y.attributes.position.count*4),4));const o=new THREE.Mesh(y,m);o.castShadow=true;g.add(o);};one(q.b,SMAT);if(q.g)one(q.g,this.mat());return g;}};
 {const g0=gunModel;gunModel=function(k,g,o={}){const n=HG.cap&&HG.N[g];if(!n)return g0(k,g,o);const i=k.o.length,r=g0(k,g,o);k.o.length=i;HG.cap.n=n;HG.cap.m=k.m.clone();HG.cap.gy=o.gy;return r;};
- const s0=solPool;solPool=function(n,role,pose){if(role!=="mg"||RN.low||RN.zoom>=118||!HG.on())return s0(n,role,pose);const k="hg|"+n+"|"+pose;if(!GEO.has(k)){if(RN.bq>0)RN.bq--;else return s0(n,role,pose);}RIG.m0=null;const q=HG.geo(n,pose),p=pool("s|"+k,()=>q.b,SMAT,1);p.hg=q.g?pool("g|"+k,()=>q.g,HG.mat(),1):null;return p;};
+ const s0=solPool;solPool=function(n,role,pose){if(role!=="mg"||typeof BM3!=="undefined"&&BM3.on(n,role)||RN.low||RN.zoom>=118||!HG.on())return s0(n,role,pose);const k="hg|"+n+"|"+pose;if(!GEO.has(k)){if(RN.bq>0)RN.bq--;else return s0(n,role,pose);}RIG.m0=null;const q=HG.geo(n,pose),p=pool("s|"+k,()=>q.b,SMAT,1);p.hg=q.g?pool("g|"+k,()=>q.g,HG.mat(),1):null;return p;};
  const p0=put;put=function(p,M,a){p0(p,M,a);if(p.hg)p0(p.hg,M,a);};
  const l0=M2B.load;M2B.load=async function(){await l0.call(M2B);if(!HG.off&&!M2B.has("g_us"))await M2B.set("i_mg");};
 }
