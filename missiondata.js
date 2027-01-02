@@ -64,7 +64,7 @@ MISSIONS.push(
  tick(h,dt){const S=G.mis.d,c=h.city("Bastogne");S.lost=c.o&&c.o!=="p"?(S.lost||0)+dt:0;if(G.t<600)for(const n of["Bourcy","Wardin","Bertogne","Champs"])S.v[n]=h.city(n).o!=="p"?(S.v[n]||0)+dt:0;}},
 // ================= D-Day =================
 {id:"dday",n:"D-Day",d:"6 June 1944",s:"Land at Omaha, get up the bluffs and open the way inland.",ar:.52,
- b:["Omaha is six kilometers of open sand under a wall of bluffs, and the bombers have missed it. The bunkers at the exits are still alive.","Your troop carrier sends the landing craft, and the battleship covers them. Use her guns, land infantry and engineers first, and clear the bunkers at an exit before anything drives through. The Corps HQ can only come ashore once, and it can't unpack near a living bunker.","The big guns on the cliff to the east shell every beach they can see. The Rangers have asked for them."],
+ b:["Omaha is six kilometers of open sand under a wall of bluffs, and the bombers have missed it. The bunkers at the exits are still alive.","Your troop carrier sends the landing craft, and the battleship covers them. Use her guns, land infantry and engineers first, and clear the bunkers at an exit before anything drives through. The Corps HQ can only come ashore once, and it can't unpack near a living bunker.","The big guns on the cliff to the east shell every beach they can see. The Rangers have asked for them.","Saint-Laurent, above the beach, is garrisoned. Expect bunkers and dug in infantry, and a reserve behind them: bring tanks or guns before you go in."],
  o:{n:"us",g:1,map:"ld_dday",slots:{e:"de"},ld:true},
  win:"The beachhead is secure. The way into France is open.",loss:"The landing has been thrown back into the sea.",
  goals:[
@@ -75,9 +75,14 @@ MISSIONS.push(
  place:"Omaha Beach, Normandy, 6 June 1944",sky:["#b9c4c8","#6d818c",.8],
  intro:[["i1",-1,[1014,95,115,8,300],[1014,105,80,6,250]],["i2",0,[970,262,62,7,262],[1050,268,70,9,285]],["i3",1,[1000,222,95,12,20],[1014,228,75,9,60]],["i4",2,[1046,440,110,15,300],[1050,498,105,11,350]],["i5",3,[1275,250,58,8,300],[1315,236,72,9,250]],["i6",-1,[1000,282,46,8,75],[1018,272,56,8,105]],["i7",-1,[1014,140,60,7,70],[1014,175,190,38,44]]],
  act(h,t){const S=MI.cine;if(!S.g){S.g=1;G.ld.cur=1;for(let i=0;i<3;i++)ld_send("p","inf",1);}S.b=(S.b||7)-.05;if(S.b<=0){S.b=R2(.7,1.8);h.shell("p",1014+R2(-120,120),300+R2(-20,60),15,8);}},
- setup(h){G.S.e.gen=3;G.ld.cur=1;},
+ // Saint-Laurent has a garrison that stays and digs in (his F9, 2 Jan 2027): two bunkers and an anti-tank gun on the side of the beach, infantry and a machine gun regiment between the houses
+ setup(h){G.S.e.gen=3;G.ld.cur=1;const c=h.city("Saint-Laurent");for(const[x,y]of[[-64,-66],[58,-74]])h.put("e","bunker",c.x+x,c.y+y);
+  const mg=Object.keys(RG.de).find(k=>RG.de[k].m.some(q=>UN.de[q[0]]&&UN.de[q[0]].mdl==="mg")&&RG.de[k].hq==="inf"),at=Object.keys(RG.de).find(k=>RG.de[k].m.some(q=>UN.de[q[0]]&&UN.de[q[0]].mdl==="at"));
+  for(const[k,x,y]of[["inf",-34,-44],["inf",36,-46],[mg||"inf",2,-58],[at||"inf",0,40]]){const R=h.reg("e",k,c.x+x,c.y+y,{hold:1});if(R){guard(R,R.x,R.y);R.still=99;}}},
  ev:[  [240,h=>{G.S.p.money+=150;h.say("e1");}],
-  [330,h=>h.say("e2")]]},
+  [330,h=>h.say("e2")]],
+ // once the beach is lost the reserve at Trevieres comes up the road to the town
+ tick(h){const c=h.city("Saint-Laurent"),n=!ld_left(1).L.length;h.once("rs",n,()=>{const q=h.city("Trevieres");h.wave("e",["lt","inf"],q.x,q.y-60,{x:c.x,y:c.y-30});msg("German reserves are moving up to Saint-Laurent",c);});}},
 // ================= Guadalcanal =================
 {id:"guadal",n:"Guadalcanal",d:"7 August 1942",s:"A few Marines and no base. Take the airfield, then hold it for 10 minutes.",ar:.682,hold:1,nohq:1,hqv:{p:[1500,235]},
  b:["The Japanese are building an airfield on Guadalcanal. From it they could cut the road to Australia. The Marines have come ashore at Red Beach to take it first.","You begin with what came off the boats, and no headquarters. Take the camp beside the runway. Once the field is yours the Seabees dig in around it and your Corps HQ comes up from the beach.","Then the counterattacks begin: over the Tenaru in the east, over the ridge in the south and along the coast from the west."],

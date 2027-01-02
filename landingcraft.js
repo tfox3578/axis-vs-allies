@@ -149,3 +149,5 @@ const LCX_FIT={
    k.cham("sup",1.6,.5,1.3,-5.6,2.0,-.75,.05);k.pipe("rust",[[-6.3,2.2,-.75],[-6.3,3.3,-.75]],.1,6);k.box("wood",.9,.5,.6,-3.3,2.0,.9);k.box("wood",.6,.4,.5,-3.3,2.45,.95,0,.3);
    for(const e of[1,-1])k.turn("white",[-1.0,1.5,2.2*e],"z",[[-.04,.28],[.04,.28],[.04,.18],[-.04,.18]],10);k.turn("rope",[-6.4,1.77,.2],"y",[[0,.4],[.07,.46],[.14,.4],[.14,.2],[0,.2]],10);}}};
 if(typeof sh_BLD!=="undefined"&&sh_BLD.landing&&!sh_BLD["us|landing"]){const b0=sh_BLD.landing;sh_BLD.landing=(V)=>b0(V||LCX_FIT.us);for(const n in LCX_FIT)sh_BLD[n+"|landing"]=()=>{const d=b0(LCX_FIT[n]);d.cls="landing";return d;};}
+// the sights of the beach are laid out when the battle opens and again when its first picture is drawn: what the first time put down is taken away, or everything would be drawn twice
+{const r0=ldfx_reset;ldfx_reset=function(){for(const o of[...LFX.own||[],...Object.values(LFX.M||{})])if(o&&o.parent)o.parent.remove(o);const a=new Set(SCN.children);r0();LFX.own=SCN.children.filter(o=>!a.has(o));};}

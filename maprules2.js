@@ -25,8 +25,8 @@ const M2R={
   clear:[3.5,14], // what a regiment of infantry, of engineers, takes off it a second while it stands at the block
   reblock:0,      // the exits stay open (0); else the seconds defenders need at an open exit to block it
   bat:[12,48,950], // the cliff battery: seconds between shells on the other beaches, damage, range
-  harbT:90,       // seconds after a beach is clear until the artificial harbour is in place
-  harb:[60,560],  // money a minute it brings, strength of its pier head
+  harbT:20,       // seconds after a beach is clear until supplies come ashore
+  harb:[60,560],  // money a minute they bring
   hold:[3,215,960,330], // the defender's computer: regiments it sends to the beaches at first, seconds after the enemy HQ is ashore (or of the battle) until it sends all, how deep the rest waits
   res:["lt","lt","inf"],resT:320}, // the panzer reserve, and when it is released to the defender (seconds)
 };
@@ -131,22 +131,21 @@ M2_RULES.dday={
     if(!e.open){if(e.hp==null)e.hp=P.exit;e.hp-=a*.5;if(e.hp<=0){e.open=1;e.rb=0;ch=1;ev("boom",{x:e.x,y:e.y,r:8,pl:1});ev("m2ex",{x:e.x,y:e.y,open:1});msg(att==="p"?"The "+e.n+" is open":"The enemy has opened the "+e.n,e);}}
     else if(P.reblock&&d&&!na){e.rb=(e.rb||0)+.5;if(e.rb>=P.reblock){e.open=0;e.hp=P.exit;ch=1;ev("m2ex",{x:e.x,y:e.y,open:0});msg(def==="p"?"The "+e.n+" is blocked again":"The enemy has blocked the "+e.n+" again",e);}}else e.rb=0;}
   if(ch){gridBuild(G);for(const R of G.regs)if(!(R.fly>0)&&R.m.length&&!R.m.some(q=>q.in>0)&&blk(R.x,R.y)){const p=openSpot(R.x,R.y,3);R.x=p.x;R.y=p.y;R.tx=R.ty=null;R.pt=[];for(const q of R.m){q.x=p.x+R2(-2,2);q.y=p.y+R2(-2,2);}}}
-  // the artificial harbour: off the first beach that is clear
-  if(!S.harb){const B=L.beaches.find(b=>b.left===0);if(B&&G.t>30){const p=ld_in(B.x,B.sand*.45);S.harb={bi:B.i,x:p.x,y:p.y,t:G.t+P.harbT,up:0,hp:P.harb[1]};if(att==="p")msg("The "+B.n+" beach is clear. The artificial harbour is being towed in",p);}}
-  else if(!S.harb.dead){const h=S.harb;if(!h.up&&G.t>=h.t&&ld_shipOf()){h.up=1;ev("m2harb",{x:h.x,y:h.y,up:1});msg(att==="p"?"The artificial harbour is in place: supplies and money come ashore":"The enemy has an artificial harbour at the "+L.beaches[h.bi].n+" beach. Destroy its pier head",h);}
-    if(h.up){G.S[att].money+=P.harb[0]/120;let d=0;for(const R of G.regs)if(R.s!==att&&tm(R.s)!==tm(att)&&!isT(R)&&!(R.fly>0)&&R.m.length&&!R.rout&&Math.hypot(R.x-h.x,R.y-h.y)<38)d++;if(d&&!G.regs.some(R=>R.s===att&&!isT(R)&&R.m.length&&Math.hypot(R.x-h.x,R.y-h.y)<60)){h.hp-=6*d*.5;if(h.hp<=0){h.dead=1;h.up=0;ev("m2harb",{x:h.x,y:h.y,up:0});ev("boom",{x:h.x,y:h.y,r:10,pl:1});msg(def==="p"?"The artificial harbour is destroyed":"Your artificial harbour is destroyed",h);}}}}
-  if(att==="p"&&!G.auto)m2_hints(["Three sectors. West: flooded meadows, three causeways out. Middle: three open exits through the bluffs, with bunkers over them. East: under the cliff battery","Each nation lands on one beach. Clear the bunkers at an exit before you drive through. The cliff battery shells every beach until its two casemates are taken","The first beach you clear gets an artificial harbour: it brings money for as long as its pier head stands"]);
-  else if(def==="p")m2_hints(["The Atlantic Wall: your cliff battery shells whichever beach the enemy lands on, as long as it can see him","Hold the causeways and the exits. Your panzer reserve waits by the headquarters","A cleared beach gets an artificial harbour. Take the beach back and destroy the pier head to cut the enemy's money"]);
+  // a cleared beach brings in supplies and money over the sand, for as long as the landing holds it
+  if(!S.harb){const B=L.beaches.find(b=>b.left===0);if(B&&G.t>30){S.harb={bi:B.i,t:G.t+P.harbT};if(att==="p")msg("The "+B.n+" beach is clear. Supplies start coming ashore: "+P.harb[0]+" money a minute",B);}}
+  else if(!S.harb.dead&&G.t>=S.harb.t&&ld_shipOf())G.S[att].money+=P.harb[0]/120;
+  if(att==="p"&&!G.auto)m2_hints(["Three sectors. West: flooded meadows, three causeways out. Middle: three open exits through the bluffs, with bunkers over them. East: under the cliff battery","Each nation lands on one beach. Clear the bunkers at an exit before you drive through. The cliff battery shells every beach until its two casemates are taken","The first beach you clear brings supplies ashore: extra money every minute"]);
+  else if(def==="p")m2_hints(["The Atlantic Wall: your cliff battery shells whichever beach the enemy lands on, as long as it can see him","Hold the causeways and the exits. Your panzer reserve waits by the headquarters","A cleared beach brings the enemy supplies and money. Hold the bunkers as long as you can"]);
   // the computer of the landing side: idle infantry near a closed exit goes and clears it
   // the computer of the defence: when the enemy's headquarters has come ashore, the panzer reserve and whoever is near go for it together, once; two
   // regiments stand at the way out nearest to it
   // Berlin hesitates: until the enemy's headquarters has been ashore for a while, the computer sends only a few regiments at a time against the beaches and keeps the rest inland
-  if(m2_cpu(def)){S.hq2=(S.hq2||0)-.5;if(S.hq2<=0){S.hq2=2;const A=G.regs.filter(R=>R.s===def&&!isT(R)&&!R.fake&&!(R.fly>0)&&R.m.length&&!R.rout&&R.k!=="recon"&&R.k!=="eng"),late=L.hqT?G.t-L.hqT>P.hold[1]:G.t>P.hold[2];
+  if(m2_cpu(def)){S.hq2=(S.hq2||0)-.5;if(S.hq2<=0){S.hq2=2;const A=G.regs.filter(R=>R.s===def&&!isT(R)&&!R.fake&&!(R.fly>0)&&R.m.length&&!R.rout&&R.k!=="recon"&&R.k!=="eng"&&!R.mih),late=L.hqT?G.t-L.hqT>P.hold[1]:G.t>P.hold[2];
       if(late){for(const R of A)if(R.m2w){R.m2w=0;R.m2h=0;}}
       else{const n=P.hold[0],D=R=>ld_depth(R.x,R.y),F=A.filter(R=>!R.m2w),hd=G.blds.find(b=>b.k==="corps"&&b.s===def);
         F.sort((a,b)=>D(a)-D(b)).slice(n).forEach(R=>{R.m2w=1;R.m2h=1;R.ldd=0;});if(F.length<n){const w=A.filter(R=>R.m2w).sort((a,b)=>D(a)-D(b))[0];if(w){w.m2w=0;w.m2h=0;}}
         for(const R of A)if(R.m2w&&!R._hot&&D(R)<P.hold[3]&&(R.tx==null||ld_depth(R.tx,R.ty)<P.hold[3]-20)){const q=ld_in(R.x,P.hold[3]+30+(R.id%3)*30);order(R,q.x,q.y);}}}}
-  if(m2_cpu(def)&&L.hqT){S.dq=(S.dq||0)-.5;if(S.dq<=0){S.dq=4;const hq=G.blds.find(b=>b.s===att&&b.k==="corps"),D0=G.regs.filter(R=>R.s===def&&!isT(R)&&!R.fake&&!(R.fly>0)&&R.m.length&&!R.rout&&R.k!=="recon"&&R.k!=="eng");
+  if(m2_cpu(def)&&L.hqT){S.dq=(S.dq||0)-.5;if(S.dq<=0){S.dq=4;const hq=G.blds.find(b=>b.s===att&&b.k==="corps"),D0=G.regs.filter(R=>R.s===def&&!isT(R)&&!R.fake&&!(R.fly>0)&&R.m.length&&!R.rout&&R.k!=="recon"&&R.k!=="eng"&&!R.mih);
       if(hq&&!S.ctr&&G.t-L.hqT>P.hold[1]&&G.t>=P.resT*.6&&D0.length>=5){S.ctr=G.t;D0.sort((a,b)=>(a.m[0].c==="inf")-(b.m[0].c==="inf")||Math.hypot(a.x-hq.x,a.y-hq.y)-Math.hypot(b.x-hq.x,b.y-hq.y)).slice(0,Math.ceil(D0.length*.45)).forEach(R=>{R.m2c=1;R.m2h=1;});}
       for(const R of D0)if(R.m2c){if(!hq||G.t-S.ctr>150){R.m2c=0;R.m2h=0;}else if(R.tx==null||Math.hypot(R.tx-hq.x,R.ty-hq.y)>60)order(R,hq.x+R2(-26,26),hq.y+R2(-26,26));}
       if(S.ctr&&G.t-S.ctr>150&&!S.gate){const X=[...G.M.cx.filter(c=>c.n==="Causeway"),...(m.ex||[])].filter(()=>hq).sort((a,b)=>Math.hypot(a.x-hq.x,a.y-hq.y)-Math.hypot(b.x-hq.x,b.y-hq.y))[0];if(X&&Math.hypot(X.x-hq.x,X.y-hq.y)<340){S.gate={x:X.x,y:X.y+L.sg*48};D0.filter(R=>R.m[0].c==="inf"&&!R.m2c).sort((a,b)=>Math.hypot(a.x-X.x,a.y-X.y)-Math.hypot(b.x-X.x,b.y-X.y)).slice(0,2).forEach((R,i)=>{R.m2g=i+1;R.m2h=1;});}else S.gate={};}

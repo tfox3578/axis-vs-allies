@@ -34,7 +34,7 @@ function ldfx_reset(){LFX.sc=SCN;LFX.M={};LFX.n=-1;LFX.gap=null;LFX.bp=null;nvfx
     if(g.k==="marsh")for(let x=g.x0;x<=g.x1;x+=8+r()*6){const p=ld_in(clamp(x,2,W-2),-6+r()*30);if(!blk(p.x,p.y)||ld_depth(p.x,p.y)<2)put.lo_reeds.push([p.x,p.y,r()*6.28,.8+r()*.6,0]);}}
   if(L.set==="me")for(const B of L.beaches)for(const s of[-1,1]){const p=ld_in(B.x+s*(B.w/2-8),5+r()*5);put.lo_hull.push([p.x,p.y,sea+1.2+r(),1.1,0]);}
   ldfx_trench(L,put);
-  for(const k in put)if(put[k].length){const w=sc_bld(k);tileInst(w.g,w.m,put[k],{tile:400,top:4,rad:12,shadow:k!=="lo_reeds"});}}
+  for(const k in put)if(put[k].length){const w=sc_bld(k);tileInst(w.g,w.m,put[k],{tile:170,top:4,rad:12,shadow:k!=="lo_reeds"});}}
 // obstacles: one instanced mesh for each kind, rewritten when one of them goes
 const ldfx_key=o=>{const st=G.ld.set;return o.k==="wire"?(st==="pa"||st==="su"?"lo_wirew":"lo_wire"):"lo_"+o.k+"_"+(BD["lo_"+o.k+"_"+st]?st:"at");};
 function ldfx_obs(){const L=G.ld;const mk=(L.mines||[]).reduce((t,q)=>t+(q.f||L.def==="p"?1:0),0)+1000*(L.mines||[]).length;if(LFX.n===L.obs.length&&LFX.oid===L.oid&&LFX.mk===mk)return;LFX.mk=mk;LFX.n=L.obs.length;LFX.oid=L.oid;const sea=-L.sg*Math.PI/2,by={};if(!LFX.bp)LFX.bp=Object.keys(L.ry).length?G.blds.filter(b=>BL[b.k].ld===1).map(b=>[b.x,b.y,BL[b.k].r]):[];

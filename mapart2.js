@@ -130,7 +130,7 @@ function m2_rhFrame(){const S=G.m2.rh,D=m2_DYN;if(!D.init){D.init=1;D.boats=[];D
 {const f0=sc_frame;sc_frame=function(dt){f0(dt);try{const h=document.getElementById("m2clk");if(G&&G.m2&&G.m2.rh)m2_rhFrame();else if(h)h.hidden=true;if(G&&G.m2&&G.m2.dd)m2_ddFrame();}catch(e){if(!m2_DYN.err){m2_DYN.err=1;console.warn("maps2 frame",e);}}};}
 {const o0=UI.over;UI.over=function(){const had=document.getElementById("end");o0.call(UI);if(had||!G.m2||!G.m2.end)return;const p=document.getElementById("end")&&document.getElementById("end").querySelector("p");if(p)p.textContent=({clock:"No bridge stood over the river in time. The attack is called off.",boats:"The last assault boat is gone and nobody is across. The crossing has failed."})[G.m2.end]||p.textContent;};}
 
-// ---------- D-Day: the wall on the cliffs, the exits, the stakes in the fields, the fleet and its balloons, the harbour ----------
+// ---------- D-Day: the wall on the cliffs, the exits, the stakes in the fields, the fleet and its balloons ----------
 function m2_ship(k,l,kind){const g="#6e7478",d="#565c60",w=l*.14;k.cham(g,l,4.2,w,0,1.2,0,1.2);k.cham(g,l*.16,4.4,w*.7,l*.52,1.4,0,1.2);k.box(d,l*.96,.2,w*.9,0,3.35,0);
   if(kind){k.box(g,l*.2,5,w*.8,-l*.3,5.8,0);k.box(g,l*.12,2.4,w*.6,-l*.3,9.4,0);k.bar(d,[-l*.36,8,0],[-l*.36,13,0],1.1,.9,8);for(const x of[-.05,.2,.38])k.bar("#4a4a46",[l*x,3.4,0],[l*x,13,0],.18,.12,5);for(const x of[.07,.29])k.box("#5d5548",l*.1,1.2,w*.6,l*x,3.9,0);}
   else{k.box(g,l*.14,4.6,w*.9,-l*.38,5.6,0);k.bar(d,[-l*.4,7.8,0],[-l*.4,11,0],.8,.7,8);k.bar("#4a4a46",[l*.1,3.4,0],[l*.1,11,0],.16,.1,5);k.box(d,l*.5,.5,w*.7,l*.1,3.6,0);}}
@@ -148,19 +148,12 @@ function m2_ddScene(M,T,lite){const m=M.m2,L=G.ld,sg=L?L.sg:1,sh=x=>ld_sh(M,x)[1
     m2_add(k,40000);}}
   // the fleet off the coast, under its balloons
   {const k=m2_kit(31),r=rng(44),top=L?L.top:true;for(let i=0;i<(lite?10:22);i++){const x=60+(W-120)*(i+.5)/(lite?10:22)+(r()-.5)*40,y=top?3+r()*24:H-3-r()*24,l=44+r()*30;m2_at(k,x,y,(r()-.5)*.5+(r()<.5?0:Math.PI),1,()=>m2_ship(k,l,r()<.6));if(r()<.7)m2_balloon(k,x+(r()-.5)*10,34+r()*16,y);}m2_add(k,40000);}}
-// what changes in the battle: the blocks in the exits, the harbour
+// what changes in the battle: the blocks in the exits
 function m2_ddFrame(){const S=G.m2.dd,m=G.M.m2,L=G.ld,D=m2_DYN;if(!L)return;if(!D.init){D.init=1;D.ex=[];for(const e of m.ex||[]){const k=m2_kit(8),k2=m2_kit(9),C="plaster|#8a887e";
       m2_at(k,e.x,e.y,0,1,()=>{k.box(C,30,2.6,1.6,0,1.3,0);for(let i=0;i<9;i++)for(let j=0;j<2;j++)k.turn?k.bar(C,[-14+i*3.5+(j?1.7:0),0,-4-j*3.2],[-14+i*3.5+(j?1.7:0),1.3,-4-j*3.2],.75,.3,4):0;for(let i=0;i<8;i++)k.bar("#3a3632",[-13+i*3.7,0,-11],[-11.6+i*3.7,1.2,-11.6],.05,.05,3);});
       m2_at(k2,e.x,e.y,0,1,()=>{for(const s of[-1,1])k2.box(C,8,2.4,1.6,s*12,1.2,0);const r=rng(e.x|0);for(let i=0;i<12;i++)k2.ball("#77756c",1,(r()-.5)*16,0,(r()-.5)*7,1+r()*1.6,.4+r()*.7,1+r()*1.4,true,6);});
       D.ex.push([m2_add(k,15000),m2_add(k2,15000)]);}}
-  (m.ex||[]).forEach((e,i)=>{const q=D.ex[i];if(q&&q[0]){q[0].visible=!e.open;q[1].visible=!!e.open;}});
-  const h=S.harb;if(h&&!h.dead&&!D.harb){const k=m2_kit(12),sg=L.sg,C="plaster|#8d8b82",out=d=>h.y-sg*d,a=sg>0?-Math.PI/2:Math.PI/2;
-    // caissons in an arc, the floating roadway and the pier head on its four legs
-    for(let i=-4;i<=4;i++){const x=h.x+i*27,d=178-i*i*1.4;k.cham(C,24,7,9,x,1.2,out(d),.4,0,i*-.07*sg);k.box("#6f6d66",3,2,3,x,5.4,out(d));}
-    for(let d=12;d<70;d+=7.5){k.cham("iron|#5a5e58",2.6,1.1,7,h.x,.1,out(d),.3);}k.box("board|#6a6456",4.6,.3,60,h.x,.95,out(41));for(const s of[-1,1])k.box("iron|#4e524c",.2,.9,60,h.x+s*2.3,1.4,out(41));
-    k.cham("iron|#63665e",30,2.2,14,h.x,1.2,out(78),.3);for(const sx of[-1,1])for(const sz of[-1,1])k.bar("iron|#4a4c46",[h.x+sx*13,-1,out(78)+sz*5.5],[h.x+sx*13,12,out(78)+sz*5.5],.7,.7,6);k.box("board|#6a6456",8,2.4,5,h.x-7,3.5,out(78));
-    D.harb=m2_add(k,40000);D.ht=G.t;}
-  if(D.harb){D.harb.visible=!(h&&h.dead);if(h&&!h.up){const u=Math.max(0,Math.min(1,1-(h.t-G.t)/M2R.dday.harbT));D.harb.position.z=-L.sg*(1-u)*160;}else D.harb.position.z=0;}}
+  (m.ex||[]).forEach((e,i)=>{const q=D.ex[i];if(q&&q[0]){q[0].visible=!e.open;q[1].visible=!!e.open;}});}
 M2_PT.dday=(p,M,T,lite)=>m2_ddScene(M,T,lite);
 
 // ---------- Kharkov: the Gosprom (towers of concrete and glass joined by bridges), and the mud ----------
