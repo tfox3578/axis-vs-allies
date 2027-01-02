@@ -33,7 +33,7 @@ float fg=texture2D(tF,w/uW).r;a*=smoothstep(.15,.7,fg);if(a<.004)discard;gl_Frag
 #include <encodings_fragment>
 }`});const me=new THREE.Mesh(this.bowGeo(s.k,L,B,H),m);me.renderOrder=3;me.name="bow";o.add(me);o.userData.bw=u;},
  // remember where the ship has been
- note(s){let h=this.hist.get(s.id);if(!h)this.hist.set(s.id,h=[]);const T=sType(s),l=h[h.length-1],d=l?Math.hypot(s.x-l.x,s.y-l.y):1e9,st=T.len*.085;if(d>st||!l)h.push({x:s.x,y:s.y,a:s.a,v:s.v,r:s.r*T.R/Math.max(2,s.v),t:SB.t,d:l&&d<200?l.d+d:0});while(h.length>74||h.length&&SB.t-h[0].t>62)h.shift();},
+ note(s){let h=this.hist.get(s.id);if(!h)this.hist.set(s.id,h=[]);if(h.length&&h[h.length-1].t>SB.t+.01)h.length=0;/* the clock was set back after the opening film: its wakes would glow white */const T=sType(s),l=h[h.length-1],d=l?Math.hypot(s.x-l.x,s.y-l.y):1e9,st=T.len*.085;if(d>st||!l)h.push({x:s.x,y:s.y,a:s.a,v:s.v,r:s.r*T.R/Math.max(2,s.v),t:SB.t,d:l&&d<200?l.d+d:0});while(h.length>74||h.length&&SB.t-h[0].t>62)h.shift();},
  draw(){const p=this.p,a=this.a,K=this.k,I=this.ix,M=this.M;let v=0,ii=0;const quad=(n,m)=>{for(let i=0;i<n-1;i++){const q=v+i*m;for(let j=0;j<m-1;j++){I[ii++]=q+j;I[ii++]=q+j+m;I[ii++]=q+j+1;I[ii++]=q+j+1;I[ii++]=q+j+m;I[ii++]=q+j+m+1;}}},put=(x,y,h,u,s,d,g,k)=>{const i=v*3,j=v*4;p[i]=x;p[i+1]=h;p[i+2]=y;a[j]=u;a[j+1]=s;a[j+2]=d;a[j+3]=g;K[v]=k;v++;};
   for(const s of SB.nv.ships){const h=this.hist.get(s.id);if(!h||h.length<2||!nv_live(s)||(s.s==="e"&&!s.seen))continue;const T=sType(s),L=T.len,B=L*.135,vm=T.sp,top=h.length,now={x:s.x,y:s.y,a:s.a,v:s.v,r:s.r*T.R/Math.max(2,s.v),t:SB.t,d:h[top-1].d+Math.hypot(s.x-h[top-1].x,s.y-h[top-1].y)},H=[...h,now],n=H.length;if(v+n*13>M)break;
    const life=q=>Math.max(0,1-(SB.t-q.t)/60);

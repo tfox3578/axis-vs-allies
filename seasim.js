@@ -128,7 +128,9 @@ const sScouts=s=>s.sct?s.sct.filter(t=>t<=SB.t).length:0;
 const sEase=u=>{u=sCl(u,0,1);return u*u*(3-2*u);};
 // a spot on the model of ship s, on the map
 const sOn=(s,x,z)=>{const c=Math.cos(s.a)*SEA.k,n=Math.sin(s.a)*SEA.k;return[s.x+c*x-n*z,s.y+n*x+c*z];};
-function sScout(s,x,y){const i=s.sct?s.sct.findIndex(t=>t<=SB.t):-1;if(i<0||s.gone)return 0;const R=sType(s).sr,d=Math.hypot(x-s.x,y-s.y),k=Math.min(1,R/(d||1));s.sct[i]=1e9;const C=SEA.cr[s.sp]||SEA.cr[s.k]/* special */,q=C?sOn(s,C.c[0],C.c[1]):[s.x,s.y];SB.planes.push({id:SB.id++,s:s.s,n:s.n,by:s.id,i,x:q[0],y:q[1],a:C?s.a+C.c[3]:s.a,z:C?C.c[2]*SEA.k:4.5,tx:s.x+(x-s.x)*k,ty:s.y+(y-s.y)*k,st:0,t:0});return k<1?2:1;}
+function sScout(s,x,y){const i=s.sct?s.sct.findIndex(t=>t<=SB.t):-1;if(i<0||s.gone)return 0;const R=sType(s).sr,d=Math.hypot(x-s.x,y-s.y),k=Math.min(1,R/(d||1));s.sct[i]=1e9;const C=SEA.cr[s.sp]||SEA.cr[s.k]/* special */,q=C?sOn(s,C.c[0],C.c[1]):[s.x,s.y];SB.planes.push({id:SB.id++,scout:1,hp:110,s:s.s,n:s.n,by:s.id,i,x:q[0],y:q[1],a:C?s.a+C.c[3]:s.a,z:C?C.c[2]*SEA.k:4.5,tx:s.x+(x-s.x)*k,ty:s.y+(y-s.y)*k,st:0,t:0});return k<1?2:1;}
+// flak and fighters may bring a scout down; the ship has another one ready after two minutes
+function sScoutHurt(p,d){if(p.gone)return;p.hp-=Math.max(4,d)*.25;if(p.hp>0)return;p.gone=1;const s=sShip(p.by);if(s&&s.sct)s.sct[p.i]=SB.t+120;nv_ev("pdie",{id:-p.id,x:p.x,y:p.y,z:p.z,a:p.a,t:"d",n:p.n,v:p.sv||24});if(typeof SV!=="undefined"&&SV.on)SV.say(p.s==="p"?"Your scout plane was shot down":"Enemy scout plane shot down");}
 function sFly(p,dt){const P=SEA.pl,s=sShip(p.by),tx=p.st===2&&s?s.x:p.tx,ty=p.st===2&&s?s.y:p.ty,d=Math.hypot(tx-p.x,ty-p.y);p.t+=dt;let a=Math.atan2(ty-p.y,tx-p.x);
  if(p.st===0&&d<120){p.st=1;p.t=0;}if(p.st===1){a+=Math.PI/2*sCl(1.9-d/110,0,1.15);if(p.t>P.loiter)p.st=2;}
  const home=()=>{p.gone=1;if(nv_live(s))s.sct[p.i]=SB.t+P.rest;},fl=nv_live(s)&&s.k!=="carrier";

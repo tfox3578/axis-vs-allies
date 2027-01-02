@@ -77,7 +77,9 @@ function nv_apart(dt){const N=NV.sep,L=nv_S().planes.filter(p=>!p.dead&&!p.gone&
     if(m<.5){mx=-a.cy;my=a.cx;m=Math.hypot(mx,my)||1;}const w=nv_cl(1.4-Math.min(m,q)/R,.15,1.4),wz=w*nv_cl(1.3-Math.abs(dz)/N.dz,0,1),up=(Math.abs(dz)>.3?Math.sign(dz):(a.id<b.id?1:-1));mx/=m;my/=m;
     a.sx-=mx*w;a.sy-=my*w;b.sx+=mx*w;b.sy+=my*w;a.sz-=up*wz;b.sz+=up*wz;}
   for(const p of L){if(!p.sx&&!p.sy&&!p.sz)continue;const n=Math.hypot(p.sx,p.sy),k=n>1?1/n:1,lo=p.t==="t"&&(p.in||p.low)?0:1,cs=Math.cos(p.a),sn=Math.sin(p.a),sd=(-p.sx*sn+p.sy*cs)*k;p.x+=p.sx*k*N.side*dt;p.y+=p.sy*k*N.side*dt;if(p.st!=="app"&&p.st!=="dv"&&lo)p.z=Math.max(6,p.z+nv_cl(p.sz,-1,1)*N.up*dt);p.bk+=sd*dt*1.6;}}
-function nv_planeHurt(p,d,by){if(p.dead)return;if(by&&by.t==="f"&&by.id){p.hb=by.id;p.ht=nv_S().t;}p.hp-=Math.max(4,d)*(p.t==="f"?.28:.25);if(p.hp<=0){if(nv_kami(p))return;p.dead=1;if(!p.kz)nv_st("lost_"+p.t);nv_ev("pdie",{id:p.id,x:p.x,y:p.y,z:p.z,a:p.a,t:p.t,n:p.n,v:p.v});nv_slot(p,NV.deck.replace);}}
+function nv_planeHurt(p,d,by){if(p.scout){sScoutHurt(p,d);return;}if(p.dead)return;if(by&&by.t==="f"&&by.id){p.hb=by.id;p.ht=nv_S().t;}p.hp-=Math.max(4,d)*(p.t==="f"?.28:.25);if(p.hp<=0){if(nv_kami(p))return;p.dead=1;if(!p.kz)nv_st("lost_"+p.t);nv_ev("pdie",{id:p.id,x:p.x,y:p.y,z:p.z,a:p.a,t:p.t,n:p.n,v:p.v});nv_slot(p,NV.deck.replace);}}
+// enemy scout planes within r of a place (sea battles)
+const sScouts_=(side,x,y,r)=>typeof SB!=="undefined"&&SB&&SB.nv===nv_S()?SB.planes.filter(o=>o.scout&&!o.gone&&o.st<3&&o.z>1&&nv_en(o.s,side)&&Math.hypot(o.x-x,o.y-y)<r).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)):[];
 function nv_slot(p,cd){const c=nv_byId(nv_S().ships,p.cv);if(c&&c.air&&c.air.sl[p.t])c.air.sl[p.t][p.slot]=nv_S().t+cd;}
 // blast on land that hurts units only: full force in the inner third, 75% in the middle, 50% in the outer ring (the game's ringK)
 function nv_area(side,x,y,r,d,ty,mor){if(typeof G==="undefined"||!G||!G.regs)return 0;let n=0;for(const R of G.regs){if(R.fly>0||Math.hypot(R.x-x,R.y-y)>r+40)continue;const own=!en(R.s,side);for(const m of R.m){if(m.dead)continue;const q=Math.hypot(m.x-x,m.y-y);if(q<r){hurtM(R,m,d*ringK(q,r),ty,own?{mor,blast:1,fx:x,fy:y}:{s:G.S[side]?side:undefined,mor,blast:1,fx:x,fy:y});n++;}}}return n;}
@@ -227,7 +229,7 @@ function nv_plane(p,dt){const S=nv_S(),P=NV.planes[p.t],c=nv_byId(S.ships,p.cv),
   if(p.st==="up"){p.w-=dt;nv_fly(p,p.x+Math.cos(p.a)*50,p.y+Math.sin(p.a)*50,dt,v);nv_alt(p,P.alt,dt,5);if(p.w<=0)p.st=p.rc?"rtb":p.job==="cap"?"cap":"go";return;}
   if(p.st==="kz"){nv_kamiFly(p,dt);return;}
   // fighters: shoot at enemy aircraft ahead
-  if(p.t==="f"&&p.cd<=0){let b=null,bd=30;for(const o of S.planes){if(o.dead||!nv_en(o.s,p.s)||o.st==="roll"||o.st==="trap")continue;const e=Math.hypot(o.x-p.x,o.y-p.y,o.z-p.z);if(e<bd&&Math.abs(nv_wrap(Math.atan2(o.y-p.y,o.x-p.x)-p.a))<.7){bd=e;b=o;}}
+  if(p.t==="f"&&p.cd<=0){let b=null,bd=30;for(const o of S.planes){if(o.dead||!nv_en(o.s,p.s)||o.st==="roll"||o.st==="trap")continue;const e=Math.hypot(o.x-p.x,o.y-p.y,o.z-p.z);if(e<bd&&Math.abs(nv_wrap(Math.atan2(o.y-p.y,o.x-p.x)-p.a))<.7){bd=e;b=o;}}if(!b)for(const o of sScouts_(p.s,p.x,p.y,34))if(Math.abs(nv_wrap(Math.atan2(o.y-p.y,o.x-p.x)-p.a))<.7)b=o;
     if(b){p.cd=.3;nv_ev("dog",{id:p.id,tid:b.id,x:b.x,y:b.y,z:b.z});if(nv_rnd()<NV.dog.p*(b.t==="f"?NV.dog.vsF:1)*(p.job==="cap"&&c&&Math.hypot(c.x-p.x,c.y-p.y)<NV.cap.homeR?NV.cap.home:1))nv_planeHurt(b,(typeof KIT!=="undefined"?KIT[p.n].f[2]:80),p);}else p.cd=.12;}
   if((p.st==="go"||p.st==="rtb"||p.st==="out"||p.st==="up"&&p.z>14)&&nv_dogf(p,dt,v))return;
   if(p.st==="go"&&nv_group(p,dt,v))return;
@@ -236,6 +238,8 @@ function nv_plane(p,dt){const S=nv_S(),P=NV.planes[p.t],c=nv_byId(S.ships,p.cv),
     if(!ward||ward.gone){p.st="rtb";return;}let e=null,bd=p.job==="esc"?NV.cap.esc:NV.cap.r;for(const o of S.planes){if(o.dead||!nv_en(o.s,p.s)||o.st==="roll"||o.st==="trap")continue;if(p.job==="esc"&&o.t!=="f")continue;const q=Math.hypot(o.x-ward.x,o.y-ward.y)-(o.t==="f"?0:25);if(q<bd){bd=q;e=o;}}
     // an enemy fighter close by has to be dealt with first: this is how escorts tie the screen down
     if(p.hb&&S.t-p.ht<8){const o=nv_byId(S.planes,p.hb);if(o&&!o.dead&&!o.gone&&o.st!=="trap"&&Math.hypot(o.x-p.x,o.y-p.y)<160)e=o;}/* the one that shot at it */else{let fd=NV.cap.tie;for(const o of S.planes){if(o.dead||o.t!=="f"||!nv_en(o.s,p.s)||o.st==="roll"||o.st==="trap")continue;const q=Math.hypot(o.x-p.x,o.y-p.y);if(q<fd){fd=q;e=o;}}}
+    // nothing else about: an enemy scout near the fleet. Two or three fighters are enough for him
+    if(!e&&p.job!=="esc"&&p.slot<3)e=sScouts_(p.s,ward.x,ward.y,NV.cap.r*1.5)[0]||null;
     if(e){const o=p.slot*2.4,r=Math.hypot(e.x-p.x,e.y-p.y)>40?16:7;nv_fly(p,e.x+Math.cos(o)*r,e.y+Math.sin(o)*r,dt,v*1.08,2.04);nv_alt(p,e.z,dt,9);}else if(p.job==="esc"){const cs=Math.cos(ward.a),sn=Math.sin(ward.a);nv_fly(p,ward.x+cs*(24-(p.slot>>1)*15)-sn*14*p.side,ward.y+sn*(24-(p.slot>>1)*15)+cs*14*p.side,dt,v*(Math.hypot(ward.x-p.x,ward.y-p.y)>30?1.2:.9),2);nv_alt(p,ward.z+4,dt,8);}
     else{p.oa=(p.oa??p.slot*1.6+p.cv*.8)+dt*.32;nv_fly(p,ward.x+Math.cos(p.oa)*55,ward.y+Math.sin(p.oa)*55,dt,v,2);nv_alt(p,P.alt,dt);if(!c.air.screen)p.st="rtb";}return;}
   if(p.st==="go"&&p.job==="strike"&&typeof SB!=="undefined"&&SB&&sStrike(p,dt))return;// sea: the way out, the search, fuel
@@ -292,7 +296,7 @@ function nv_torps(dt){const S=nv_S(),w=NV.pw.torp;for(const t of S.torps){if(t.a
 function nv_step(dt){const S=nv_S();if(!S.ships.length&&!S.planes.length)return;S.t+=dt;if(typeof sp_step==="function")sp_step(S,dt); // special: auras
 
   for(const s of S.ships){if(s.gone)continue;if(s.sink>0){s.sink-=dt;s.v*=1-dt*.4;s.x+=Math.cos(s.a)*s.v*dt;s.y+=Math.sin(s.a)*s.v*dt;if(s.sink<=0){s.gone=1;nv_ev("gone",{id:s.id,x:s.x,y:s.y});}continue;}
-    s.at=(s.at||0)-dt;if(s.at<=0){s.at=.3;s.ap=s.mute?[]:S.planes.filter(p=>!p.dead&&nv_en(p.s,s.s)&&p.st!=="roll"&&p.st!=="trap"&&p.z>1&&Math.hypot(p.x-s.x,p.y-s.y)<NV.aaSee&&!nv_mixed(p,s.s));}else if(s.ap)s.ap=s.ap.filter(p=>!p.dead&&!p.gone);
+    s.at=(s.at||0)-dt;if(s.at<=0){s.at=.3;s.ap=s.mute?[]:S.planes.filter(p=>!p.dead&&nv_en(p.s,s.s)&&p.st!=="roll"&&p.st!=="trap"&&p.z>1&&Math.hypot(p.x-s.x,p.y-s.y)<NV.aaSee&&!nv_mixed(p,s.s)).concat(s.mute?[]:sScouts_(s.s,s.x,s.y,NV.aaSee));}else if(s.ap)s.ap=s.ap.filter(p=>!p.dead&&!p.gone);
     if(!s.ext)nv_move(s,dt);nv_guns(s,dt);nv_aa(s,dt);nv_tubes(s,dt);if(s.air){nv_deck(s,dt);if(s.ai)nv_cvAI(s,dt);nv_scramble(s,dt);if(s.air.screen&&(s.sc=(s.sc||0)-dt)<=0){s.sc=3;const up=S.planes.filter(p=>p.cv===s.id&&p.job==="cap").length+s.air.q.filter(q=>q.job==="cap").length,n=Math.ceil((s.air.sl.f.length-s.air.esc)*NV.cap.up)-up;if(n>0)nv_launch(s,"f",null,n,"cap");}}
     if(typeof sd_step==="function")sd_step(s,dt);} // damage run
   for(const p of S.planes)if(!p.dead&&!p.gone)nv_plane(p,dt);

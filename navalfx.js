@@ -166,6 +166,10 @@ function nvfx_shipView(s){let v=NFX.ships.get(s.id);if(v)return v;const sc=NV.sh
 // aircraft standing on the flight deck: one instanced mesh per type. [x of first row, z of first column, row step, column step]
 const NFX_PARK=NV.park;
 function nvfx_planeModel(n,t){const nm=t==="f"||t==="b"?KIT[n][t][1]:NV.air[n][t][0],id="pm|"+n+"|"+nm;if(NFX.geo[id])return NFX.geo[id];let h,mh;if(typeof model==="function"&&typeof GEO!=="undefined"){const m=model(n,nm);h=m.h;mh=m.mh;}else{const d=MD[nm](STYLE[n]);h=d.k.build();mh=NFX.mat["v"+n]||(NFX.mat["v"+n]=vehMat(STYLE[n]));}if(!h.boundingBox)h.computeBoundingBox();return NFX.geo[id]={h,mh,lo:h.boundingBox.min.y,span:h.boundingBox.max.z-h.boundingBox.min.z};}
+// the same aircraft with far fewer faces for a look from a distance: corners that lie in one small cell become one, and what has no face left goes
+function nvfx_light(pm){if(pm.lt)return pm.lt;const g=pm.h,P=g.attributes.position,ix=g.index,n=ix?ix.count:P.count,c=pm.span/46,K=new Map(),at=i=>{const k=Math.round(P.getX(i)/c)+"_"+Math.round(P.getY(i)/c)+"_"+Math.round(P.getZ(i)/c);if(!K.has(k))K.set(k,i);return K.get(k);},I=[],R=[],T=new Set();
+ for(let i=0;i<n;i+=3){const v=[0,1,2].map(j=>ix?ix.getX(i+j):i+j),r=v.map(at);if(r[0]===r[1]||r[1]===r[2]||r[0]===r[2])continue;const t=r.slice().sort((a,b)=>a-b).join();if(T.has(t))continue;T.add(t);I.push(...v);R.push(...r);}
+ const o=new THREE.BufferGeometry();for(const k in g.attributes){const a=g.attributes[k],z=a.itemSize,src=k==="position"?R:I,A=new a.array.constructor(src.length*z);src.forEach((v,i)=>{for(let j=0;j<z;j++)A[i*z+j]=a.array[v*z+j];});o.setAttribute(k,new THREE.BufferAttribute(A,z,a.normalized));}o.boundingBox=g.boundingBox;o.computeBoundingSphere();return pm.lt=o;}
 // size of an aircraft standing on a deck, in ship metres (the regular bombers are shrunk to fit the deck)
 const nvfx_deckSize=(pm,t)=>Math.min(NV.deckPlane/NV.scale,(t==="b"?21:t==="f"?12:13.5)/pm.span);
 // The deck shows what is ready to fly. An aircraft that has been rearmed or repaired comes up on a lift and rolls to its place; one that has landed rolls to a lift and goes down.
@@ -176,7 +180,7 @@ function nvfx_deck(v,s,dt=0){const S=nv_S(),U=v.hi.userData,B=U.body,D=nv_M(s).d
   for(const q of LM)q.a+=dt;for(const q of LM)if(q.a>NFX_LIFT.rise+NFX_LIFT.roll)q.end=1;v.lm=LM.filter(q=>!q.end);const lift=[0,0,0,0];
   for(const t in s.air.sl){const L=s.air.sl[t],W=was[t]||(was[t]=[]),dk=nv_deckN(s,t);for(let i=0;i<L.length&&i<dk;i++){const rd=L[i]>=0&&L[i]<=S.t?1:0,q=s.air.q.some(q=>q.t===t&&q.slot===i),st=q?2:rd?1:L[i]<0?-1:0;if(!first&&W[i]!==st){
         if(st===1&&W[i]===0)v.lm.push({t,i,up:1,a:-(v.lm.filter(m=>m.up).length*1.6),l:E.length>2?(spot(t,i)[0]<-40?2:1):0});else if(st===0&&W[i]===-1&&L[i]-S.t<NV.deck.repair+3)v.lm.push({t,i,up:0,a:0,l:E.length>2?(i%2?1:2):0});else if(st===2||st===-1)v.lm=v.lm.filter(m=>!(m.t===t&&m.i===i));}W[i]=st;}}
-  for(const t in s.air.sl){const L=s.air.sl[t],pm=nvfx_planeModel(s.n,t),dk=nv_deckN(s,t);let im=v.park[t];if(!im){im=v.park[t]=new THREE.InstancedMesh(pm.h,pm.mh,L.length*2);im.frustumCulled=false;im.castShadow=!NFX.phone;B.add(im);}
+  for(const t in s.air.sl){const L=s.air.sl[t],pm=nvfx_planeModel(s.n,t),dk=nv_deckN(s,t);let im=v.park[t];if(!im){im=v.park[t]=new THREE.InstancedMesh(pm.h,pm.mh,L.length*2);im.frustumCulled=false;im.castShadow=!NFX.phone;B.add(im);}{const g=v.d>260?nvfx_light(pm):pm.h;if(im.geometry!==g)im.geometry=g;}
     let n=0;const f=nvfx_deckSize(pm,t),put=(x,z,y,r,k=1)=>{nvfx_SC.set(f*k,f*k,f*k);nvfx_V.set(x,D.y-pm.lo*f+.05+y,z);nvfx_E.set(0,r,.05);nvfx_Q.setFromEuler(nvfx_E);nvfx_M.compose(nvfx_V,nvfx_Q,nvfx_SC);if(n<L.length*2)im.setMatrixAt(n++,nvfx_M);};
     for(let i=0;i<L.length&&i<dk;i++){const m=v.lm.find(m=>m.t===t&&m.i===i),[x,z,r]=spot(t,i);if(m){const e=E[m.l]||E[0],ex=e?e.g.position.x:0,ez=e?e.g.position.z:0,H=e?e.up-e.down:5;if(m.a<0)continue;const R=NFX_LIFT.rise,Q=NFX_LIFT.roll,sm=u=>u*u*(3-2*u);
         if(m.up){const u=sm(Math.min(1,m.a/R)),w=sm(Math.max(0,Math.min(1,(m.a-R)/Q)));lift[m.l]=Math.max(lift[m.l],1-u);const hd=Math.atan2(-(z-ez),x-ex);put(ex+(x-ex)*w,ez+(z-ez)*w,-(1-u)*H,w<=0?0:w>=.8?hd+(r-hd)*(w-.8)/.2:hd*Math.min(1,w*5),t==="b"?.8:1);}
@@ -199,9 +203,9 @@ function nvfx_ships(dt,cam){const S=nv_S(),seen=new Set(),near=[];
   for(const[id,v]of NFX.ships)if(!seen.has(id)){NFX.root.remove(v.o);NFX.ships.delete(id);}}
 // ---------- aircraft, bombs, torpedoes, shells in flight ----------
 const NFX_PSC={f:.85,b:.56,d:.8,t:.8};
-function nvfx_planes(dt){const S=nv_S(),seen=new Set(),dy=NV.mounts.carrier.deck.y*NV.scale;
+function nvfx_planes(dt){const S=nv_S(),seen=new Set(),cam=typeof SV!=="undefined"&&SV.on?SV.cam:CAM,many=S.planes.length>24?150:330,dy=NV.mounts.carrier.deck.y*NV.scale;
   for(const p of S.planes){if(p.dead||p.gone)continue;seen.add(p.id);let m=NFX.planes.get(p.id);if(m)m.visible=!NFX.visP||NFX.visP(p);const pm=nvfx_planeModel(p.n,p.t);if(!m){m=new THREE.Mesh(pm.h,pm.mh);m.castShadow=!NFX.phone;m.rotation.order="YZX";NFX.root.add(m);NFX.planes.set(p.id,m);}
-    const up=Math.max(0,Math.min(1,(p.z-dy)/9)),dk=nvfx_deckSize(pm,p.t)*NV.scale,sc=dk+(NFX_PSC[p.t]-dk)*up;m.scale.setScalar(sc);m.position.set(p.x,p.z-pm.lo*sc*(1-up)+.02,p.y);m.rotation.set((p.bk||0)*.9,-p.a,p.pi||0);
+    {const c=cam.position,d=Math.hypot(c.x-p.x,c.y,c.z-p.y),g=d>(m.geometry===pm.h?many*1.1:many)?nvfx_light(pm):pm.h;if(m.geometry!==g)m.geometry=g;}const up=Math.max(0,Math.min(1,(p.z-dy)/9)),dk=nvfx_deckSize(pm,p.t)*NV.scale,sc=dk+(NFX_PSC[p.t]-dk)*up;m.scale.setScalar(sc);m.position.set(p.x,p.z-pm.lo*sc*(1-up)+.02,p.y);m.rotation.set((p.bk||0)*.9,-p.a,p.pi||0);
     if(p.st==="dv"&&Math.random()<dt*14)NFX.S.add(p.x,p.z,p.y,0,0,0,.8,1.2,.7,.9,.9,.9,.25,.5);if(p.kz&&Math.random()<dt*40){NFX.F.add(p.x,p.z,p.y,0,0,0,1.6,-2,.3,1,.5,.12,.9);NFX.S.add(p.x,p.z,p.y,0,.5,0,1.4,2.2,nvfx_r(1.5,2.6),.08,.07,.07,.8,.5);}if(p.hp<NV.planes[p.t].hp*.5&&Math.random()<dt*16*NFX.q)NFX.S.add(p.x,p.z,p.y,0,.3,0,1,1.6,nvfx_r(1,1.8),.2,.2,.2,.6,.5);}
   for(const[id,m]of NFX.planes)if(!seen.has(id)){NFX.root.remove(m);NFX.planes.delete(id);}
   // shot down aircraft fall burning into the sea
