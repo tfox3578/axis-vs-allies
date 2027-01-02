@@ -3,7 +3,8 @@ let G=null;const EV=[]; // EV: things the renderer should show (shots, deaths, e
 const ev=(k,o)=>{if(EV.length<900)EV.push({k,...o});};
 const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),R2=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // a side is "p" (you), "p2".."p4" (allies), "e".."e4" (enemies); the first letter is the team
-const tm=s=>s[0],en=(a,b)=>a[0]!==b[0],fw=s=>s[0]==="p"?1:-1,SS=()=>Object.keys(G.S),foes=s=>SS().filter(o=>en(o,s)),seenOf=s=>G.T[s[0]].seen;
+let NETF=false,NETP=0,NETG=0; // net.js: the sides are turned round, the other side is a person, this is the guest's copy
+const tm=s=>s[0],en=(a,b)=>a[0]!==b[0],fw=s=>(s[0]==="p")!==NETF?1:-1,SS=()=>Object.keys(G.S),foes=s=>SS().filter(o=>en(o,s)),seenOf=s=>G.T[s[0]].seen;
 const nat=s=>G.S[s].nat,nOf=o=>o.natv||G.S[o.s].nat /* a unit or building of another nation serving this side (placing menu) */,has=(s,t)=>!!G.S[s].tech[t];
 const CELL=10;let VX=96,VY=64,VG=null;
 function setMap(n,id){[W,H]=mapSize(id,n);VX=Math.ceil(W/CELL);VY=Math.ceil(H/CELL);VG={p:new Uint8Array(VX*VY),e:new Uint8Array(VX*VY)};}
@@ -312,7 +313,7 @@ function step(dt){if(G.over)return;G.t+=dt;GPN=0;G.visT-=dt;if(G.visT<=0){G.visT
   tally();if(!G.sfm&&G.t>16){G.sfm=1;const q=softG();if(q&&!G.test)msg("Deep "+q+": off the roads, halftracks, armored cars, scouts and engineers are slowed. Roads and towns are firm ground");}
   if(G.ld)ld_step(dt); /* landing */stepB(dt);for(const R of G.regs)stepR(R,dt);apart();stepS(dt);stepP(dt);stepO(dt);
   for(const c of G.cities){let p=null,e=null;for(const R of G.regs)if(!R.rout&&!R.fake&&!isT(R)&&!(R.fly>0)&&D(R,c)<CITYR)tm(R.s)==="p"?p=p||R.s:e=e||R.s;const s=p&&!e?p:e&&!p?e:null;if(s&&(!c.o||en(c.o,s))){if(!c.cs||en(c.cs,s)){c.cs=s;c.cap=0;}c.cap+=dt;if(c.cap>=1){c.o=s;c.cap=0;c.cs=null;msg(c.n+(s==="p"?" captured":en(s,"p")?" lost to the enemy":" captured by an ally"),c);}}else{c.cap=0;c.cs=null;}}
-  reap();if(!G.test||G.test.ai)for(const s of SS())if(s!=="p"||G.auto){const A=G.ai[s];A.tick-=dt;if(A.tick<=0){A.tick=aiQ(A).think+Math.random()*.2;if(!(G.ld&&ld_ai(s)))/* landing */aiThink(s);}}
+  reap();if(!G.test||G.test.ai)for(const s of SS())if((s!=="p"||G.auto)&&!(NETP&&s==="e")){const A=G.ai[s];A.tick-=dt;if(A.tick<=0){A.tick=aiQ(A).think+Math.random()*.2;if(!(G.ld&&ld_ai(s)))/* landing */aiThink(s);}}
   if(G.test)testTick();if(!G.over&&!G.test){const alive={};for(const s of SS()){const a=G.ld&&ld_isA(s)?ld_alive(s)/* landing */:G.blds.some(b=>b.s===s&&BL[b.k].hq)||G.regs.some(R=>R.s===s&&isT(R)&&BL[R.k.slice(1)].hq);if(a)alive[tm(s)]=1;else if(!G.S[s].out&&!(s==="p"&&G.mis&&G.mis.nohq)){G.S[s].out=1;if(SS().length>2)msg(s==="p"?"Your last HQ is gone. Your allies fight on":NAT[nat(s)].n+" is out of the battle");}}
     if(!alive.e&&!(G.mis&&G.mis.hold)/* a mission that is won by the clock goes on */)G.over="win";else if(!alive.p&&!(G.mis&&G.mis.nohq)/* a mission that begins without a headquarters */)G.over="loss";if(G.over)ev("over",{});}}
 // a new or battered regiment fills up one unit at a time while it is in supply
