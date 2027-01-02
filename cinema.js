@@ -3,7 +3,7 @@
 // Before a mission: black bars, the camera travels from your army to every goal, and the radio explains them. What moves meanwhile is a show: the battle is put back to its start afterwards.
 // In a mission: a button hands the camera to a cameraman who goes where the fighting is, low over the ground. Any key or click gives it back.
 MI.vox=function(n,T,b){if(SND.ctx)SND.dec(b,B=>{(MI.VB=MI.VB||{})[n]={T,B};});else(MI.VQ=MI.VQ||[]).push([n,T,b]);};
-MI.talk=function(k){const m=MI.m;if(!m||!SND.on||!SND.voice||!SND.ctx)return 0;const V=MI.VB&&MI.VB[m.id];if(!V){SND.get("m_"+m.id);return 0;}const q=V.T[k];if(!q)return 0;MI.hush();const now=SND.ctx.currentTime,s=SND.ctx.createBufferSource(),g=SND.ctx.createGain();s.buffer=V.B;g.gain.value=.95;s.connect(g);g.connect(SND.g);s.start(now+.05,q[0],q[1]);MI.vs={s,g,end:now+q[1]};SND.vn={s,g,end:now+q[1]+.1,ord:1};SND.vt=now+q[1]+1;return q[1];};
+MI.talk=function(k){const m=MI.m;if(!m||!SND.on||!SND.voice||!SND.ctx)return 0;const V=MI.VB&&MI.VB[m.id];if(!V){SND.get("m_"+m.id);return 0;}const q=V.T[k];if(!q)return 0;MI.hush();const now=SND.ctx.currentTime,s=SND.ctx.createBufferSource(),g=SND.ctx.createGain();s.buffer=V.B;g.gain.value=.95;s.connect(g);g.connect(SND.vg||SND.g);s.start(now+.05,q[0],q[1]);MI.vs={s,g,end:now+q[1]};SND.vn={s,g,end:now+q[1]+.1,ord:1};SND.vt=now+q[1]+1;return q[1];};
 MI.hush=function(){const o=MI.vs;if(o&&SND.ctx&&SND.ctx.currentTime<o.end){o.g.gain.setTargetAtTime(0,SND.ctx.currentTime,.04);try{o.s.stop(SND.ctx.currentTime+.2);}catch(e){}}MI.vs=null;};
 const CINE={on:0,v:null,
  ease:t=>t*t*(3-2*t),
