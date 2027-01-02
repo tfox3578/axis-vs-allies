@@ -74,7 +74,7 @@ function ld_alarm(b){if(tm(b.s)!=="p"||b.s!=="p"||!G.ld)return;const L=G.ld;L.al
 const ld_gun=(n,k)=>{const d=LD.kinds[BL[k].lk],g=d.gun;return{n:d.n,d:g[0],t:BL[k].lk==="cas"?"e":"b",r:g[1],rg:g[2],a:BL[k].lk==="cas"?6:0,ldx:1};};
 // theatre of a world map region or of a battle map
 const ld_setOf=(name,g)=>/Britain|London|Scotland|Wales|Ireland|United States|Canada|Australia|New Zealand|Hawaii|Alaska|Iceland/.test(name||"")?"uk":/Russia|Leningrad|Moscow|Ukraine|Belarus|Baltic|Finland|Caucasus|Sevastopol|Volga|Siberia|Soviet|Ural|Karelia|Estonia|Latvia|Lithuania/.test(name||"")?"su":g==="jungle"||g==="island"?"pa":g==="med"||g==="desert"?"me":"at";
-const LD_OWN={Denmark:"ld_jutland","Low Countries":"ld_zeeland","German Coast":"ld_bight",Hawaii:"ld_oahu","Southern Italy":"ld_salerno","Northern Italy":"ld_salerno"}; // stretches of the Atlantic Wall with a coast of their own
+const LD_OWN={Denmark:"ld_jutland","Low Countries":"ld_zeeland","German Coast":"ld_bight",Hawaii:"c_oahu","Southern Italy":"ld_salerno","Northern Italy":"ld_salerno"}; // stretches of the Atlantic Wall with a coast of their own
 const ld_mapOf=st=>st==="pa"?"ld_peleliu":st==="me"?"ld_gela":"ld_normandy";
 
 // ---------- the shore ----------

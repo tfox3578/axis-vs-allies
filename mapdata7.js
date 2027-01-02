@@ -252,5 +252,5 @@ for(const n in m7_R){const I=m7_inf(n);if((I.coast==="p"||I.coast==="n")&&!m6_NM
 {const ng=newGame;newGame=function(o){m7_RG=o.ld&&o.ld.rg||o.rg||null;try{const g=ng(o),D=MAPS[o.map];if(g&&D&&D.gen&&o.ld){const I=m7_inf(m7_RG);if(I&&g.ld)g.ld.beaches.forEach((b,i)=>{if(D.bn&&I.b[i])b.n=I.b[i];});}
   if(g&&o.map==="ld_peleliu"&&m7_RG)for(const f of(g.M.jg||{}).af||[])f.n="Airfield";return g;}finally{m7_RG=null;}};
  // in winter the same ground lies under snow
- const mm=mapMake;mapMake=function(id,size){const q=mm(id,size),D=MAPS[id];if(m7_WIN&&D&&D.gen&&m7_C[D.gen]&&m7_C[D.gen].w&&!D.ld){q.M.th="snow";q.M.tw=["east","steppe"].includes(D.gen)?"m2_rus":D.gen==="asian"?q.M.tw:"ardennes";}return q;};}
+ const mm=mapMake;mapMake=function(id,size){const q=mm(id,size),D=MAPS[id];if(m7_WIN&&D&&D.gen&&m7_C[D.gen]&&m7_C[D.gen].w&&!D.ld){q.M.th="snow";q.M.tw=["east","steppe"].includes(D.gen)?"m2_rus":D.gen==="asian"?"china":"ardennes";}return q;};}
 var m7_WIN=0;{const ng=newGame;newGame=function(o){m7_WIN=o.win?1:0;try{return ng(o);}finally{m7_WIN=0;}};}

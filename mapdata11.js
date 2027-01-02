@@ -31,3 +31,15 @@
    for(const[t,x,y,k]of[["Hill 239",860,470,"m"],["Korsun airfield",1770,395,"p"],["Gniloy Tikich",575,620,"r"],["Ros",1900,110,"r"],["The pocket",1560,600,"x"],["Relief force",260,1080,"x"]])b.label(t,x/b.W,y/b.H,k);},
   free:()=>({towns:[["Korsun",1740,590],["Steblev",1420,420],["Shanderovka",1180,720],["Novo-Buda",1400,900],["Pochapintsy",860,960],["Dzhurzhentsy",900,260],["Lysyanka",400,800]],
    hills:[[34,.7,[830,420],[880,450],[920,490]],[28,.5,[1560,980],[1620,1010]]],woods:sow(24,18,36,83,["pine","oak"],(x,y)=>x>680&&x<1980&&Math.abs(y-690)>150&&!(x>1580&&y>360&&y<680))})});}
+// ---------- nothing stands on a road when the battle begins ----------
+// Starting bunkers, guns, flak and depots that the map put on a road step aside to the nearest clear spot. The Corps HQ keeps its place: the roads lead to it
+const m2_rdAt=(M,x,y)=>{let d=99;for(const R of M.rd||[])for(let i=1;i<R.p.length;i++){const a=R.p[i-1],b=R.p[i],ax=b[0]-a[0],ay=b[1]-a[1],u=clamp(((x-a[0])*ax+(y-a[1])*ay)/(ax*ax+ay*ay||1),0,1);d=Math.min(d,Math.hypot(a[0]+ax*u-x,a[1]+ay*u-y)-R.w/2);}return d;};
+function m2_offRoads(g){const M=g.M;if(!M||!M.rd)return 0;let n=0;
+ for(const b of g.blds){if(b.k==="corps"||b.m2==="film")continue;const r=BL[b.k].r,need=Math.min(r*.8,7);if(m2_rdAt(M,b.x,b.y)>=need)continue;const dp=g.ld&&typeof ld_depth==="function"?ld_depth(b.x,b.y):0,big=r>6;let q=null;
+  for(let d=3;d<=(big?44:30)&&!q;d+=3)for(let i=0;i<16;i++){const a=i*Math.PI/8+(b.x<W/2?0:Math.PI),x=b.x+Math.cos(a)*d,y=b.y+Math.sin(a)*d;
+   if(x<r+6||y<r+6||x>W-r-6||y>H-r-6||m2_rdAt(M,x,y)<r+1||tflag(x,y)&35||[0,1,2,3,4,5].some(j=>tflag(x+Math.cos(j)*r,y+Math.sin(j)*r)&35)||g.cities.some(c=>Math.hypot(c.x-x,c.y-y)<44+r)||g.blds.some(o=>o!==b&&Math.hypot(o.x-x,o.y-y)<BL[o.k].r+r+1.5)||g.ld&&Math.abs(ld_depth(x,y)-dp)>14&&!big)continue;q=[x,y];break;}
+  if(q){b.x=q[0];b.y=q[1];n++;}}
+ return n;}
+{const ng=newGame;newGame=function(o){const g=ng(o);try{if(m2_offRoads(g)){links();vision();}}catch(e){console.warn("off roads",e);}return g;};}
+// Oahu in the World War (and in testing): about half the works the campaign mission has, so that one landing force can take it
+{const ng=newGame;newGame=function(o){const D=MAPS[o.map],oa=o.map==="c_oahu"&&!o.mis;let g;if(oa)D.chest=1400;try{g=ng(o);}finally{if(oa)delete D.chest;}if(oa){const c={};g.blds=g.blds.filter(b=>{const k=b.k.startsWith("linl")?"inl":b.k==="aabat"?"aa":b.k.startsWith("lmor")?"mor":b.k.startsWith("latg")||b.k.startsWith("lat_")?"atg":b.k.startsWith("lcas")&&b.m2t!=="big"?"cas":"";if(!k)return true;c[k]=(c[k]||0)+1;return k==="aa"?c[k]%3===1:k==="cas"?c[k]%3!==0:c[k]%2===1;});links();vision();}return g;};}
