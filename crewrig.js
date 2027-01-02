@@ -18,7 +18,7 @@ RIG.put=function(n,role,M,clip,t){put(this.pool(n,role),M,this.at(clip,t,this.o)
  const po=poseOf;poseOf=function(m,u,Rg,n,still,fly){const p=po(m,u,Rg,n,still,fly);RIG.m0=m;RIG.st=still&&!fly;return p;};
  solPool=function(n,role,pose){R=null;if(RIG.on&&RIG.roles[role]&&RIG.m0){const m=RIG.m0,th=m.thr?G.t-m.thr:9;let c=null,t=0;
    if(pose==="throw"||pose==="throw2"){c="throw";const T=SMV.clips.throw[2];t=th/.95*T*.86;}
-   else if(pose==="stand"){c="aim";t=G.t+(m.hq=m.hq??Math.random())*5;}
+   else if(pose==="stand"&&RIG.st){/* on the move he walks with his rifle up; only a man who stands still takes the aiming picture */c="aim";t=G.t+(m.hq=m.hq??Math.random())*5;}
    else if(pose==="run"&&RIG.st){const s=SM.get(m);if(s&&s.am<.06){c="idle";t=G.t+(m.hq=m.hq??Math.random())*9;}}
    RIG.m0=null;if(c){const p=RIG.pool(n,role);R={p,c,t,n,g:pose==="throw"&&th<.5};return p;}}
   RIG.m0=null;return s0(n,role,pose);};

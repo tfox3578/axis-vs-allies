@@ -50,7 +50,7 @@ function nv_hit(shooter,wk,target,range){const A=NV.acc[wk];if(!A)return 0;const
 // how well gun gk reaches the height z (1 full, 0 out of reach)
 const nv_air=(s,gk)=>(NV.aaN[s.n]||NV.aaN.us)[gk]; // the nation's own gun of this layer
 const nv_layer=(gk,z,s)=>{const L=s?nv_air(s,gk):NV.layer[gk];if(!L)return z<20?1:0;return z<16?L.low:nv_cl((L.top[1]-z)/(L.top[1]-L.top[0]),0,1);};
-function nv_hitAir(ship,gk,p,q){const g=nv_air(ship,gk);let c=nv_layer(gk,p.z,ship)*(g.P[0]+(g.P[1]-g.P[0])*nv_cl(q/g.rg,0,1));if(ship.vt&&gk==="g5")c*=NV.vt;c*=(NV.ships[ship.k].aa||1)*nv_fx(ship,"aa")*(1+.15*(ship.scr||0)+NV.mutual*(ship.bbs||0))*NV.aaK*(NV.aaType[p.t]||1);
+function nv_hitAir(ship,gk,p,q){const g=nv_air(ship,gk);let c=nv_layer(gk,p.z,ship)*(g.P[0]+(g.P[1]-g.P[0])*nv_cl(q/g.rg,0,1));if(ship.vt&&gk==="g5")c*=NV.vt;c*=(NV.ships[ship.k].aa||1)*nv_fx(ship,"aa")*(1+NV.scrAA*(ship.scr||0)+NV.mutual*(ship.bbs||0))*NV.aaK*(NV.aaType[p.t]||1);
   if(p.st==="dv")c*=NV.aaDive;else if(p.t==="t"&&(p.in&&p.st==="go"||p.low))c*=NV.aaLow;else if(!(p.st==="drop"||p.st==="go"&&q<70))c*=NV.aaTransit;return c;}
 // ---------- damage ----------
 function nv_damage(s,d,wk="land",o={}){if(!nv_live(s))return 0;const A=NV.armor[wk]||NV.armor.land,x0=d*(A[s.ark||NV.ships[s.k].arm]??1)*nv_fx(s,"hurt")*(typeof sp_hurt==="function"?sp_hurt(s,wk):1)/* special */;let x=x0,cr=null;
@@ -85,7 +85,7 @@ const nv_escorted=b=>nv_S().planes.some(f=>f.t==="f"&&f.s===b.s&&!f.dead&&f.st!=
 function nv_shootTorp(t,dt){const S=nv_S(),W=NV.torpGun;t.sq=(t.sq||0)-dt;if(t.sq>0)return;t.sq=.16;let s=null,bd=W.rg;for(const o of S.ships){if(!nv_live(o)||o.gone||o.mute||o.id===t.ship||!nv_en(o.s,t.s)&&!(t.ship==null))continue;if(!nv_en(o.s,t.s))continue;const d=Math.hypot(o.x-t.x,o.y-t.y);if(d<bd&&(o.x-t.x)*Math.cos(t.a)+(o.y-t.y)*Math.sin(t.a)>0){bd=d;s=o;}}if(!s||!s.aa)return;
  const M=nv_M(s).aa,[,lz]=nv_local(s,t.x,t.y),sd=lz>=0?1:-1,L=[];for(let i=0;i<M.length;i++)if(!s.aa[i].off&&(Math.abs(M[i][3])<1.6||Math.sign(M[i][3])===sd))L.push(i);if(!L.length)return;
  const i=L[Math.floor(Math.random()*L.length)],f=Math.random;nv_ev("aaw",{id:s.id,i,n:M[i][0],x:t.x+Math.cos(t.a)*4+(f()-.5)*9,y:t.y+Math.sin(t.a)*4+(f()-.5)*9});
- if(t.gr==null)t.gr=nv_rnd()<W.p*Math.min(1,L.length/4)?W.rg*(.35+.4*nv_rnd()):-1;
+ if(t.gr==null)t.gr=nv_rnd()<W.p*(1+.4*(s.scr||0))*Math.min(1,L.length/4)?W.rg*(.35+.4*nv_rnd()):-1;
  if(t.gr>0&&bd<t.gr){t.run=0;nv_st("t_shot");nv_ev("tshot",{id:s.id,x:t.x,y:t.y});}}
 // enemy scout planes within r of a place (sea battles)
 const sScouts_=(side,x,y,r)=>typeof SB!=="undefined"&&SB&&SB.nv===nv_S()?SB.planes.filter(o=>o.scout&&!o.gone&&o.st<3&&o.z>1&&nv_en(o.s,side)&&Math.hypot(o.x-x,o.y-y)<r).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)):[];
@@ -258,7 +258,7 @@ function nv_plane(p,dt){const S=nv_S(),P=NV.planes[p.t],c=nv_byId(S.ships,p.cv),
     else if(p.t==="t"){ // work round to one bow of the target, come down to the water, then run in straight
       const w=T.scr>=2?NV.torpFar:NV.pw.torp,ta=T.a??0,wa=(p.ap!=null?p.ap+p.side*.22:ta+p.side*1.15)+p.side*(p.slot>>1)*.2,wx=T.x+Math.cos(wa)*w.drop*1.9,wy=T.y+Math.sin(wa)*w.drop*1.9;if(!p.in){p.wt=(p.wt||0)+(q<900?dt:0);if(Math.hypot(wx-p.x,wy-p.y)<46||p.wt>7&&q>w.drop*1.2&&q<w.drop*2.6)p.in=1;}
       nv_alt(p,q<w.drop+(nv_cr()>5?190:110)?2.6:P.alt,dt,nv_cr());if(!p.in)nv_fly(p,wx,wy,dt,v);else{const tv=T.v||0,fl=q/w.sp*.9,le=p.le??(p.le=T.land?1:1+nv_r2(-1,1)*NV.pw.torp.lead)/* how well he judges the speed of a ship under way: seldom right */,ax=T.x+Math.cos(ta)*tv*fl*le,ay=T.y+Math.sin(ta)*tv*fl*le;const da=nv_fly(p,ax,ay,dt,v*.92,1.3);
-        if(q<w.drop&&Math.abs(da)<.12&&p.z<3.2&&(T.land||q<70||!nv_foul(p.s,0,p.x,p.y,p.a,q,w.sp))){p.load=0;const a=p.a+nv_r2(-w.err,w.err);S.torps.push({id:S.id++,s:p.s,cv:p.cv,z:0,x:p.x+Math.cos(a)*3,y:p.y+Math.sin(a)*3,a,run:w.run,dud:nv_rnd()<.06?1:0,air:.45});nv_st("t_drop");nv_ev("tdrop",{id:p.id,x:p.x,y:p.y});p.st="out";p.w=NV.pw.torp.drop/P.sp+2.5;p.turn=0;p.low=1;}}}
+        if(q<w.drop&&Math.abs(da)<.12&&p.z<3.2&&(T.land||q<70||!nv_foul(p.s,0,p.x,p.y,p.a,q,w.sp))){p.load=0;const er=w.err*(1+(NV.scrTorp||0)*(T.scr||0))/* under the fire of a whole screen they drop in a hurry */,a=p.a+nv_r2(-er,er);S.torps.push({id:S.id++,s:p.s,cv:p.cv,z:0,x:p.x+Math.cos(a)*3,y:p.y+Math.sin(a)*3,a,run:w.run,dud:nv_rnd()<.06?1:0,air:.45});nv_st("t_drop");nv_ev("tdrop",{id:p.id,x:p.x,y:p.y});p.st="out";p.w=NV.pw.torp.drop/P.sp+2.5;p.turn=0;p.low=1;}}}
     else if(p.t==="b"){nv_fly(p,T.x,T.y,dt,v);nv_alt(p,P.alt,dt);if(q<v*1.3+6&&Math.abs(nv_wrap(Math.atan2(T.y-p.y,T.x-p.x)-p.a))<.3){p.st="drop";p.w=0;p.nb=0;}}
     else{const da=nv_fly(p,T.x,T.y,dt,v*(q<62?1.2:1),2.04),ok=Math.abs(da)<.3;if(T.land){p.st="rtb";return;}nv_alt(p,q<62&&ok?5:nv_cr()>5?Math.min(P.alt,Math.max(9,q*.19)):P.alt,dt,9);
       p.gc=(p.gc||0)-dt;if(q<60&&q>7&&ok&&p.gc<=0){p.gc=NV.pw.guns.burst;const hit=nv_rnd()<nv_hit(null,"guns",T,q),ox=nv_r2(-.4,.4)*nv_M(T).len,oy=nv_r2(-.3,.3)*nv_M(T).beam,[hx,hy]=nv_at(T,ox,oy);nv_ev("straf",{id:p.id,x:hit?hx:hx+nv_r2(-4,4),y:hit?hy:hy+nv_r2(-4,4),hit});if(hit){nv_damage(T,NV.pw.guns.d,"guns");if(typeof sd_strafe==="function")sd_strafe(T,ox,oy);}}
