@@ -139,6 +139,8 @@ function nvfx_events(){const S=nv_S(),ships=S.ships,by=id=>{for(const s of ships
     case"splash":nvfx_splash(e.x,e.y,e.sz);nvfx_snd("nv_splash",e.x,e.y,.3*e.sz+.1,.08,1.6);break;
     case"hit":{const s=by(e.id),y=s?nv_M(s)/* special */.height*.22*(NV.ships[s.k].scale||NV.scale):3;nvfx_hit(e.x,y,e.y,e.sz);nvfx_snd(e.bomb?"bomb":"rkhit",e.x,e.y,.5+.3*e.sz,.08,2.5);const v=NFX.ships.get(e.id);if(v)v.burn=Math.min(1,(v.burn||0)+.25*e.sz);break;}
     case"land":nvfx_dirt(e.x,e.y,e.sz,e.b);nvfx_snd(e.bomb||e.sz>.7?"bomb":"rkhit",e.x,e.y,.4+.4*e.sz,.08,2.5);break;
+    case"aaw":{const s=by(e.id);if(!s||s.aa[e.i]==null)break;const big=e.n>1;nvfx_burst(s,{...e,z:.1,hit:0,pid:-1},pl);if(Math.random()<.5)nvfx_splash(e.x,e.y,.16);nvfx_snd(big?"nv_bofors":"nv_oerlikon",s.x,s.y,big?.4:.3,.14,2);break;}
+    case"tshot":{nvfx_splash(e.x,e.y,1.6);nvfx_snd("bomb",e.x,e.y,.8,.08,3);if(typeof SV!=="undefined"&&SV.on){const s=by(e.id);if(s&&s.s==="p")SV.say("Gunners of your "+sNm(s)+" blew up a torpedo in the water");}break;}
     case"aas":{const s=by(e.id),T=by(e.sid);if(!s||!T||s.aa[e.i]==null)break;const big=e.n>1;nvfx_burstS(s,e,T);nvfx_snd(big?"nv_bofors":"nv_oerlikon",s.x,s.y,big?.42:.3,big?.16:.1,2);break;}
     case"aa":{const s=by(e.id);if(!s||s.aa[e.i]==null)break;const big=e.n>1;nvfx_burst(s,e,pl);
       if(big&&!e.hit&&Math.random()<.5)nvfx_flak(e.x+nvfx_r(-3,3),e.z+nvfx_r(-2,3),e.y+nvfx_r(-3,3));nvfx_snd(big?"nv_bofors":"nv_oerlikon",s.x,s.y,big?.42:.3,big?.16:.1,2);break;}

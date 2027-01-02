@@ -35,7 +35,7 @@ const SD={
  // fires: chance per hit to start one (adds `add` levels, at most 3; a hit worth less than `ref` of the ship's health starts a smaller fire). A fire costs dps x level x full health a second. The crews put out `rep` or `fight` levels a second
  fire:{p:{bomb:.62,stick:.3,g16:.4,g6:.25,g5:.12,torp:.15,land:.1,aa:.12},add:{bomb:1,g16:.8},ref:.03,dps:.0003,rep:.06,fight:.012},
  // flooding: a torpedo adds 1 level, a heavy shell on the waterline sometimes .35. Costs dps x level x full health a second until stopped
- flood:{shell:.12,dps:.00046,rep:.04,fight:.008,slow:.15},
+ flood:{shell:.12,dps:.0006,rep:.02,fight:.004,slow:.55},
  // list (radians) and settling (ship metres) per torpedo hit and their limits; counter-flooding rights her at `rep`/`fight` radians a second and costs a little more depth
  list:{torp:.075,shell:.02,max:.3,low:.55,lowMax:3.6,rep:.004,fight:.001,sink:4,slow:.5},
  // repair mode: rate of fire and launch rate are multiplied by these; hull regained per second (share of full health) up to cap per battle; seconds to free one jammed mount
