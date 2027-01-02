@@ -9,10 +9,9 @@ Object.assign(MI.h,{
 MISSIONS.push(
 // ================= Crete =================
 {id:"crete",n:"Crete",d:"20 May 1941",s:"Paratroopers only. Take Maleme airfield, and the rest of the army can follow.",ar:.648,
- b:["Crete is to be taken from the air. Your paratroopers are coming down round Maleme with what they can carry. There are no boats and no tanks until the airfield is yours.","The defenders know you are coming. Gather your regiments before you attack, and call in more with Air drop while your money lasts.","With Maleme in your hands, transports fly in fresh regiments and the boats can land. Then clear the coast road to Chania and close the last harbour in the south, Sfakia."],
+ b:["Crete is to be taken from the air. Your paratroopers are coming down round Maleme with what they can carry. There is no fleet and there are no boats: every man, every crate and the Corps HQ itself has to be flown in.","The defenders know you are coming. Gather your regiments before you attack, and call in more with Air drop while your money lasts.","With Maleme in your hands the transports can land there: fresh regiments, supplies and your Corps HQ. Then clear the coast road to Chania and close the last harbour in the south, Sfakia."],
  o:{n:"de",g:1,map:"c_crete",slots:{e:"uk"},ld:true},
  win:"The island is yours. The last British ships have left Sfakia.",loss:"The drop has failed, and the paratroopers are lost.",
- noland:h=>h.mine("Maleme")||G.mis.g[0]>0?"":"No boats until Maleme airfield is yours",
  goals:[MG.take(["Maleme"],"Take Maleme airfield",{pv:[690,770]}),MG.take(["Chania","Sfakia"],"Take Chania and the harbour of Sfakia",{pv:[1290,1190]}),MG.take(["Suda"],"Take the harbour of Suda",{main:0,pv:[1460,850]})],
  place:"Crete, 20 May 1941",sky:["#dcd6bc","#6fa0c2",.3],
  intro:[["i1",-1,...MV(620,900,110,12,300,50)],["i2",0,...MV(690,770,130,13,40,60)],["i3",1,...MV2(1380,500,110,12,200,1290,1190,110,12,260)],["i4",2,...MV(1460,850,110,11,320,50)],["i5",-1,...MV2(620,880,70,9,60,640,860,190,38,44)]],

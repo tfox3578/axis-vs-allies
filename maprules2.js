@@ -182,7 +182,7 @@ M2_RULES.mines={start(g){const S=g.m2,P=M2R.mines,def=S.def;S.mn=[];for(const z 
 
 // ---------- Crete: the airfield ----------
 M2_RULES.maleme={start(g){const c=g.cities.find(c=>c.n==="Maleme");g.m2.ml={t:M2R.maleme.t,o:null};if(c&&g.ld){c.o=g.ld.def;}},
- step(dt){const S=G.m2.ml,P=M2R.maleme,c=G.cities.find(c=>c.n==="Maleme");if(!c)return;if(c.o!==S.o){S.o=c.o;S.t=P.t*.8;}if(!c.o)return;S.t-=dt;
+ step(dt){const S=G.m2.ml,P=M2R.maleme,c=G.cities.find(c=>c.n==="Maleme");if(!c||G.ld&&G.ld.air)return;if(c.o!==S.o){S.o=c.o;S.t=P.t*.8;}if(!c.o)return;S.t-=dt;
   m2_hints(["Whoever holds Maleme airfield in the middle is flown an airborne regiment every "+Math.round(P.t/60*2)/2+" minutes"]);
   if(S.t>0)return;S.t=P.t;const s=c.o;if(G.regs.filter(R=>R.s===s&&R.m2abn&&R.m.length).length>=P.max||!RG[nat(s)][P.k]||G.S[s].out)return;const p=openSpot(c.x+R2(-30,30),c.y+H*.125+R2(-8,8),4),R=addR(s,P.k,p.x,p.y,0);R.m2abn=1;ev("m2air",{x:p.x,y:p.y,s});
   msg(s==="p"?"Transports have landed an airborne regiment at Maleme":tm(s)==="p"?"":"The enemy has flown in troops at Maleme. Take the airfield",p);}};
@@ -193,7 +193,7 @@ function m2_dropNo(s){const Z=G.m2&&G.m2.dz,L=G.ld;if(!Z||!L||tm(s)!==tm(L.att))
 function m2_drop(s,i){const e=m2_dropNo(s);if(e)return e;const Z=G.m2.dz,q=Z.L[i];if(!q)return"Pick one of the three drop zones";const a=Math.random()*6.283,d=Math.random()*q.r*.55,p=openSpot(q.x+Math.cos(a)*d,q.y+Math.sin(a)*d,8),top=G.ld.sg>0;
   G.S[s].money-=price(s,"inf");Z.n++;Z.cd=G.t+M2R.drop.cd;G.planes.push({id:G.id++,s,t:"t",x:p.x+R2(-120,120),y:top?-70:H+70,hp:500,a:top?Math.PI/2:-Math.PI/2,job:"drop",tx:p.x,ty:p.y,k:M2R.drop.k,hq:0,cd:0,m2dz:1});return"";}
 M2_RULES.airdrop={start(g){if(!g.ld)return;g.m2.dz={n:0,cd:0,L:null,ai:R2(35,60)};},
- step(dt){const Z=G.m2.dz,L=G.ld;if(!Z||!L)return;if(!Z.L)Z.L=m2_zones();const s=L.att;if(s==="p"&&!G.auto){m2_hints(["You have "+M2R.drop.n+" airborne regiments. Press Air drop and pick one of the three drop zones"]);return;}
+ step(dt){const Z=G.m2.dz,L=G.ld;if(!Z||!L)return;if(!Z.L)Z.L=m2_zones();const s=L.att;if(s==="p"&&!G.auto){m2_hints(["You have "+M2R.drop.n+" airborne regiments. Press Air drop and pick one of the three drop zones","Take an airfield: then transports land there with any infantry, with supplies and with your Corps HQ"]);return;}
   // the computer drops where the enemy is thinnest, and keeps money for the boats
   if((Z.ai-=dt)>0)return;Z.ai=R2(22,48);if(G.S[s].out||m2_dropNo(s)||G.S[s].money<price(s,"inf")*1.6)return;let b=-1,bv=1e9;for(const q of Z.L){let v=R2(0,2.5);for(const R of G.regs)if(!(R.fly>0)&&R.m.length&&Math.hypot(R.x-q.x,R.y-q.y)<150)v+=en(R.s,s)?(sees(s,R.x,R.y)?1.6:.5):-.8;for(const B of G.blds)if(en(B.s,s)&&B.k==="aabat"&&Math.hypot(B.x-q.x,B.y-q.y)<140)v+=2;if(v<bv){bv=v;b=q.i;}}m2_drop(s,b);
   if(L.def==="p"&&!Z.w){Z.w=1;msg("Enemy transport aircraft are coming in from the sea. Watch the drop zones inland",Z.L[b]);}}};

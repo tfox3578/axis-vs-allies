@@ -59,7 +59,7 @@ function ldfx_frame(dt){const L=G.ld;if(!L)return;if(LFX.sc!==SCN||!NFX.root||NF
 // ---------- overlay: beach markers, the offshore line, where the Corps HQ may not go ----------
 const ldfx_cnt=l=>[[l.pil,"small pillbox","es"],[l.mg,"main bunker","s"],[l.cas,"artillery casemate","s"],[l.mor,"mortar pit","s"]].filter(q=>q[0]).map(([n,t,e])=>n+" "+t+(n>1?e:"")).join(", ");
 function ldfx_label(B){const L=G.ld,l=ld_left(B.i),n=l.pil+l.mg+l.cas,me=ldfx_me();return{t:B.n[0].toUpperCase()+B.n.slice(1)+" beach",s:n?ldfx_cnt(l)+" left":"Clear",c:n?LD_COL[B.lv]:"#9fd0ff",cur:L.cur===B.i,hot:me==="def"&&G.t-(L.warn[B.i]||-99)<60};}
-function ldfx_overlay(){const L=G.ld,x=OX,me=ldfx_me();x.save();x.textAlign="center";
+function ldfx_overlay(){if(G.ld.air){LFX.hit=[];return;}const L=G.ld,x=OX,me=ldfx_me();x.save();x.textAlign="center";
   // offshore line
   x.strokeStyle="rgba(240,240,255,.55)";x.lineWidth=1.5;x.setLineDash([9,7]);x.beginPath();let pen=0;for(let X=0;X<=W;X+=40){const p=ld_in(X,-(LD.off-22)),[a,b,z]=toScreen(p.x,p.y,0);if(z>1){pen=0;continue;}pen?x.lineTo(a,b):x.moveTo(a,b);pen=1;}x.stroke();
   // the Corps HQ truck in hand: rings of the live beach defences
@@ -75,7 +75,7 @@ function ldfx_overlay(){const L=G.ld,x=OX,me=ldfx_me();x.save();x.textAlign="cen
   x.restore();}
 {const o0=overlay;overlay=function(){o0();if(G&&G.ld){try{ldfx_overlay();}catch(e){}}};}
 {const m0=mini;mini=function(){m0();if(!(G&&G.ld)||!UI.mk)return;const[k,ox,oy,S]=UI.mk,x=$("mini").getContext("2d"),L=G.ld;x.save();x.translate(S/2,S/2);x.rotate(Math.PI/4);x.translate(-S/2,-S/2);
-  for(const B of L.beaches){const n=ld_left(B.i).L.length;x.fillStyle=n?LD_COL[B.lv]:"#9fd0ff";x.fillRect(ox+(B.x-B.w/2)*k,oy+(B.y-L.sg*3)*k-2,B.w*k,4);if(L.cur===B.i){x.strokeStyle="#ffe08a";x.lineWidth=1.5;x.strokeRect(ox+(B.x-B.w/2)*k-1,oy+(B.y-L.sg*3)*k-3,B.w*k+2,6);}}
+  for(const B of L.air?[]:L.beaches){const n=ld_left(B.i).L.length;x.fillStyle=n?LD_COL[B.lv]:"#9fd0ff";x.fillRect(ox+(B.x-B.w/2)*k,oy+(B.y-L.sg*3)*k-2,B.w*k,4);if(L.cur===B.i){x.strokeStyle="#ffe08a";x.lineWidth=1.5;x.strokeRect(ox+(B.x-B.w/2)*k-1,oy+(B.y-L.sg*3)*k-3,B.w*k+2,6);}}
   for(const s of ld_all().flatMap(Q=>[ld_shipOf(Q),ld_tpOf(Q.att)]))if(s){x.fillStyle=sideCol(s.s);x.fillRect(ox+s.x*k-7,oy+clamp(s.y,4,H-4)*k-2,14,4);}for(const c of L.craft){const q=nv_byId(nv_S().ships,c.id);if(q){x.fillStyle="#fff";x.fillRect(ox+q.x*k-1.5,oy+clamp(q.y,2,H-2)*k-1.5,3,3);}}x.restore();};}
 
 // ---------- the landing buttons: shown to the attacker when nothing is selected ----------
@@ -98,7 +98,7 @@ function ldfx_cmds(){{const u=G.ld.cur==null&&ld_must();if(u&&u.q===ld_of("p"))G
 // ---------- starting a landing ----------
 // o: {map, att: nation that lands, def: nation that holds the coast, side: "att"|"def" (what the player plays), diff, set}
 function ldfx_start(o){const me=o.side==="def"?o.def:o.att,foe=o.side==="def"?o.att:o.def;return begin(null,null,{n:me,g:o.g||0,diff:o.diff||"normal",size:1,slots:{e:foe},map:o.map,ld:{att:o.side==="def"?"e":"p",set:o.set||MAPS[o.map].ld||null}});}
-{const b0=begin;begin=async function(...a){const r=await b0(...a);if(G&&G.ld&&!a[0]){ldfx_reset();const L=G.ld,B=L.beaches[L.beaches.length>>1],p=ld_in(B.x,L.att==="p"?-30:60);if(L.att==="p"){RN.cx=p.x;RN.cy=clamp(p.y,0,H);for(const d of[...$("msgs").children])if(/^Select your Corps HQ/.test(d.textContent))d.remove();msg("Pick a beach: click its marker or a beach button. Then send the craft in");msg("The fleet brings "+Math.round(G.S.p.money)+" money for the whole landing. There is no more until your Corps HQ is up");}else{msg("An enemy battleship lies offshore. The lookout will name the beach");}hud();}else if(G&&G.ld)ldfx_reset();return r;};}
+{const b0=begin;begin=async function(...a){const r=await b0(...a);if(G&&G.ld&&!a[0]){ldfx_reset();const L=G.ld,B=L.beaches[L.beaches.length>>1],p=ld_in(B.x,L.att==="p"?-30:60);if(L.air)AIR.hello();else if(L.att==="p"){RN.cx=p.x;RN.cy=clamp(p.y,0,H);for(const d of[...$("msgs").children])if(/^Select your Corps HQ/.test(d.textContent))d.remove();msg("Pick a beach: click its marker or a beach button. Then send the craft in");msg("The fleet brings "+Math.round(G.S.p.money)+" money for the whole landing. There is no more until your Corps HQ is up");}else{msg("An enemy battleship lies offshore. The lookout will name the beach");}hud();}else if(G&&G.ld)ldfx_reset();return r;};}
 // testing mode: the Land battle page gets a Landing switch
 const LDN={ld_normandy:["us","de"],ld_zeeland:["uk","de"],ld_jutland:["uk","de"],ld_bight:["uk","de"],ld_oahu:["jp","us"],ld_peleliu:["us","jp"],ld_gela:["uk","it"],ld_salerno:["us","de"],guadalcanal:["us","jp"],buna:["us","jp"],leyte:["us","jp"]}; // who fought there: picked along with the coast
 const LDT={on:0,map:"ld_normandy",att:"us",def:"de",side:"att",diff:"normal"};
@@ -114,4 +114,4 @@ function ldfx_test(P){const sw=el("<div class='pk s3' id='ldsw' style='margin:8p
 // world war: the battleship comes back from a landing with the damage she took, or not at all
 if(typeof WW!=="undefined"&&WW.back){const b0=WW.back;WW.back=function(win){try{if(G&&G.ld&&G.ld.wid){if(!WS)WS=wLoad();const a=WS&&WS.ar.find(a=>a.id===G.ld.wid);if(a){const s=ld_shipOf();if(!s){wPrize(a,nat(G.ld.def));wKill(a);wLog(NAT[a.n].n+" loses "+(a.sp?"the "+wSpN(a.sp):"a battleship")+" to the coast guns",WS.pb?WS.pb.r:a.r);}else{const hp=s.hp/s.mx;if(hp>=.99)delete a.hp;else a.hp=Math.max(.05,Math.round(hp*100)/100);}}G.ld.wid=0;}}catch(e){console.error(e);}return b0.call(this,win);};}
 // the hint in the middle of the bar while the attacker has no Corps HQ ashore
-{const h0=hud;hud=function(){h0();if(!(G&&G.ld&&G.ld.att==="p"&&G.ld.hq<2))return;const d=$("cards")&&$("cards").querySelector(".info");if(d&&/^Select your Corps HQ/.test(d.textContent))d.textContent="Pick a beach and send landing craft with the buttons on the right. Clear the beach defences, then land the Corps HQ. It lands only once.";};}
+{const h0=hud;hud=function(){h0();if(!(G&&G.ld&&G.ld.att==="p"&&G.ld.hq<2))return;const d=$("cards")&&$("cards").querySelector(".info");if(d&&/^(Select your Corps HQ|There is no fleet|The airfield is yours)/.test(d.textContent))d.textContent=G.ld.air?AIR.info():"Pick a beach and send landing craft with the buttons on the right. Clear the beach defences, then land the Corps HQ. It lands only once.";};}

@@ -107,7 +107,8 @@ const shut=q=>q.th>G.t;
 function links(){threat();for(const c of G.cities)c.ln=0;for(const s of SS()){const mine=G.blds.filter(b=>b.s===s&&!b.un),root=mine.find(b=>b.k==="corps"),up=!!root;for(const b of mine)b.on=false;
     const Z=[];if(root){root.on=true;const Q=[root];const cs=G.cities.filter(c=>c.o===s);while(Q.length){const q=Q.pop(),town=!q.k,r=town?CITYZ:zoneR(s,q);if(!r)continue;for(const b of mine)if(!b.on&&D(b,q)<r+(town?zoneR(s,b):0)){b.on=true;Q.push(b);}for(const c of cs)if(!c.ln&&D(c,q)<r+CITYZ){c.ln=1;Q.push(c);}}}
     for(const b of G.blds)if(b.s===s&&b.un)b.on=false;
-    if(up){for(const b of mine){const r=zoneR(s,b);if(r&&!shut(b)&&(b.on||(b.st||0)>0))Z.push({x:b.x,y:b.y,r,on:b.on});}for(const c of G.cities)if(c.o===s&&!shut(c))Z.push({x:c.x,y:c.y,r:CITYZ,on:true,un:c.ln?0:1});}
+    if(up){for(const b of mine){const r=zoneR(s,b);if(r&&!shut(b)&&(b.on||(b.st||0)>0))Z.push({x:b.x,y:b.y,r,on:b.on});}}for(const c of G.cities)if(c.o===s&&!shut(c))Z.push({x:c.x,y:c.y,r:CITYZ,on:true,un:c.ln?0:1}); /* a town you hold supplies and watches its own ground, with or without a Corps HQ */
+    if(G.ld&&G.ld.air)AIR.zones(s,Z);
     for(const o of G.objs)if(o.s===s&&o.t==="sdrop")Z.push({x:o.x,y:o.y,r:60,on:false});
     G.S[s].Z=Z;G.S[s].up=up;}}
 // would a building put here be linked to the Corps HQ?
@@ -128,7 +129,7 @@ function econ(s){let m=0,a=0,o=0,ua=0,uo=0,sl=0,n=0,bl=0;const N=nat(s);
   for(const b of G.blds)if(b.s===s){const d=BL[b.k];if(!d.def&&!d.free)bl++;const p=bldProd(N,b.k);if(d.def||b.k==="air"){if(b.nu)continue;ua-=Math.min(0,p[1]);uo-=Math.min(0,p[2]);continue;}if(d.sl&&!b.un)sl+=bldSlots(N,b.k);
     if(!b.un&&b.on){const og=b.k==="corps"?G.S[s].org??1:1;m+=p[0]*og;a+=Math.round(p[1]*og)+(b.k==="engb"&&has(s,"ammoprod")?5:0);o+=Math.round(p[2]*og)+(b.k==="engb"&&has(s,"oilprod")?5:0);}for(const q of b.q)if(q.r){const d=RG[nOf(b)][q.r];ua+=d.am;uo+=d.oi;n++;}else bl+=BL[q.b].free?0:1;}
   for(const R of G.regs)if(R.s===s&&!R.fake){if(isT(R)){const k=R.k.slice(1);if(!BL[k].free)bl++;if(BL[k].sl){m+=N==="de"&&(k==="inf"||k==="mech")?18:N==="de"&&k==="arm"?15:12;const p=bldProd(N,k);a+=p[1]>>1;o+=p[2]>>1;}}else if(!R.mif)/* given by a mission: no upkeep */{ua+=rd(R).am;uo+=rd(R).oi;n++;}}
-  for(const c of G.cities)if(c.o===s&&G.S[s].up&&!shut(c)){m+=CITYPAY;if(c.bn==="bank")m+=5;else if(c.bn==="oil")o+=5;else if(c.bn==="ammo")a+=5;}if(has(s,"surplus")&&G.S[s].up)m+=5;for(const x of G.objs)if(x.s===s&&x.t==="aid"){a+=15;o+=15;}m+=G.S[s].winc||0;if(G.ld){const q=ld_econ(s);m+=q[0];a+=q[1];o+=q[2];sl+=q[3];} /* landing */m=Math.round(m*(G.inc||1));
+  for(const c of G.cities)if(c.o===s&&(G.S[s].up||G.ld&&G.ld.air)&&!shut(c)){m+=CITYPAY;if(c.bn==="bank")m+=5;else if(c.bn==="oil")o+=5;else if(c.bn==="ammo")a+=5;}if(has(s,"surplus")&&G.S[s].up)m+=5;for(const x of G.objs)if(x.s===s&&x.t==="aid"){a+=15;o+=15;}m+=G.S[s].winc||0;if(G.ld){const q=ld_econ(s);m+=q[0];a+=q[1];o+=q[2];sl+=q[3];} /* landing */m=Math.round(m*(G.inc||1));
   const def=2*Math.min(0,a-ua)+3*Math.min(0,o-uo);if(G.S[s].up)sl+=3;sl=Math.min(ULIMIT,sl);return{m:m+def,short:def<0?clamp(m/-def,0,1):1,gross:m,a:a-ua,o:o-uo,sl,n,bl};}
 function price(s,k,n){const r=RG[n||nat(s)][k];let p=r.p;if(r.hq==="inf"&&has(s,"conscr"))p*=.8;if(r.hq.includes("mech")&&has(s,"mechprod"))p*=.85;if(r.hq==="arm"&&has(s,"tankprod"))p*=.9;if(G.objs.some(q=>q.s===s&&q.t==="rapid"))p*=.9;return Math.round(p);}
 const used=b=>G.regs.filter(R=>R.hq===b.id&&!R.fake&&!isT(R)).length+b.q.filter(q=>q.r).length+G.planes.filter(p=>p.hq===b.id&&p.t==="t").length,hasB=(s,k)=>G.blds.some(b=>b.s===s&&b.k===k&&!b.un);
