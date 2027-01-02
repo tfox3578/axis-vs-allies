@@ -17,6 +17,7 @@ let nv_ST=null;const nv_EV=[];
 const nv_ev=(k,o)=>{if(nv_EV.length<700)nv_EV.push({...o,k});};
 const nv_new=()=>({t:0,id:1,seed:20261226,ships:[],planes:[],shells:[],torps:[],bombs:[],stat:{}});
 const nv_st=(k,v=1)=>{const T=nv_S().stat||(nv_S().stat={});T[k]=(T[k]||0)+v;};
+const nv_cr=()=>typeof SB!=="undefined"&&SB&&SB.nv?8:5; // how fast aircraft climb: at sea they fly higher
 const nv_S=()=>typeof SB!=="undefined"&&SB?SB.nv:typeof G!=="undefined"&&G?(G.nv||(G.nv=nv_new())):(nv_ST||(nv_ST=nv_new()));
 // the one place random numbers come from (kept in the state, so a saved battle carries on the same way)
 function nv_rnd(){const S=nv_S();S.seed=(S.seed*16807)%2147483647;return(S.seed-1)/2147483646;}
@@ -210,7 +211,7 @@ const NV_GF={wait:75,ring:60,gap:13,brk:210}; // longest wait over the fleet, th
 function nv_group(p,dt,v){const S=nv_S(),W=p.wv&&S.gr&&S.gr[p.wv];if(!W||W.brk)return false;const P=NV.planes[p.t],c=nv_byId(S.ships,p.cv);
   if(!W.go){const L=nv_mates(p),q=nv_live(c)&&c.air?c.air.q.some(o=>o.wv===p.wv):false,up=L.every(o=>o.st!=="roll"&&o.st!=="up");if(!nv_live(c)||(!q&&up)||S.t-W.t0>NV_GF.wait)W.go=1;
     else{ // one ring, all the same way round, evenly spaced, each type on its own level
-      const i=Math.max(0,L.indexOf(p)),w=S.t*P.sp/NV_GF.ring+i/Math.max(6,W.n)*6.283;const cs=Math.cos(w),sn=Math.sin(w),R=NV_GF.ring+(p.t==="f"?14:0);nv_fly(p,c.x+cs*R,c.y+sn*R,dt,v*(.85+.3*nv_cl(Math.hypot(c.x+cs*R-p.x,c.y+sn*R-p.y)/40,0,1)),1.9);nv_alt(p,P.alt,dt,5);p.fu!=null&&(p.fu-=dt);return true;}}
+      const i=Math.max(0,L.indexOf(p)),w=S.t*P.sp/NV_GF.ring+i/Math.max(6,W.n)*6.283;const cs=Math.cos(w),sn=Math.sin(w),R=NV_GF.ring+(p.t==="f"?14:0);nv_fly(p,c.x+cs*R,c.y+sn*R,dt,v*(.85+.3*nv_cl(Math.hypot(c.x+cs*R-p.x,c.y+sn*R-p.y)/40,0,1)),1.9);nv_alt(p,P.alt,dt,nv_cr());p.fu!=null&&(p.fu-=dt);return true;}}
   const L=nv_mates(p).filter(o=>o.st==="go"),A=L.find(o=>o.id===W.ld&&o.job==="strike")||L.find(o=>o.job==="strike");if(!A)return false;W.ld=A.id;if(A===p)return false;
   // the others: a vee behind the leader, fighters above it
   const F=L.filter(o=>o!==A),i=F.indexOf(p),r=(i>>1)+1,sd=i%2?1:-1,cs=Math.cos(A.a),sn=Math.sin(A.a),bx=-r*NV_GF.gap*.9,by=sd*r*NV_GF.gap*.8,gx=A.x+cs*(bx+26)-sn*by,gy=A.y+sn*(bx+26)+cs*by,al=(gx-26*cs-p.x)*cs+(gy-26*sn-p.y)*sn;
@@ -234,7 +235,7 @@ function nv_plane(p,dt){const S=nv_S(),P=NV.planes[p.t],c=nv_byId(S.ships,p.cv),
   if(p.st==="roll"){if(!nv_live(c)){p.dead=1;return;}p.lx+=p.v*dt/k;p.v=Math.min(P.sp*.8,p.v+11*dt);const[x,y]=nv_at(c,p.lx,0);p.x=x;p.y=y;p.a=c.a;p.z=dy;if(p.lx>=D.x1-4){p.st="up";p.w=2.2;p.v+=c.v;}return;}
   if(p.st==="trap"){if(!nv_live(c)){p.dead=1;return;}p.v=Math.max(0,p.v-P.sp*.7*dt/1);p.lx+=p.v*dt/k;const[x,y]=nv_at(c,p.lx,0);p.x=x;p.y=y;p.a=c.a;p.z=dy;p.pi*=.8;p.bk*=.8;if(p.v<=.01){p.w-=dt;if(p.w<=0){p.gone=1;const hurt=p.hp<P.hp*.65;nv_st((hurt?"hurt_":"back_")+p.t);nv_slot(p,(hurt?NV.deck.repair:NV.deck.rearm)/nv_fx(c,"rearm"));}}return;}
   const v=P.sp;
-  if(p.st==="up"){p.w-=dt;nv_fly(p,p.x+Math.cos(p.a)*50,p.y+Math.sin(p.a)*50,dt,v);nv_alt(p,P.alt,dt,5);if(p.w<=0)p.st=p.rc?"rtb":p.job==="cap"?"cap":"go";return;}
+  if(p.st==="up"){p.w-=dt;nv_fly(p,p.x+Math.cos(p.a)*50,p.y+Math.sin(p.a)*50,dt,v);nv_alt(p,P.alt,dt,nv_cr());if(p.w<=0)p.st=p.rc?"rtb":p.job==="cap"?"cap":"go";return;}
   if(p.st==="kz"){nv_kamiFly(p,dt);return;}
   // fighters: shoot at enemy aircraft ahead
   if(p.t==="f"&&p.cd<=0){let b=null,bd=30;for(const o of S.planes){if(o.dead||!nv_en(o.s,p.s)||o.st==="roll"||o.st==="trap")continue;const e=Math.hypot(o.x-p.x,o.y-p.y,o.z-p.z);if(e<bd&&Math.abs(nv_wrap(Math.atan2(o.y-p.y,o.x-p.x)-p.a))<.7){bd=e;b=o;}}if(!b)for(const o of sScouts_(p.s,p.x,p.y,34))if(Math.abs(nv_wrap(Math.atan2(o.y-p.y,o.x-p.x)-p.a))<.7)b=o;
@@ -252,14 +253,14 @@ function nv_plane(p,dt){const S=nv_S(),P=NV.planes[p.t],c=nv_byId(S.ships,p.cv),
     else{p.oa=(p.oa??p.slot*1.6+p.cv*.8)+dt*.32;nv_fly(p,ward.x+Math.cos(p.oa)*55,ward.y+Math.sin(p.oa)*55,dt,v,2);nv_alt(p,P.alt,dt);if(!c.air.screen)p.st="rtb";}return;}
   if(p.st==="go"&&p.job==="strike"&&typeof SB!=="undefined"&&SB&&sStrike(p,dt))return;// sea: the way out, the search, fuel
   if(p.st==="go"){const T=nv_target(p.tg);if(!T){p.st="rtb";return;}const q=Math.hypot(T.x-p.x,T.y-p.y);
-    if(p.wv&&S.gr&&S.gr[p.wv]&&!S.gr[p.wv].brk){if(q>NV_GF.brk){nv_fly(p,T.x,T.y,dt,v,1.3);nv_alt(p,P.alt,dt,5);return;}nv_break(p,T);return;}
+    if(p.wv&&S.gr&&S.gr[p.wv]&&!S.gr[p.wv].brk){if(q>NV_GF.brk){nv_fly(p,T.x,T.y,dt,v,1.3);nv_alt(p,P.alt,dt,nv_cr());return;}nv_break(p,T);return;}
     if(p.t==="d"){nv_fly(p,T.x,T.y,dt,v);nv_alt(p,P.alt,dt);if(q<P.alt*.62&&(T.land||!(T.dvt>S.t-.75))){T.dvt=S.t;p.st="dv";nv_ev("dive",{id:p.id,x:p.x,y:p.y});}}
     else if(p.t==="t"){ // work round to one bow of the target, come down to the water, then run in straight
       const w=T.scr>=2?NV.torpFar:NV.pw.torp,ta=T.a??0,wa=(p.ap!=null?p.ap+p.side*.22:ta+p.side*1.15)+p.side*(p.slot>>1)*.2,wx=T.x+Math.cos(wa)*w.drop*1.9,wy=T.y+Math.sin(wa)*w.drop*1.9;if(!p.in){p.wt=(p.wt||0)+(q<900?dt:0);if(Math.hypot(wx-p.x,wy-p.y)<46||p.wt>7&&q>w.drop*1.2&&q<w.drop*2.6)p.in=1;}
-      nv_alt(p,q<w.drop+110?2.6:P.alt,dt,5);if(!p.in)nv_fly(p,wx,wy,dt,v);else{const tv=T.v||0,fl=q/w.sp*.9,le=p.le??(p.le=T.land?1:1+nv_r2(-1,1)*NV.pw.torp.lead)/* how well he judges the speed of a ship under way: seldom right */,ax=T.x+Math.cos(ta)*tv*fl*le,ay=T.y+Math.sin(ta)*tv*fl*le;const da=nv_fly(p,ax,ay,dt,v*.92,1.3);
+      nv_alt(p,q<w.drop+(nv_cr()>5?190:110)?2.6:P.alt,dt,nv_cr());if(!p.in)nv_fly(p,wx,wy,dt,v);else{const tv=T.v||0,fl=q/w.sp*.9,le=p.le??(p.le=T.land?1:1+nv_r2(-1,1)*NV.pw.torp.lead)/* how well he judges the speed of a ship under way: seldom right */,ax=T.x+Math.cos(ta)*tv*fl*le,ay=T.y+Math.sin(ta)*tv*fl*le;const da=nv_fly(p,ax,ay,dt,v*.92,1.3);
         if(q<w.drop&&Math.abs(da)<.12&&p.z<3.2&&(T.land||q<70||!nv_foul(p.s,0,p.x,p.y,p.a,q,w.sp))){p.load=0;const a=p.a+nv_r2(-w.err,w.err);S.torps.push({id:S.id++,s:p.s,cv:p.cv,z:0,x:p.x+Math.cos(a)*3,y:p.y+Math.sin(a)*3,a,run:w.run,dud:nv_rnd()<.06?1:0,air:.45});nv_st("t_drop");nv_ev("tdrop",{id:p.id,x:p.x,y:p.y});p.st="out";p.w=NV.pw.torp.drop/P.sp+2.5;p.turn=0;p.low=1;}}}
     else if(p.t==="b"){nv_fly(p,T.x,T.y,dt,v);nv_alt(p,P.alt,dt);if(q<v*1.3+6&&Math.abs(nv_wrap(Math.atan2(T.y-p.y,T.x-p.x)-p.a))<.3){p.st="drop";p.w=0;p.nb=0;}}
-    else{const da=nv_fly(p,T.x,T.y,dt,v*(q<62?1.2:1),2.04),ok=Math.abs(da)<.3;if(T.land){p.st="rtb";return;}nv_alt(p,q<62&&ok?5:P.alt,dt,9);
+    else{const da=nv_fly(p,T.x,T.y,dt,v*(q<62?1.2:1),2.04),ok=Math.abs(da)<.3;if(T.land){p.st="rtb";return;}nv_alt(p,q<62&&ok?5:nv_cr()>5?Math.min(P.alt,Math.max(9,q*.19)):P.alt,dt,9);
       p.gc=(p.gc||0)-dt;if(q<60&&q>7&&ok&&p.gc<=0){p.gc=NV.pw.guns.burst;const hit=nv_rnd()<nv_hit(null,"guns",T,q),ox=nv_r2(-.4,.4)*nv_M(T).len,oy=nv_r2(-.3,.3)*nv_M(T).beam,[hx,hy]=nv_at(T,ox,oy);nv_ev("straf",{id:p.id,x:hit?hx:hx+nv_r2(-4,4),y:hit?hy:hy+nv_r2(-4,4),hit});if(hit){nv_damage(T,NV.pw.guns.d,"guns");if(typeof sd_strafe==="function")sd_strafe(T,ox,oy);}}
       if(q<8){p.pass++;p.st="out";p.w=3.6;p.turn=0;}}return;}
   if(p.st==="dv"){const T=nv_target(p.tg);p.br=Math.min(1,p.br+dt*3);if(!T){p.st="out";p.w=2;return;}nv_fly(p,T.x,T.y,dt,p.z>40?15:9,2.5);const o=p.z;p.z-=24*dt;p.pi+=(-1.15-p.pi)*Math.min(1,dt*5);

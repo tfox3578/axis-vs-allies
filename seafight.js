@@ -29,11 +29,11 @@ function sStrike(p,dt){const c=sShip(p.cv),P=NV.planes[p.t];if(!p.fk){p.fk=1;p.f
  // where she should be by now if she kept her course (at most 40 seconds ahead)
  const ag=Math.min(40,SB.t-L.t),gx=sCl(L.x+Math.cos(L.a)*L.v*ag,0,SB.w),gy=sCl(L.y+Math.sin(L.a)*L.v*ag,0,SB.h),d=Math.hypot(gx-p.x,gy-p.y);
  // seek and destroy: sweep the whole area in a widening spiral, one flight from each side, until something turns up or the fuel runs low
- if(L.r){const ox=(p.slot%4-1.5)*16,oy=(p.slot>>2)*16;if(p.se==null){if(d<70||d<L.r*.5)p.se=0;else{nv_fly(p,L.x+ox,L.y+oy,dt,P.sp,1.4);nv_alt(p,P.alt,dt,5);return true;}}
-  const pit=SEA.pl.see2*1.3/6.283,R=Math.max(60,L.r*.85),w0=p.wh??(p.wh=0),rr=Math.min(R,40+pit*w0);p.wh=w0+P.sp/Math.max(60,rr)*dt;if(rr>=R&&p.wh>(R-40)/pit+6.8){p.wh=0;if(!L.nf){L.nf=1;nv_ev("nofind",{s:p.s,cv:p.cv});}}const w=p.wh+(p.t==="t"?3.14:p.t==="b"?1.57:0);nv_fly(p,L.x+Math.cos(w)*rr+ox,L.y+Math.sin(w)*rr+oy,dt,P.sp,1.6);nv_alt(p,P.alt,dt,5);return true;}
+ if(L.r){const ox=(p.slot%4-1.5)*16,oy=(p.slot>>2)*16;if(p.se==null){if(d<70||d<L.r*.5)p.se=0;else{nv_fly(p,L.x+ox,L.y+oy,dt,P.sp,1.4);nv_alt(p,P.alt,dt,nv_cr());return true;}}
+  const pit=SEA.pl.see2*1.3/6.283,R=Math.max(60,L.r*.85),w0=p.wh??(p.wh=0),rr=Math.min(R,40+pit*w0);p.wh=w0+P.sp/Math.max(60,rr)*dt;if(rr>=R&&p.wh>(R-40)/pit+6.8){p.wh=0;if(!L.nf){L.nf=1;nv_ev("nofind",{s:p.s,cv:p.cv});}}const w=p.wh+(p.t==="t"?3.14:p.t==="b"?1.57:0);nv_fly(p,L.x+Math.cos(w)*rr+ox,L.y+Math.sin(w)*rr+oy,dt,P.sp,1.6);nv_alt(p,P.alt,dt,nv_cr());return true;}
  if(p.se==null&&d<60)p.se=0;if(p.se!=null){p.se+=dt;if(p.se>45){p.st="rtb";return true;}const w=p.se*.42*(p.slot%2?1:-1)+p.slot*.35,R=70+p.se*7.5;nv_fly(p,L.sx=gx+Math.cos(w)*R,gy+Math.sin(w)*R,dt,P.sp,1.6);}
  else nv_fly(p,gx+(p.slot%4-1.5)*16,gy+(p.slot>>2)*16,dt,P.sp,1.4);
- nv_alt(p,P.alt,dt,5);return true;}
+ nv_alt(p,P.alt,dt,nv_cr());return true;}
 // the carrier is gone: find room on another one (a place whose aircraft was shot down), else come down in the sea
 function sRehome(p){for(const c of SB.nv.ships)if(c.s===p.s&&nv_live(c)&&c.air&&!(c.air.block>SB.nv.t)){const L=c.air.sl[p.t],i=L.findIndex(v=>v>SB.nv.t+NV.deck.repair+5);if(i>=0){L[i]=-1;p.cv=c.id;p.slot=i;p.st="rtb";return true;}}return false;}
 // planes of this carrier out on a mission, on their way up or waiting to leave (not the cover, not those already coming home)
