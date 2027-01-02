@@ -9,20 +9,20 @@
  // a block of concrete, brick or stone: outlines stacked, each layer its own shade
  block=(k,mat,col,L)=>{for(let i=0;i<L.length-1;i++)k.loft(mat+"|"+k.tone(col,.93+vn(i*3.1,L[i][1]*2)*.14),[L[i],L[i+1]]);},
  slit=(k,x,y,z,w,h,ry=0,d=.1)=>k.at([x,y,z],()=>k.box(DK,d,h,w,0,0,0),ry),
- barrel=(k,x,y,z,l,r,ry=0,up=.04)=>{k._pv=V3(x,y,z).applyMatrix4(k.m);return k.at([x,y,z],()=>{k.bar("#3d3f3a",[0,0,0],[l,l*up,0],r,r*.8,10);k.bar("dark",[l,l*up,0],[l+.25,l*up+.01,0],r*1.25,r*1.25,10);},ry);},
+ barrel=(k,x,y,z,l,r,ry=0,up=.04)=>{k._pv=V3(x,y,z).applyMatrix4(k.m);if(typeof GSW!=="undefined"&&GSW.on()){GSW.add(k,r<.08?"mg":"cas",x,y,z,-ry,l,up);return k.bar("dark",[x,y,z],[x+.03,y,z],.01,.01,3);}return k.at([x,y,z],()=>{k.bar("#3d3f3a",[0,0,0],[l,l*up,0],r,r*.8,10);k.bar("dark",[l,l*up,0],[l+.25,l*up+.01,0],r*1.25,r*1.25,10);},ry);},
  logs=(k,a,b,n,dy,r=.2,col="#8a6a45")=>{for(let i=0;i<n;i++)k.bar("log|"+k.tone(col,.82+k.r()*.34),[a[0],a[1]+i*dy,a[2]],[b[0],b[1]+i*dy,b[2]],r,r*(.9+k.r()*.12),8);},
  rocks=(k,L,col)=>{for(const[x,y,z,r,sx=1,sy=.8,sz=1]of L)k.ball("stone|"+k.tone(col,.8+k.r()*.36),r,x,y,z,sx,sy,sz,false,8);},
  mound=(k,x,z,rx,h,rz,col,mat="sod")=>k.ball(mat+"|"+col,1,x,0,z,rx,h,rz,true,14),
  fronds=(k,x,y,z,n,l=1.6)=>{for(let i=0;i<n;i++){const a=i/n*TAU+k.r(),c="#"+["4d6a2e","5d7a34","6b7c3a","7a7440"][i%4];k.at([x,y,z],()=>k.plate(c,[[0,0,-.16],[l,-.25,-.1],[l*1.15,-.5,0],[l,-.25,.1],[0,0,.16]],.02),a);}},
- gunman=(k,x,y,z,ry=0)=>aim(k,"man"+(k.aims||[]).length,[x-.35,y,z],Math.PI,()=>k.at([x,y,z],()=>{typeof CREW!=="undefined"&&CREW.col?CREW.add(k,"cmg",-.55,0,0,0,"man"+(k.aims||[]).length):k.man(-.55,0,0,{role:"mg",lod:0,face:0});k.mg(.1,1.05,0,{l:.7});},ry)),
+ gunman=(k,x,y,z,ry=0)=>aim(k,"man"+(k.aims||[]).length,[x-.35,y,z],Math.PI,()=>k.at([x,y,z],()=>{if(typeof GSW!=="undefined"&&GSW.on()){const d=y>0?0:.95,id="man"+(k.aims||[]).length;GSW.add(k,"mg2",d-.22,.72,0,0);CREW.add(k,"cmg",d-.55,0,0,0,id);CREW.add(k,"cbelt",d-.42,0,-.5,-.06,id);return k.bar("dark",[0,.5,0],[.03,.5,0],.01,.01,3);}typeof CREW!=="undefined"&&CREW.col?CREW.add(k,"cmg",-.55,0,0,0,"man"+(k.aims||[]).length):k.man(-.55,0,0,{role:"mg",lod:0,face:0});k.mg(.1,1.05,0,{l:.7});},ry)),
  G0=(k,r,c)=>k.ground([[0,0,r,r]],c);
 // ---------- weathering and detail kit ----------
 // parts for the damage code (landingdamage.js): tag() makes the triangles drawn inside f one loose body of a kind damage.js knows
 // ("mg" is used for every gun barrel, "parked" for a log); fix() marks them as part of the structure, never a loose body, under a name
 // what turns toward its target: aim() takes the triangles drawn inside f out of the building and keeps them as a piece of their own, with the point it
 // turns on and how far it can swing to each side. Pieces with the same id turn together. The damage code never sees them: a gun goes on turning until its post falls
-function aim(k,id,pv,arc,f){if(k._aim)return f();const n0=k.o.length,d0=k.dmU?k.dmU.length:0,s0=k.dmSub?k.dmSub.length:0;k._aim=1;let r;try{r=f();}finally{k._aim=0;}const seg=k.o.slice(n0);k.o.length=n0;if(k.dmU)k.dmU.length=d0;if(k.dmSub)k.dmSub.length=s0;
-  if(!REC()&&seg.length){const A=k.aims||(k.aims=[]);let q=A.find(a=>a.id===id);if(!q){const p=pv?V3(...pv).applyMatrix4(k.m):k._pv||V3(0,0,0);A.push(q={id,pv:[p.x,p.y,p.z],arc,o:[]});}for(const v of seg)q.o.push(v);}return r;}
+function aim(k,id,pv,arc,f){if(k._aim)return f();const n0=k.o.length,d0=k.dmU?k.dmU.length:0,s0=k.dmSub?k.dmSub.length:0,w0=typeof GSW!=="undefined"&&GSW.col?GSW.col.length:-1;k._aim=1;let r;try{r=f();}finally{k._aim=0;}const seg=k.o.slice(n0);k.o.length=n0;if(k.dmU)k.dmU.length=d0;if(k.dmSub)k.dmSub.length=s0;
+  if(!REC()&&seg.length){const A=k.aims||(k.aims=[]);let q=A.find(a=>a.id===id);if(!q){const p=pv?V3(...pv).applyMatrix4(k.m):k._pv||V3(0,0,0);A.push(q={id,pv:[p.x,p.y,p.z],arc,o:[]});}for(const v of seg)q.o.push(v);if(w0>=0&&GSW.col)for(let i=w0;i<GSW.col.length;i++)GSW.col[i].a=A.indexOf(q);}return r;}
 let MT="conc|";const REC=()=>typeof DMG!=="undefined"&&DMG.rec,
  tag=(k,t,f,nm)=>{if(t==="mg"&&!k._aim){k._pv=null;return aim(k,"mg"+(k.aims||[]).length,null,k.arc??.62,()=>tag(k,t,f,nm));}const i0=k.o.length/24;f();if(REC()&&k.o.length/24>i0)(k.dmU||(k.dmU=[])).push({t,nm,i0,i1:k.o.length/24,M:k.m.clone(),a:[],d:-1});},
  fix=(k,f,nm)=>tag(k,"ground",f,nm),
@@ -284,11 +284,11 @@ BD.lmg_su=(st,n)=>{const k=new BKit(st,n);G0(k,4.6,"#6f6a44");
   {const T=[];for(let i=0;i<20;i++){const a=i*2.4,d=Math.sqrt((i+.5)/20)*.85,X=-.9+Math.cos(a)*d*3.2,Z=Math.sin(a)*d*2.9;if(X>1.4)continue;T.push([X,hf(X,Z)-.04,Z,.5]);}T.push([2.6,.05,2.6,.4],[2.7,.05,-2.5,.4]);grass(k,T,SG,7,.3);}return k;};
 BD.lcas_su=(st,n)=>{const k=new BKit(st,n);G0(k,6.2,"#6f6a44");bank(k,4.9,1,["#74683f","#6a7040","#75704a","#7d7048"]);sackRing(k,4.2,3,0,.7);
   // a field gun in its pit: shield, trail, wheels, shells stacked, a net on poles overhead
-  aim(k,"gun",[.6,0,0],1.15,()=>k.at([.6,0,0],()=>{tag(k,"yardGun",()=>{both(s=>k.wheel("#4a4f3a",.62,.2,0,.62,1.05*s,"metal",12));k.bar("#4a4f3a",[0,.62,-1.05],[0,.62,1.05],.08,.08,8);k.plate("#4f5440",[[.35,.35,-1.25],[.35,.35,1.25],[.2,1.75,1.1],[.2,1.75,-1.1]],.05);
+  aim(k,"gun",[.6,0,0],1.15,()=>typeof GSW!=="undefined"&&GSW.on()?GSW.pak(k,.6):k.at([.6,0,0],()=>{tag(k,"yardGun",()=>{both(s=>k.wheel("#4a4f3a",.62,.2,0,.62,1.05*s,"metal",12));k.bar("#4a4f3a",[0,.62,-1.05],[0,.62,1.05],.08,.08,8);k.plate("#4f5440",[[.35,.35,-1.25],[.35,.35,1.25],[.2,1.75,1.1],[.2,1.75,-1.1]],.05);
     barrel(k,-.6,1.15,0,3.9,.11,0,.05);k.cham("#4a4f3a",1.3,.34,.4,-.5,1.05,0,.05);both(s=>k.bar("#4a4f3a",[-.2,.55,.3*s],[-3,.12,1.1*s],.08,.07,8));});}));
   for(let i=0;i<8;i++)k.bar("brass",[-2+(i%4)*.26,0,2.6+(i/4|0)*.28],[-2+(i%4)*.26,.7,2.6+(i/4|0)*.28],.09,.04,8);k.boxes(-2.3,-2.8,[[0,0,0],[1.2,0,.1]],"#5f6a44");
   for(const[x,z]of[[-3,-3],[-3,3],[2.6,-3],[2.6,3]])k.bar(SL,[x,0,z],[x,2.9,z],.09,.08,6);k.W("net",()=>k.cloth((u,v)=>[-3.2+u*6,2.9-Math.sin(u*3.14)*.35-Math.sin(v*3.14)*.3,-3.2+v*6.4],8,8,(u,v)=>["#55602f","#6a6a3a","#4c5a2c","#74704a"][((u*8|0)+(v*8|0)*3)%4],.03));
-  crew(k,-1.7,.05,.9);grass(k,[[5.2,.1,1.5,.5],[4.9,.1,-2.6,.5],[-5.3,.1,.6,.5],[-2,.1,5.1,.5],[.5,.1,-5.4,.5]],SG,7,.3);return k;};
+  if(!(typeof GSW!=="undefined"&&GSW.on()))crew(k,-1.7,.05,.9);grass(k,[[5.2,.1,1.5,.5],[4.9,.1,-2.6,.5],[-5.3,.1,.6,.5],[-2,.1,5.1,.5],[.5,.1,-5.4,.5]],SG,7,.3);return k;};
 BD.linl_su=(st,n)=>{const k=new BKit(st,n);G0(k,3.8,"#6f6a44");sackRing(k,2.15,4,0,.42);
   // a machine gun nest: sandbags and turf, a roof of logs on four posts
   for(const[x,z]of[[1.5,1.5],[1.5,-1.5],[-1.5,1.5],[-1.5,-1.5]])k.bar("timber|"+SL,[x,0,z],[x,1.75,z],.11,.1,6);for(let z=-1.8;z<=1.81;z+=.4)slog(k,[-1.9,1.85,z],[1.9,1.85,z],.19,{n:6});
@@ -333,11 +333,11 @@ BD.lpil_uk=(st,n)=>{const k=new BKit(st,n);G0(k,3.2,"#8a8154");banded(k,[["brick
 
 // ===== the anti-tank gun covering the way off a strong beach: a dug-in gun, its walls in the stone of the set =====
 for(const[st0,rk0]of[["at",0],["pa",RK2],["me",MS],["su",0],["uk",0]])BD["latg_"+st0]=(st,n)=>{const k=new BKit(st,n),pa=st0==="pa";G0(k,4.2,pa?"#a3976c":"#75683f");bank(k,3.3,.4,pa?["#a3946a","#ad9e74","#978a60","#9a9a62"]:["#7c6b48","#75704a","#6a7040","#84744e"],pa?"earth":"sod");
-  aim(k,"gun",[.3,0,0],Math.PI,()=>scl(k,[.3,0,0],1.45,()=>yardGun(k),0));
+  aim(k,"gun",[.3,0,0],Math.PI,()=>typeof GSW!=="undefined"&&GSW.on()?GSW.pak(k,.3):scl(k,[.3,0,0],1.45,()=>yardGun(k),0));const pk9=typeof GSW!=="undefined"&&GSW.on();
   if(rk0){const W=[];for(let i=0;i<13;i++){const a=(i-6)*.36;if(Math.abs(a)<.2)continue;W.push([Math.cos(a)*2.9,.3,Math.sin(a)*2.9,.52,1,.85,1],[Math.cos(a)*2.85,.8,Math.sin(a)*2.85,.36,1,.8,1]);}dryWall(k,W,rk0);}
   else if(st0==="at"||st0==="uk"){const c=st0==="at"?AC:UC;for(let i=0;i<9;i++){const a=(i-4)*.5;if(!(i-4))continue;fix(k,()=>k.at([Math.cos(a)*2.8,0,Math.sin(a)*2.8],()=>{const L=[[rect(.6,1.5,.08),0],[rect(.5,1.45,.08),.95]];cast(k,"conc",c,L,{bh:.48});grime(k,face(L,0,0),c,{st:1.4,sl:.6,moss:1,pk:.8,damp:1});grime(k,face(L,0,4),c,{st:1.2,sl:.5,moss:1,pk:.3});if(i%3===0)chip(k,face(L,0,0),c,.5,.7,.16,i%2);},-a),"blk"+i);}}
   else sackRing(k,2.9,3,Math.PI,1.1);
-  crew(k,-1.1,.05,.9);crew(k,-1.4,.05,-.8);k.boxes(-2.3,1.7,[[0,0,0],[.1,.62,0]],"#5f6a44");for(let i=0;i<5;i++)k.bar("brass",[-2+i*.22,0,-2],[-2+i*.22,.6,-2],.07,.03,6);
+  if(!pk9){crew(k,-1.1,.05,.9);crew(k,-1.4,.05,-.8);}k.boxes(-2.3,1.7,[[0,0,0],[.1,.62,0]],"#5f6a44");for(let i=0;i<5;i++)k.bar("brass",[-2+i*.22,0,-2],[-2+i*.22,.6,-2],.07,.03,6);
   if(st0!=="su")for(const[x,y,z,r]of[[-2.6,0,-.9,.3],[-2.6,0,-.2,.2],[-2.62,.2,-.55,.25],[-2.7,0,.5,1.4]])sack(k,x,y,z,Math.PI/2+r);
   grass(k,[[3.9,.05,1.6,.4],[3.8,.05,-1.9,.4],[-3.9,.05,1.2,.4],[.5,.05,4,.4],[-.6,.05,-4,.4]],pa?PG:st0==="me"?MG:TG,6,.24);return k;};
 // ===== loose pieces. Each is small: many stand on a beach =====

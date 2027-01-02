@@ -57,3 +57,21 @@ if(RIG.on){
 RIG.still=function(n,role,clip,t,hi=true){const q=this.geo(n,role,hi).clone(),c=q.attributes.position.count,A=new Float32Array(c*4),o=this.at(clip,t,[0,0,0,0]);for(let i=0;i<c;i++)A.set(o,i*4);q.setAttribute("iA",new THREE.BufferAttribute(A,4));const m=new THREE.Mesh(q,this.mat());m.customDepthMaterial=this.d;m.castShadow=true;m.frustumCulled=false;return m;};
 if(RIG.on){const b0=bldObj;bldObj=function(n,k,s){const o=b0(n,k,s),q=BG.get(n+k);if(q&&q.crew)q.crew.forEach((c,i)=>{const m=RIG.still(SOL[n]?n:"us","gnr",c.c,i*.9);m.applyMatrix4(c.M);(c.p==="tur"?o.gt:c.p!=null&&c.p>=0?o.aims[c.p].m:o).add(m);});return o;};}
 if(RIG.on){const j0=buildJobs;buildJobs=function(n){const J=j0(n);for(const m of new Set([...Object.values(UN[n]).filter(d=>RIG.roles[d.mdl]).map(d=>d.mdl),"gnr"]))J.push(()=>RIG.geo(n,m,false));return J;};}
+
+// ---------- the new guns on the coasts that have bunkers of their own (Iwo Jima, Salerno, Crete, ...): Pak 43 in the dug-in gun pits, MG 42 with two men in the open nests, and its barrel, or a painted gun barrel, out of the slits ----------
+const GSW={col:null,on(){return !!this.col&&RIG.on&&M2B.has("nat_b");},
+ add(k,t,x,y,z,ry,l,up){this.col.push({k,t,l,up:up||0,M:k.m.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x,y,z))});},
+ pak(k,x){this.add(k,"pak",x,.25,0,0);for(const m of CREW.N.nat_t)CREW.add(k,m[0],x+m[1],.25+m[2],m[3],-m[4],"gun");k.bar("dark",[x,.5,0],[x+.03,.5,0],.01,.01,3);},
+ // only what is ahead of x0 of a gun, moved back so that it begins at 0 on its axis
+ cut(n,x0,y0,zm){const id="gsw|"+n;if(GEO.has(id))return GEO.get(id);const g=M2B.G[n].g,p=g.attributes.position,I=g.index.array,J=[],ok=i=>p.getX(i)>x0&&Math.abs(p.getZ(i))<zm&&p.getY(i)>y0-zm&&p.getY(i)<y0+zm;for(let i=0;i<I.length;i+=3)if(ok(I[i])&&ok(I[i+1])&&ok(I[i+2]))J.push(I[i],I[i+1],I[i+2]);const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(J);q.boundingSphere=g.boundingSphere;q.x0=x0;q.y0=y0;GEO.set(id,q);return q;},
+ mesh(n,g){const m=new THREE.Mesh(g||M2B.G[n].g,M2B.mat(M2B.G[n].t));m.castShadow=m.receiveShadow=true;return m;},
+ fit(o,q){if(!q.sw||!M2B.has("nat_b"))return;for(const s of q.sw){const par=s.a>=0&&o.aims&&o.aims[s.a]?o.aims[s.a].m:o,h=new THREE.Group();h.applyMatrix4(s.M);par.add(h);
+   if(s.t==="pak"){h.add(this.mesh("nat_t"));o.pkB=this.mesh("nat_b");o.pkB.position.y=.98;o.pkB.rotation.z=.035;o.pkS=this.mesh("nat_s");o.pkS.visible=false;h.add(o.pkB,o.pkS);const c=this.mesh("nat_c");c.applyMatrix4(s.M);o.add(c);}
+   else if(s.t==="mg2")h.add(this.mesh("npb_t"));
+   else{const mg=s.t==="mg",g=mg?this.cut("npb_t",.40,.57,.075):this.cut("nat_b",.96,0,.4),f=mg?1:s.l/4.15,m=this.mesh(mg?"npb_t":"nat_b",g),u=new THREE.Group();u.rotation.z=s.up;u.scale.setScalar(f);m.position.set(-g.x0-(mg?0:.15),-g.y0,0);u.add(m);h.add(u);}}}};
+if(RIG.on){
+ const b1=baseGeo;baseGeo=function(n,k){const id=n+k;if(k[0]!=="l")return b1(n,k);if(BG.has(id)){if(BG.get(id).gs||!M2B.has("nat_b"))return b1(n,k);BG.delete(id);}GSW.col=[];let q;try{q=b1(n,k);}finally{const L=GSW.col;GSW.col=null;if(q){q.gs=M2B.has("nat_b");if(L.length)q.sw=L;}}return q;};
+ const g1=gunParts;gunParts=function(o,q){g1(o,q);if(q.sw)GSW.fit(o,q);};
+ const l1=M2B.load;M2B.load=async function(){await l1.call(M2B);if(G&&G.ld&&!M2B.has("nat_b"))await M2B.set("n_mg");};
+ const bl1=buildings;buildings=function(dt){bl1(dt);for(const[id,o]of BM)if(o.pkB&&!o.nmA){const b=G.blds.find(b=>b.id===id);if(!b)continue;for(const a of o.aims)a.m.position.x=a.x;m2_recoil(o,G.t-(b.fx??-99));}};
+}
