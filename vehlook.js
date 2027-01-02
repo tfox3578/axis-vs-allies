@@ -5,7 +5,7 @@
 // On Low nothing of this is loaded and the old paint is used. To drop it: take this file and planes.js out of index.html.
 const VLK={get on(){return GFX.lv!=="low";},cur:"",lv:"",d:{},u:{},
   key:(n,m)=>n+"_"+m,
-  img(k){return new Promise(ok=>{const im=new Image();im.onload=()=>{const S=im.height,c=document.createElement("canvas");c.width=S*3;c.height=S;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,S*3,S).data,D=new Uint8Array(S*S*4);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const q=(y*S+x)*4,a=(S-1-y)*S*3+x;D[q]=d[a*4];D[q+1]=d[(a+S)*4];D[q+2]=d[(a+2*S)*4];D[q+3]=255;}
+  img(k){return new Promise(ok=>{const im=new Image();im.onload=()=>{const S=GFX.lv==="light"?Math.min(768,im.height):im.height,c=document.createElement("canvas");c.width=S*3;c.height=S;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0,S*3,S);const d=g.getImageData(0,0,S*3,S).data,D=new Uint8Array(S*S*4);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const q=(y*S+x)*4,a=(S-1-y)*S*3+x;D[q]=d[a*4];D[q+1]=d[(a+S)*4];D[q+2]=d[(a+2*S)*4];D[q+3]=255;}
       const t=new THREE.DataTexture(D,S,S,THREE.RGBAFormat);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=GFX.lv==="high"?8:4;t.needsUpdate=true;ok(t);};im.onerror=()=>ok(null);const px=(window.VEHPX||{})[k];if(px)im.src="data:image/webp;base64,"+px;else ok(null);});},
   js(f){return new Promise(ok=>{const s=document.createElement("script");s.src=f;s.onload=()=>Promise.resolve(window.WPKP).then(ok,ok);s.onerror=ok;document.head.appendChild(s);});},
   flush(){const F=k=>{const m=k.split("|")[1];return HD[m]||PQ.C[m]||k.includes("|")&&MD[m];};for(const k of[...GEO.keys()])if(F(k))GEO.delete(k);},
